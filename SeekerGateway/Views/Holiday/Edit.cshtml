@@ -1,0 +1,100 @@
+@model SeekerGateway.Models.Holiday
+
+@{
+    ViewBag.Title = "Edit";
+    if (Ajax.IsThisAjaxRequest())
+    {
+        Layout = null;
+    }
+}
+
+<!--<script src="~/Content/ckeditor/ckeditor.js"></script>-->
+
+@Html.StarkAjaxFormSubmiter("frmHoliday", "tbHoliday", true, "Action Successfully Executed")
+
+ 
+@{
+    if (!Ajax.IsThisAjaxRequest())
+    {
+        <section class="content-header">
+            <h1>
+                @ViewBag.Title
+                <small>@ViewBag.Title</small>
+            </h1>
+        </section>
+    }
+}
+
+<script type="text/javascript">
+        $(function () { 
+            $('select').searchableOptionList({
+                maxHeight: '250px'
+            });
+        });
+</script>
+
+@using (Html.BeginForm("Edit", "Holiday", FormMethod.Post, new { enctype = "multipart/form-data",id = "frmHoliday"  }))
+{
+    @Html.AntiForgeryToken()
+
+        <!-- Main content -->
+    <section class="content">
+        <!-- Small boxes (Stat box) -->
+        <div class="row">
+            <div class="col-xs-12">
+                <div class="box box-solid box-primary">
+                    <div class="box-header">
+                        <h3 class="box-title">Edit Holiday</h3>
+                    </div> 
+                    <!-- form start -->
+  
+                    <div role="form">
+                        <div class="box-body">
+                              
+
+                            <div class="form-group">
+                                @Html.LabelFor(model => model.Title, new { @class = "" })
+                                @Html.EditorFor(model => model.Title)  
+                            </div>
+                            <div class="form-group">
+                                @Html.LabelFor(model => model.FromDate, new { @class = "" }) 
+                                @Html.EditorFor(model => model.FromDate, new { htmlAttributes = new { @class = "" } })
+                                <script> $(function () { $("#FromDate").datepicker(); }); </script> 
+                            </div>
+                            <div class="form-group">
+                                @Html.LabelFor(model => model.ToDate, new { @class = "" }) 
+                                @Html.EditorFor(model => model.ToDate, new { htmlAttributes = new { @class = "" } })
+                                <script> $(function () { $("#ToDate").datepicker(); }); </script> 
+                            </div>
+                            <div class="form-group">
+                                @Html.LabelFor(model => model.Note, new { @class = "" })
+                                @Html.EditorFor(model => model.Note)  
+                            </div>
+                            <div class="form-group">
+                                @Html.Hidden("AddedBy", Env.GetUserInfo("userid")) 
+                            </div>
+                            <div class="form-group">
+                                @Html.Hidden("DateAdded", DateTime.Now) 
+                            </div>
+                            <div class="form-group">
+                                @Html.Hidden("ModifiedBy", Env.GetUserInfo("userid")) 
+                            </div>
+                            <div class="form-group">
+                                @Html.Hidden("DateModified", DateTime.Now) 
+                            </div>
+
+
+                        </div><!-- /.box-body -->
+                        <div class="box-footer">
+                            @Html.StarkInputButtion("Save","submit","btn btn-primary","") 
+                            @Html.ActionLink("Back to List", "Index", null, new { @class = "btn btn-primary" })
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+}
+
+

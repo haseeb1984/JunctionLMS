@@ -1,0 +1,120 @@
+@model SeekerGateway.Models.LibraryBook
+
+@{
+    ViewBag.Title = "Create";
+    if (Ajax.IsThisAjaxRequest())
+    {
+        Layout = null;
+    }
+}
+ 
+<!--<script src="~/Content/ckeditor/ckeditor.js"></script>-->
+
+@Html.StarkAjaxFormSubmiter("frmLibraryBook", "tbLibraryBook", true, "Action Successfully Executed")
+ 
+@{
+    if (!Ajax.IsThisAjaxRequest())
+    {
+        <section class="content-header">
+            <h1>
+                @ViewBag.Title
+                <small>@ViewBag.Title</small>
+            </h1>
+        </section>
+    }
+}
+<script type="text/javascript">
+        $(function () { 
+            $('select').searchableOptionList({
+                maxHeight: '250px'
+            });
+        });
+</script>
+@using (Html.BeginForm("Create", "LibraryBook", FormMethod.Post, new { enctype = "multipart/form-data",id = "frmLibraryBook"  }))
+{
+    @Html.AntiForgeryToken()
+          <!-- Main content -->
+    <section class="content">
+        <!-- Small boxes (Stat box) -->
+        <div class="row">
+            <div class="col-xs-12">
+                <div class="box box-solid box-primary">
+                    <div class="box-header">
+                        <h3 class="box-title">Fill LibraryBook Form</h3>
+                    </div><!-- /.box-header -->
+                    <!-- form start -->
+                    <div role="form">
+                        <div class="box-body">
+                              
+
+                            <div class="form-group">
+                                @Html.LabelFor(model => model.BookTitle, new { @class = "" })
+                                @Html.EditorFor(model => model.BookTitle)  
+                            </div>
+                            <div class="form-group">
+                                @Html.LabelFor(model => model.BookId, new { @class = "" })
+                                @Html.EditorFor(model => model.BookId)  
+                            </div>
+                            <div class="form-group">
+                                @Html.LabelFor(model => model.ISBNNo, new { @class = "" })
+                                @Html.EditorFor(model => model.ISBNNo)  
+                            </div>
+                            <div class="form-group">
+                                @Html.LabelFor(model => model.Edition, new { @class = "" })
+                                @Html.EditorFor(model => model.Edition)  
+                            </div>
+                            <div class="form-group">
+                                @Html.LabelFor(model => model.Author, new { @class = "" })
+                                @Html.EditorFor(model => model.Author)  
+                            </div>
+                            <div class="form-group">
+                                @Html.LabelFor(model => model.Language, new { @class = "" })
+                                @Html.EditorFor(model => model.Language)  
+                            </div>
+                            <div class="form-group">
+                                @Html.LabelFor(model => model.Price, new { @class = "" })
+                                @Html.EditorFor(model => model.Price)  
+                            </div>
+                            <div class="form-group">
+                                @Html.LabelFor(model => model.Quantity, new { @class = "" })
+                                @Html.EditorFor(model => model.Quantity)  
+                            </div>
+                            <div class="form-group">
+                                @Html.LabelFor(model => model.AlmiraNo, new { @class = "" })
+                                @Html.EditorFor(model => model.AlmiraNo)  
+                            </div>
+                            <div class="form-group">
+                                @Html.LabelFor(model => model.CoverPicture, new { @class = "" })
+                                <input id="CoverPicture" name="CoverPicture" type="file" />
+                                 
+                            </div>
+                            <div class="form-group">
+                                @Html.Hidden("AddedBy", Env.GetUserInfo("userid")) 
+                            </div>
+                            <div class="form-group">
+                                @Html.Hidden("DateAdded", DateTime.Now) 
+                            </div>
+                            <div class="form-group">
+                                @Html.Hidden("ModifiedBy", Env.GetUserInfo("userid")) 
+                            </div>
+                            <div class="form-group">
+                                @Html.Hidden("DateModified", DateTime.Now) 
+                            </div>
+
+
+
+
+                        </div>
+                        <div class="box-footer">
+                            @Html.StarkInputButtion("Create New","submit","btn btn-primary","") 
+                            @Html.ActionLink("Back to List", "Index", null, new { @class = "btn btn-primary" })
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+}
+
+
+

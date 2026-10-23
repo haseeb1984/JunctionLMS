@@ -1,0 +1,182 @@
+@model SeekerGateway.Models.SalaryPayment
+@{
+    ViewBag.Title = "Advance Manager";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+ 
+@section ScriptsOrCss
+{   
+    <!--<script src="~/Content/ckeditor/ckeditor.js"></script>-->
+    @Html.Action("DTMultiViewOtherCssJs", "Layout") 
+}
+ 
+<section class="content-header">
+    <h1>
+        @ViewBag.Title
+    </h1>
+</section>
+<script type="text/javascript">
+        $(function () { 
+            $('select').searchableOptionList({
+                maxHeight: '250px'
+            });
+        });
+</script>
+
+@Html.StarkAjaxFormSubmiter("frmSalaryPayment", "tbSalaryPayment", true, "Action Successfully Executed")
+<section class="content">
+    <!-- Small boxes (Stat box) -->
+    <div class="row">
+        <div class="col-xs-12">
+            <div class="box box-solid box-primary">
+
+ 
+                             <div id="tabs">
+                                <ul>
+                                    <li><a href="#EditThis">Edit</a></li>
+                                    
+                                </ul>
+                                <div id="EditThis" style="height:700px;overflow:auto;">
+                                   @using (Html.BeginForm("MultiViewIndex", "SalaryPayment", FormMethod.Post, new { enctype = "multipart/form-data",id = "frmSalaryPayment" }))
+                            {
+                                @Html.AntiForgeryToken()
+
+                                if (ViewBag.IsWorking >0)
+                                {
+                                    <section class="content">
+                                        <!-- Small boxes (Stat box) -->
+                                        <div class="row">
+                                            <div class="col-xs-12">
+                                                <div class="box box-solid box-primary">
+                                                    <div class="box-header">
+                                                        <h3 class="box-title">Edit SalaryPayment Info</h3>
+                                                    </div><!-- /.box-header -->
+                                                    <!-- form start -->
+                                                    <div role="form">
+                                                        <div class="box-body">
+                                                    <div class="alert alert-success alert-dismissable" id="dvMsg" style="display:@(TempData["Display"]==null ? "none" : "")">
+                                                        <i class="fa fa-apple"></i>
+                                                        <b> Update Successfully. </b>
+                                                    </div>
+                                                            
+
+                            <div class="form-group">
+                                @Html.LabelFor(model => model.SalaryGradeId, new { @class = "" })
+                                @Html.DropDownList("SalaryGradeId"," -Select- ") 
+                                @Html.StarkDropDownAjaxLink("/SalaryGrade/Create", "AddMore","")
+                            </div>
+                            <div class="form-group">
+                                @Html.LabelFor(model => model.BasicSalary, new { @class = "" })
+                                @Html.EditorFor(model => model.BasicSalary)  
+                            </div>
+                            <div class="form-group">
+                                @Html.LabelFor(model => model.HouseRent, new { @class = "" })
+                                @Html.EditorFor(model => model.HouseRent)  
+                            </div>
+                            <div class="form-group">
+                                @Html.LabelFor(model => model.TransportAllowance, new { @class = "" })
+                                @Html.EditorFor(model => model.TransportAllowance)  
+                            </div>
+                            <div class="form-group">
+                                @Html.LabelFor(model => model.MedicalAllowance, new { @class = "" })
+                                @Html.EditorFor(model => model.MedicalAllowance)  
+                            </div>
+                            <div class="form-group">
+                                @Html.LabelFor(model => model.OverTimeHourlyRate, new { @class = "" })
+                                @Html.EditorFor(model => model.OverTimeHourlyRate)  
+                            </div>
+                            <div class="form-group">
+                                @Html.LabelFor(model => model.ProvidentFund, new { @class = "" })
+                                @Html.EditorFor(model => model.ProvidentFund)  
+                            </div>
+                            <div class="form-group">
+                                @Html.LabelFor(model => model.HourlyRate, new { @class = "" })
+                                @Html.EditorFor(model => model.HourlyRate)  
+                            </div>
+                            <div class="form-group">
+                                @Html.LabelFor(model => model.TotalAllowance, new { @class = "" })
+                                @Html.EditorFor(model => model.TotalAllowance)  
+                            </div>
+                            <div class="form-group">
+                                @Html.LabelFor(model => model.TotalDeduction, new { @class = "" })
+                                @Html.EditorFor(model => model.TotalDeduction)  
+                            </div>
+                            <div class="form-group">
+                                @Html.LabelFor(model => model.GrossSalary, new { @class = "" })
+                                @Html.EditorFor(model => model.GrossSalary)  
+                            </div>
+                            <div class="form-group">
+                                @Html.LabelFor(model => model.NetSalary, new { @class = "" })
+                                @Html.EditorFor(model => model.NetSalary)  
+                            </div>
+                            <div class="form-group">
+                                @Html.LabelFor(model => model.OverTimeTotalHour, new { @class = "" })
+                                @Html.EditorFor(model => model.OverTimeTotalHour)  
+                            </div>
+                            <div class="form-group">
+                                @Html.LabelFor(model => model.Bonus, new { @class = "" })
+                                @Html.EditorFor(model => model.Bonus)  
+                            </div>
+                            <div class="form-group">
+                                @Html.LabelFor(model => model.Penalty, new { @class = "" })
+                                @Html.EditorFor(model => model.Penalty)  
+                            </div>
+                            <div class="form-group">
+                                @Html.LabelFor(model => model.WhichMonth, new { @class = "" }) 
+                                @Html.EditorFor(model => model.WhichMonth, new { htmlAttributes = new { @class = "" } })
+                                <script> $(function () { $("#WhichMonth").datepicker(); }); </script> 
+                            </div>
+                            <div class="form-group">
+                                @Html.LabelFor(model => model.PaymentMethodId, new { @class = "" })
+                                @Html.DropDownList("PaymentMethodId"," -Select- ") 
+                                @Html.StarkDropDownAjaxLink("/PaymentMethod/Create", "AddMore","")
+                            </div>
+                            <div class="form-group">
+                                @Html.LabelFor(model => model.ExpenseId, new { @class = "" })
+                                @Html.DropDownList("ExpenseId"," -Select- ") 
+                                @Html.StarkDropDownAjaxLink("/LedgerHead/Create", "AddMore","")
+                            </div>
+                            <div class="form-group">
+                                @Html.LabelFor(model => model.Note, new { @class = "" })
+                                @Html.EditorFor(model => model.Note)  
+                            </div>
+                            <div class="form-group">
+                                @Html.Hidden("AddedBy", Env.GetUserInfo("userid")) 
+                            </div>
+                            <div class="form-group">
+                                @Html.Hidden("DateAdded", DateTime.Now) 
+                            </div>
+                            <div class="form-group">
+                                @Html.Hidden("ModifiedBy", Env.GetUserInfo("userid")) 
+                            </div>
+                            <div class="form-group">
+                                @Html.Hidden("DateModified", DateTime.Now) 
+                            </div>
+                                                             
+
+
+                                                        </div><!-- /.box-body -->
+                                                        <div class="box-footer">
+                                                            @Html.StarkInputButtion("Save","submit","btn btn-primary","")
+                                                            @Html.ActionLink("Back to List", "Index", null, new { @class = "btn btn-primary" })
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </section>
+                                }
+                            }
+                                </div>
+                                 
+
+                            </div>
+                              
+                    
+
+            </div>
+        </div>
+    </div>
+</section>
+  
+

@@ -1,0 +1,397 @@
+@model SeekerGateway.ModelDto.HomeDto
+@{
+    ViewBag.Title = "Home Page";
+}
+@section ScriptsOrCss
+{
+    @Html.Action("DashboardCssJs", "Layout") 
+}
+
+
+<section class="content-header">
+    <h1>
+        Dashboard
+        <small>   </small>
+    </h1>
+</section>
+<!-- Main content -->
+<section class="content">
+    <!-- Small boxes (Stat box) -->
+    <div class="row">
+        <div class="col-lg-2 col-xs-3">
+            <!-- small box -->
+            <div class="small-box bg-green">
+                <div class="inner">
+                    <h3>  @Model.User </h3>
+                    <p>Total Users Count</p>
+                </div>
+                <div class="icon">
+                    <i class="fa fa-book"></i>
+                </div>
+                <a class="small-box-footer" href="~/User/">More info <i class="fa fa-arrow-circle-right"></i></a>
+            </div>
+        </div><!-- ./col -->
+        <div class="col-lg-2 col-xs-3">
+            <!-- small box -->
+            <div class="small-box bg-yellow">
+                <div class="inner">
+                    <h3>  @Model.Role </h3>
+                    <p>Total Roles</p>
+                </div>
+                <div class="icon">
+                    <i class="fa fa-newspaper-o"></i>
+                </div>
+                <a class="small-box-footer" href="~/Role/">More info <i class="fa fa-arrow-circle-right"></i></a>
+            </div>
+        </div><!-- ./col -->
+        <div class="col-lg-2 col-xs-3">
+            <!-- small box -->
+            <div class="small-box bg-aqua">
+                <div class="inner">
+                    <h3> @Model.Assignment</h3>
+                    <p>Total Assignments</p>
+                </div>
+                <div class="icon">
+                    <i class="fa fa-caret-square-o-right"></i>
+                </div>
+                <a class="small-box-footer" href="~/Assignment/">More info <i class="fa fa-arrow-circle-right"></i></a>
+            </div>
+        </div><!-- ./col -->
+
+        <div class="col-lg-2 col-xs-3">
+            <!-- small box -->
+            <div class="small-box bg-black">
+                <div class="inner">
+                    <h3>@Model.EmailMessage </h3>
+                    <p>Email Message</p>
+                </div>
+                <div class="icon">
+                    <i class="fa fa-camera"></i>
+                </div>
+                <a class="small-box-footer" href="~/EmailMessage/">More info <i class="fa fa-arrow-circle-right"></i></a>
+            </div>
+        </div><!-- ./col -->
+        <div class="col-lg-2 col-xs-3">
+            <!-- small box -->
+            <div class="small-box bg-red">
+                <div class="inner">
+                    <h3> @Model.Income</h3>
+                    <p> Income</p>
+                </div>
+                <div class="icon">
+                    <i class="fa fa-camera"></i>
+                </div>
+                <a class="small-box-footer" href="~/Income/">More info <i class="fa fa-arrow-circle-right"></i></a>
+            </div>
+        </div><!-- ./col -->
+        <div class="col-lg-2 col-xs-3">
+            <!-- small box -->
+            <div class="small-box bg-gray">
+                <div class="inner">
+                    <h3>@Model.Expense </h3>
+                    <p>Expense </p>
+                </div>
+                <div class="icon">
+                    <i class="fa fa-star-o"></i>
+                </div>
+                <a class="small-box-footer" href="~/Expense/"> <i class="fa fa-arrow-circle-right"></i></a>
+            </div>
+        </div><!-- ./col -->
+    </div><!-- /.row -->
+
+
+
+    <div class="row">
+        <div class="col-md-3 col-sm-6 col-xs-12">
+            <div class="info-box bg-aqua">
+                <span class="info-box-icon"><i class="fa fa-bar-chart-o"></i></span>
+                <div class="info-box-content">
+                    <span class="info-box-text">Employee</span>
+                    <span class="info-box-number">@Model.Employee </span>
+                    <div class="progress">
+                        <div class="progress-bar" style="width: 100%"></div>
+                    </div>
+
+                </div><!-- /.info-box-content -->
+            </div><!-- /.info-box -->
+        </div><!-- /.col -->
+        <div class="col-md-3 col-sm-6 col-xs-12">
+            <div class="info-box bg-green">
+                <span class="info-box-icon"><i class="fa fa-thumbs-o-up"></i></span>
+                <div class="info-box-content">
+                    <span class="info-box-text">Guardian </span>
+                    <span class="info-box-number">@Model.Guardian </span>
+                    <div class="progress">
+                        <div class="progress-bar" style="width: 100%"></div>
+                    </div>
+                </div><!-- /.info-box-content -->
+            </div><!-- /.info-box -->
+        </div><!-- /.col -->
+        <div class="col-md-3 col-sm-6 col-xs-12">
+            <div class="info-box bg-yellow">
+                <span class="info-box-icon"><i class="fa fa-map"></i></span>
+                <div class="info-box-content">
+                    <span class="info-box-text"> Student</span>
+                    <span class="info-box-number">@Model.Student </span>
+                    <div class="progress">
+                        <div class="progress-bar" style="width: 100%"></div>
+                    </div>
+                </div><!-- /.info-box-content -->
+            </div><!-- /.info-box -->
+        </div><!-- /.col -->
+        <div class="col-md-3 col-sm-6 col-xs-12">
+            <div class="info-box bg-red">
+                <span class="info-box-icon"><i class="fa fa-phone"></i></span>
+                <div class="info-box-content">
+                    <span class="info-box-text">Teacher </span>
+                    <span class="info-box-number">@Model.Teacher </span>
+                    <div class="progress">
+                        <div class="progress-bar" style="width: 100%"></div>
+                    </div>
+                </div><!-- /.info-box-content -->
+            </div><!-- /.info-box -->
+        </div><!-- /.col -->
+    </div><!-- /.row -->
+
+
+
+
+
+    <div class="row">
+        
+
+        <div class="col-md-5">
+            <div class="box box-primary direct-chat direct-chat-primary">
+                <div class="box-header with-border">
+                    <h3 class="box-title">Member</h3>
+                    <div class="box-tools pull-right">
+                        <button data-widget="collapse" class="btn btn-box-tool"><i class="fa fa-minus"></i></button>
+                        <button data-widget="remove" class="btn btn-box-tool"><i class="fa fa-times"></i></button>
+                    </div>
+                </div>
+                <div class="box-body chart-responsive">
+                    <div id="bindPieChart"></div>
+                </div>
+            </div>
+        </div>
+       
+
+        <div class="col-md-7">
+            <div class="box box-primary direct-chat direct-chat-primary">
+                <div class="box-header with-border">
+                    <h3 class="box-title">Other Utility</h3>
+                    <div class="box-tools pull-right">
+                        <button data-widget="collapse" class="btn btn-box-tool"><i class="fa fa-minus"></i></button>
+                        <button data-widget="remove" class="btn btn-box-tool"><i class="fa fa-times"></i></button>
+                    </div>
+                </div>
+                <div class="box-body chart-responsive">
+                    <button class="btn btn-primary btn-xs" id="plain">Plain</button>
+                    <button class="btn btn-info btn-xs" id="inverted">Inverted</button>
+                    <button class="btn btn-success btn-xs" id="polar">Polar</button>
+                    <div class="chart" id="otherInfo"></div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="row"> 
+        <div class="col-md-8">
+            <div class="box box-primary direct-chat direct-chat-primary">
+                <div class="box-header with-border">
+                    <h3 class="box-title">This week Register</h3>
+                    <div class="box-tools pull-right">
+                        <button data-widget="collapse" class="btn btn-box-tool"><i class="fa fa-minus"></i></button>
+                        <button data-widget="remove" class="btn btn-box-tool"><i class="fa fa-times"></i></button>
+                    </div>
+                </div>
+                <div class="box-body chart-responsive">
+                    <div class="chart" id="line-chart"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="box box-primary direct-chat direct-chat-primary">
+                <div class="box-header with-border">
+                    <h3 class="box-title">All Users</h3>
+                    <div class="box-tools pull-right">
+                        <button data-widget="collapse" class="btn btn-box-tool"><i class="fa fa-minus"></i></button>
+                        <button data-widget="remove" class="btn btn-box-tool"><i class="fa fa-times"></i></button>
+                    </div>
+                </div>
+                <div class="box-body chart-responsive">
+                    <div class="chart" id="work-chart"></div>
+                </div>
+            </div>
+        </div>
+
+        
+
+
+    </div>
+
+    <div class="row">
+        <div class="col-md-3 col-sm-6 col-xs-12">
+            <div class="info-box">
+                <span class="info-box-icon bg-aqua"><i class="fa fa-book"></i></span>
+                <div class="info-box-content">
+                    <span class="info-box-text"> Accountant</span>
+                    <span class="info-box-number">@Model.Accountant </span>
+                </div><!-- /.info-box-content -->
+            </div><!-- /.info-box -->
+        </div><!-- /.col -->
+        <div class="col-md-3 col-sm-6 col-xs-12">
+            <div class="info-box">
+                <span class="info-box-icon bg-green"><i class="fa fa-lock"></i></span>
+                <div class="info-box-content">
+                    <span class="info-box-text"> Librarian</span>
+                    <span class="info-box-number"> @Model.Librarian</span>
+                </div><!-- /.info-box-content -->
+            </div><!-- /.info-box -->
+        </div><!-- /.col -->
+        <div class="col-md-3 col-sm-6 col-xs-12">
+            <div class="info-box">
+                <span class="info-box-icon bg-yellow"><i class="fa fa-files-o"></i></span>
+                <div class="info-box-content">
+                    <span class="info-box-text"> Receptioniast</span>
+                    <span class="info-box-number"> @Model.Receptioniast</span>
+                </div><!-- /.info-box-content -->
+            </div><!-- /.info-box -->
+        </div><!-- /.col -->
+        <div class="col-md-3 col-sm-6 col-xs-12">
+            <div class="info-box">
+                <span class="info-box-icon bg-red"><i class="fa fa-star-o"></i></span>
+                <div class="info-box-content">
+                    <span class="info-box-text">Servent </span>
+                    <span class="info-box-number">@Model.Servent </span>
+                </div><!-- /.info-box-content -->
+            </div><!-- /.info-box -->
+        </div><!-- /.col -->
+    </div><!-- /.row -->
+
+
+</section>
+
+<script type="text/javascript">
+    $(function () {
+        "use strict"; 
+        //DONUT CHART
+        var donut = new Morris.Donut({
+            element: 'work-chart',
+            resize: true,
+            data: [
+                { label: "Total Employee", value: "@Model.Employee" },
+                { label: "Total Guardian", value: "@Model.Guardian" },
+                { label: "Total Student", value: "@Model.Student" },
+                { label: "Total Teacher", value: "@Model.Teacher" },
+                { label: "Total Accountant", value: "@Model.Accountant" },
+                { label: "Total Librarian", value: "@Model.Librarian" },
+                { label: "Total Receptioniast", value: "@Model.Receptioniast" },
+                { label: "Total Servent", value: "@Model.Servent" }
+            ],
+            hideHover: 'auto'
+        });
+         
+        BindLastRegister(7);//there i pass day of last
+         
+    });
+
+
+    var chart = Highcharts.chart('otherInfo', {
+        title: {
+            text: ''
+        },
+
+        xAxis: {
+            categories: ['FileManager', 'News', 'Notice', 'Visitor']
+        },
+        series: [{
+            name: 'Total Count',
+            type: 'column',
+            colorByPoint: true,
+            data: [@Model.FileManager,@Model.News,@Model.Notice,@Model.Visitor],
+            showInLegend: false
+        }], chart: {
+            inverted: true,
+            polar: false
+        }
+
+    });
+
+
+    $('#plain').click(function () {
+        chart.update({
+            chart: { inverted: false, polar: false },
+            subtitle: { text: 'Plain' }
+        });
+    });
+
+    $('#inverted').click(function () {
+        chart.update({
+            chart: { inverted: true, polar: false },
+            subtitle: { text: 'Inverted' }
+        });
+    });
+
+    $('#polar').click(function () {
+        chart.update({
+            chart: { inverted: false, polar: true },
+            subtitle: { text: 'Polar' }
+        });
+    });
+
+
+    Highcharts.chart('bindPieChart', {
+        chart: {
+            type: 'pie',
+            options3d: {
+                enabled: true,
+                alpha: 33
+            }
+        },
+        title: {
+            text: ''
+        },
+        //subtitle: {
+        //    text: 'g'
+        //},
+        plotOptions: {
+            pie: {
+                innerSize: 100,
+                depth: 45
+            }
+        },
+        series: [{
+            name: 'Total Count',
+            data: [
+                ['LibraryMember', @Model.LibraryMember],
+                ['HostelMember', @Model.HostelMember],
+                ['TransportMember', @Model.TransportMember],
+            ]
+        }]
+    });
+
+    function BindLastRegister(days) {
+        $.ajax({
+            url: "@Url.Content("~/Home/LineChart")",
+            type: "Post",
+            data: { 'lastDay': days },
+            dataType: 'json',//json
+            success: function (data) {
+                Morris.Line({
+                    element: 'line-chart',
+                    resize: true,
+                    data: data,
+                    xkey: 'label',
+                    ykeys: ['value'],
+                    labels: ['Count'],
+                    lineColors: ['#00a65a'],
+                    hideHover: 'auto'
+                });
+            }
+        });
+    }
+
+</script>

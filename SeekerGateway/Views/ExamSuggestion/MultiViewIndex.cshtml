@@ -1,0 +1,130 @@
+@model SeekerGateway.Models.ExamSuggestion
+@{
+    ViewBag.Title = "Advance Manager";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+ 
+@section ScriptsOrCss
+{   
+    <!--<script src="~/Content/ckeditor/ckeditor.js"></script>-->
+    @Html.Action("DTMultiViewOtherCssJs", "Layout") 
+}
+ 
+<section class="content-header">
+    <h1>
+        @ViewBag.Title
+    </h1>
+</section>
+<script type="text/javascript">
+        $(function () { 
+            $('select').searchableOptionList({
+                maxHeight: '250px'
+            });
+        });
+</script>
+
+@Html.StarkAjaxFormSubmiter("frmExamSuggestion", "tbExamSuggestion", true, "Action Successfully Executed")
+<section class="content">
+    <!-- Small boxes (Stat box) -->
+    <div class="row">
+        <div class="col-xs-12">
+            <div class="box box-solid box-primary">
+
+ 
+                             <div id="tabs">
+                                <ul>
+                                    <li><a href="#EditThis">Edit</a></li>
+                                    
+                                </ul>
+                                <div id="EditThis" style="height:700px;overflow:auto;">
+                                   @using (Html.BeginForm("MultiViewIndex", "ExamSuggestion", FormMethod.Post, new { enctype = "multipart/form-data",id = "frmExamSuggestion" }))
+                            {
+                                @Html.AntiForgeryToken()
+
+                                if (ViewBag.IsWorking >0)
+                                {
+                                    <section class="content">
+                                        <!-- Small boxes (Stat box) -->
+                                        <div class="row">
+                                            <div class="col-xs-12">
+                                                <div class="box box-solid box-primary">
+                                                    <div class="box-header">
+                                                        <h3 class="box-title">Edit ExamSuggestion Info</h3>
+                                                    </div><!-- /.box-header -->
+                                                    <!-- form start -->
+                                                    <div role="form">
+                                                        <div class="box-body">
+                                                    <div class="alert alert-success alert-dismissable" id="dvMsg" style="display:@(TempData["Display"]==null ? "none" : "")">
+                                                        <i class="fa fa-apple"></i>
+                                                        <b> Update Successfully. </b>
+                                                    </div>
+                                                            
+
+                            <div class="form-group">
+                                @Html.LabelFor(model => model.SuggestionTitle, new { @class = "" })
+                                @Html.EditorFor(model => model.SuggestionTitle)  
+                            </div>
+                            <div class="form-group">
+                                @Html.LabelFor(model => model.ExamTermId, new { @class = "" })
+                                @Html.DropDownList("ExamTermId"," -Select- ") 
+                                @Html.StarkDropDownAjaxLink("/ExamTerm/Create", "AddMore","")
+                            </div>
+                            <div class="form-group">
+                                @Html.LabelFor(model => model.ClassId, new { @class = "" })
+                                @Html.DropDownList("ClassId"," -Select- ") 
+                                @Html.StarkDropDownAjaxLink("/Classes/Create", "AddMore","")
+                            </div>
+                            <div class="form-group">
+                                @Html.LabelFor(model => model.SubjectId, new { @class = "" })
+                                @Html.DropDownList("SubjectId"," -Select- ") 
+                                @Html.StarkDropDownAjaxLink("/Subject/Create", "AddMore","")
+                            </div>
+                            <div class="form-group">
+                                @Html.LabelFor(model => model.Suggestion, new { @class = "" })
+                                <input id="Suggestion" name="Suggestion" type="file" />
+                                <input type="hidden" name="HideImage1" value="@Model.Suggestion" /> 
+                            </div>
+                            <div class="form-group">
+                                @Html.LabelFor(model => model.Note, new { @class = "" })<br/>
+                                @Html.TextAreaFor(model => model.Note, new { @class = "" }) 
+                            </div>
+                            <div class="form-group">
+                                @Html.Hidden("AddedBy", Env.GetUserInfo("userid")) 
+                            </div>
+                            <div class="form-group">
+                                @Html.Hidden("DateAdded", DateTime.Now) 
+                            </div>
+                            <div class="form-group">
+                                @Html.Hidden("ModifiedBy", Env.GetUserInfo("userid")) 
+                            </div>
+                            <div class="form-group">
+                                @Html.Hidden("DateModified", DateTime.Now) 
+                            </div>
+                                                             
+
+
+                                                        </div><!-- /.box-body -->
+                                                        <div class="box-footer">
+                                                            @Html.StarkInputButtion("Save","submit","btn btn-primary","")
+                                                            @Html.ActionLink("Back to List", "Index", null, new { @class = "btn btn-primary" })
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </section>
+                                }
+                            }
+                                </div>
+                                 
+
+                            </div>
+                              
+                    
+
+            </div>
+        </div>
+    </div>
+</section>
+  
+

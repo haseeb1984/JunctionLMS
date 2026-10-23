@@ -1,0 +1,118 @@
+@model SeekerGateway.Models.ExamSchedule
+
+@{
+    ViewBag.Title = "Edit";
+    if (Ajax.IsThisAjaxRequest())
+    {
+        Layout = null;
+    }
+}
+
+<!--<script src="~/Content/ckeditor/ckeditor.js"></script>-->
+
+@Html.StarkAjaxFormSubmiter("frmExamSchedule", "tbExamSchedule", true, "Action Successfully Executed")
+
+ 
+@{
+    if (!Ajax.IsThisAjaxRequest())
+    {
+        <section class="content-header">
+            <h1>
+                @ViewBag.Title
+                <small>@ViewBag.Title</small>
+            </h1>
+        </section>
+    }
+}
+
+<script type="text/javascript">
+        $(function () { 
+            $('select').searchableOptionList({
+                maxHeight: '250px'
+            });
+        });
+</script>
+
+@using (Html.BeginForm("Edit", "ExamSchedule", FormMethod.Post, new { enctype = "multipart/form-data",id = "frmExamSchedule"  }))
+{
+    @Html.AntiForgeryToken()
+
+        <!-- Main content -->
+    <section class="content">
+        <!-- Small boxes (Stat box) -->
+        <div class="row">
+            <div class="col-xs-12">
+                <div class="box box-solid box-primary">
+                    <div class="box-header">
+                        <h3 class="box-title">Edit ExamSchedule</h3>
+                    </div> 
+                    <!-- form start -->
+  
+                    <div role="form">
+                        <div class="box-body">
+                              
+
+                            <div class="form-group">
+                                @Html.LabelFor(model => model.ExamTermId, new { @class = "" })
+                                @Html.DropDownList("ExamTermId"," -Select- ") 
+                                @Html.StarkDropDownAjaxLink("/ExamTerm/Create", "AddMore","")
+                            </div>
+                            <div class="form-group">
+                                @Html.LabelFor(model => model.ClassId, new { @class = "" })
+                                @Html.DropDownList("ClassId"," -Select- ") 
+                                @Html.StarkDropDownAjaxLink("/Classes/Create", "AddMore","")
+                            </div>
+                            <div class="form-group">
+                                @Html.LabelFor(model => model.SubjectId, new { @class = "" })
+                                @Html.DropDownList("SubjectId"," -Select- ") 
+                                @Html.StarkDropDownAjaxLink("/Subject/Create", "AddMore","")
+                            </div>
+                            <div class="form-group">
+                                @Html.LabelFor(model => model.ExamDate, new { @class = "" }) 
+                                @Html.EditorFor(model => model.ExamDate, new { htmlAttributes = new { @class = "" } })
+                                <script> $(function () { $("#ExamDate").datepicker(); }); </script> 
+                            </div>
+                            <div class="form-group">
+                                @Html.LabelFor(model => model.StartTime, new { @class = "" })
+                                @Html.EditorFor(model => model.StartTime)  
+                            </div>
+                            <div class="form-group">
+                                @Html.LabelFor(model => model.EndTime, new { @class = "" })
+                                @Html.EditorFor(model => model.EndTime)  
+                            </div>
+                            <div class="form-group">
+                                @Html.LabelFor(model => model.RoomNumber, new { @class = "" })
+                                @Html.EditorFor(model => model.RoomNumber)  
+                            </div>
+                            <div class="form-group">
+                                @Html.LabelFor(model => model.Note, new { @class = "" })<br/>
+                                @Html.TextAreaFor(model => model.Note, new { @class = "" }) 
+                            </div>
+                            <div class="form-group">
+                                @Html.Hidden("AddedBy", Env.GetUserInfo("userid")) 
+                            </div>
+                            <div class="form-group">
+                                @Html.Hidden("DateAdded", DateTime.Now) 
+                            </div>
+                            <div class="form-group">
+                                @Html.Hidden("ModifiedBy", Env.GetUserInfo("userid")) 
+                            </div>
+                            <div class="form-group">
+                                @Html.Hidden("DateModified", DateTime.Now) 
+                            </div>
+
+
+                        </div><!-- /.box-body -->
+                        <div class="box-footer">
+                            @Html.StarkInputButtion("Save","submit","btn btn-primary","") 
+                            @Html.ActionLink("Back to List", "Index", null, new { @class = "btn btn-primary" })
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+}
+
+

@@ -1,0 +1,115 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="14.0" DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <Import Project="$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props" Condition="Exists('$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props')" />
+  <PropertyGroup>
+    <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
+    <Platform Condition=" '$(Platform)' == '' ">AnyCPU</Platform>
+    <ProjectGuid>{39444DC2-2C35-4678-AB80-CFD772FAE0B6}</ProjectGuid>
+    <OutputType>Library</OutputType>
+    <AppDesignerFolder>Properties</AppDesignerFolder>
+    <RootNamespace>SeekerGateway.Models</RootNamespace>
+    <AssemblyName>SeekerGateway.Models</AssemblyName>
+    <TargetFrameworkVersion>v4.5.1</TargetFrameworkVersion>
+    <FileAlignment>512</FileAlignment>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
+    <DebugSymbols>true</DebugSymbols>
+    <DebugType>full</DebugType>
+    <Optimize>false</Optimize>
+    <OutputPath>bin\Debug\</OutputPath>
+    <DefineConstants>DEBUG;TRACE</DefineConstants>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
+    <DebugType>pdbonly</DebugType>
+    <Optimize>true</Optimize>
+    <OutputPath>bin\Release\</OutputPath>
+    <DefineConstants>TRACE</DefineConstants>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="System" />
+    <Reference Include="System.ComponentModel.DataAnnotations" />
+    <Reference Include="System.Core" />
+    <Reference Include="System.Xml.Linq" />
+    <Reference Include="System.Data.DataSetExtensions" />
+    <Reference Include="Microsoft.CSharp" />
+    <Reference Include="System.Data" />
+    <Reference Include="System.Net.Http" />
+    <Reference Include="System.Xml" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="Models\AppSetting.cs" />
+    <Compile Include="Models\Assignment.cs" />
+    <Compile Include="Models\CertificateType.cs" />
+    <Compile Include="Models\Classes.cs" />
+    <Compile Include="Models\ClassRoutine.cs" />
+    <Compile Include="Models\Designation.cs" />
+    <Compile Include="Models\EmailAttachment.cs" />
+    <Compile Include="Models\EmailMember.cs" />
+    <Compile Include="Models\EmailMessage.cs" />
+    <Compile Include="Models\Event.cs" />
+    <Compile Include="Models\ExamAttendance.cs" />
+    <Compile Include="Models\ExamGrade.cs" />
+    <Compile Include="Models\ExamMark.cs" />
+    <Compile Include="Models\ExamSchedule.cs" />
+    <Compile Include="Models\ExamSuggestion.cs" />
+    <Compile Include="Models\ExamTerm.cs" />
+    <Compile Include="Models\Expense.cs" />
+    <Compile Include="Models\FeesHead.cs" />
+    <Compile Include="Models\Gender.cs" />
+    <Compile Include="Models\Guardian.cs" />
+    <Compile Include="Models\GuardianRelation.cs" />
+    <Compile Include="Models\Holiday.cs" />
+    <Compile Include="Models\Hostel.cs" />
+    <Compile Include="Models\HostelMember.cs" />
+    <Compile Include="Models\HostelRoom.cs" />
+    <Compile Include="Models\HostelType.cs" />
+    <Compile Include="Models\Income.cs" />
+    <Compile Include="Models\Invoice.cs" />
+    <Compile Include="Models\Language.cs" />
+    <Compile Include="Models\LedgerHead.cs" />
+    <Compile Include="Models\LibraryBook.cs" />
+    <Compile Include="Models\LibraryIssueAndReturn.cs" />
+    <Compile Include="Models\LibraryMember.cs" />
+    <Compile Include="Models\MDay.cs" />
+    <Compile Include="Models\Menu.cs" />
+    <Compile Include="Models\MenuPermission.cs" />
+    <Compile Include="Models\MyDocument.cs" />
+    <Compile Include="Models\News.cs" />
+    <Compile Include="Models\Notice.cs" />
+    <Compile Include="Models\Notification.cs" />
+    <Compile Include="Models\PaymentMethod.cs" />
+    <Compile Include="Models\Promotion.cs" />
+    <Compile Include="Models\Role.cs" />
+    <Compile Include="Models\RoleUser.cs" />
+    <Compile Include="Models\SalaryGrade.cs" />
+    <Compile Include="Models\SalaryPayment.cs" />
+    <Compile Include="Models\SalaryType.cs" />
+    <Compile Include="Models\Section.cs" />
+    <Compile Include="Models\SessionYear.cs" />
+    <Compile Include="Models\Setting.cs" />
+    <Compile Include="Models\Student.cs" />
+    <Compile Include="Models\StudentAttendance.cs" />
+    <Compile Include="Models\Subject.cs" />
+    <Compile Include="Models\SubjectType.cs" />
+    <Compile Include="Models\Syllabus.cs" />
+    <Compile Include="Models\TransportMember.cs" />
+    <Compile Include="Models\TransportRoute.cs" />
+    <Compile Include="Models\TransportVehicle.cs" />
+    <Compile Include="Models\User.cs" />
+    <Compile Include="Models\UserAttendance.cs" />
+    <Compile Include="Models\Visitor.cs" />
+    <Compile Include="Properties\AssemblyInfo.cs" />
+  </ItemGroup>
+  <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
+  <!-- To modify your build process, add your task inside one of the targets below and uncomment it. 
+       Other similar extension points exist, see Microsoft.Common.targets.
+  <Target Name="BeforeBuild">
+  </Target>
+  <Target Name="AfterBuild">
+  </Target>
+  -->
+</Project>

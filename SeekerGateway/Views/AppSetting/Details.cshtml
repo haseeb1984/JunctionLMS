@@ -1,0 +1,124 @@
+@model SeekerGateway.Models.AppSetting
+
+@{
+    ViewBag.Title = "Details";
+    if (Ajax.IsThisAjaxRequest())
+    {
+        Layout = null;
+    }
+}
+<section class="content-header">
+    <h1>
+        @ViewBag.Title
+        <small>Details</small>
+    </h1>
+</section>
+<section class="content">
+    <!-- Small boxes (Stat box) -->
+    <div class="row">
+        <div class="col-xs-12">
+
+            <div class="box box-solid box-primary">
+                <div class="box-header">
+                    <h3 class="box-title">Detail of AppSetting</h3>
+                </div><!-- /.box-header -->
+                <div class="box-body table-responsive">
+
+                    <div class="widget-sec">
+                        <div class="streaming-table">
+                            <table class="table table-striped table-bordered">
+
+                                <tr>
+                                    <td>SchoolName</td>
+                                    <td>@Html.DisplayFor(model => model.SchoolName)</td>
+                                </tr>
+                                <tr>
+                                    <td>Address</td>
+                                    <td>@Html.DisplayFor(model => model.Address)</td>
+                                </tr>
+                                <tr>
+                                    <td>Phone</td>
+                                    <td>@Html.DisplayFor(model => model.Phone)</td>
+                                </tr>
+                                <tr>
+                                    <td>Fax</td>
+                                    <td>@Html.DisplayFor(model => model.Fax)</td>
+                                </tr>
+                                <tr>
+                                    <td>Email</td>
+                                    <td>@Html.DisplayFor(model => model.Email)</td>
+                                </tr>
+                                <tr>
+                                    <td>Currency</td>
+                                    <td>@Html.DisplayFor(model => model.Currency)</td>
+                                </tr>
+                                <tr>
+                                    <td>CurrencySymbol</td>
+                                    <td>@Html.DisplayFor(model => model.CurrencySymbol)</td>
+                                </tr>
+                                <tr>
+                                    <td>LanguageId</td>
+                                    <td>@Html.DisplayFor(model => model.LanguageId)</td>
+                                </tr>
+                                <tr>
+                                    <td> &nbsp;</td>
+                                    <td> <img src="~/Uploads/@Model.Logo" width="200" /> </td>
+                                </tr>
+                                <tr>
+                                    <td>RunningYearId</td>
+                                    <td>@Html.DisplayFor(model => model.RunningYearId)</td>
+                                </tr>
+                                <tr>
+                                    <td>Location</td>
+                                    <td>@Html.DisplayFor(model => model.Location)</td>
+                                </tr>
+                                <tr>
+                                    <td>Facebook</td>
+                                    <td>@Html.DisplayFor(model => model.Facebook)</td>
+                                </tr>
+                                <tr>
+                                    <td>Twitter</td>
+                                    <td>@Html.DisplayFor(model => model.Twitter)</td>
+                                </tr>
+                                <tr>
+                                    <td>Linkedin</td>
+                                    <td>@Html.DisplayFor(model => model.Linkedin)</td>
+                                </tr>
+                                <tr>
+                                    <td>GooglePlus</td>
+                                    <td>@Html.DisplayFor(model => model.GooglePlus)</td>
+                                </tr>
+                                <tr>
+                                    <td>Youtube</td>
+                                    <td>@Html.DisplayFor(model => model.Youtube)</td>
+                                </tr>
+                                <tr>
+                                    <td>Instagram</td>
+                                    <td>@Html.DisplayFor(model => model.Instagram)</td>
+                                </tr>
+                                <tr>
+                                    <td>Pinterest</td>
+                                    <td>@Html.DisplayFor(model => model.Pinterest)</td>
+                                </tr>
+                                <tr>
+                                    <td>Footer</td>
+                                    <td>@Html.DisplayFor(model => model.Footer)</td>
+                                </tr>
+
+ 
+                            </table>
+                            <div class="box-footer">
+                                @Ajax.ModalDialogActionLink("Edit", "Edit/" + Model.Id, "Edit", "btn btn-primary") 
+                                 
+                                @Html.ActionLink("Back to List", "Index", null, new { @class = "btn btn-primary" })
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+
+

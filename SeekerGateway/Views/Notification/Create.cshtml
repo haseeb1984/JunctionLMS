@@ -1,0 +1,107 @@
+@model SeekerGateway.Models.Notification
+
+@{
+    ViewBag.Title = "Create";
+    if (Ajax.IsThisAjaxRequest())
+    {
+        Layout = null;
+    }
+}
+ 
+<!--<script src="~/Content/ckeditor/ckeditor.js"></script>-->
+
+@Html.StarkAjaxFormSubmiter("frmNotification", "tbNotification", true, "Action Successfully Executed")
+ 
+@{
+    if (!Ajax.IsThisAjaxRequest())
+    {
+        <section class="content-header">
+            <h1>
+                @ViewBag.Title
+                <small>@ViewBag.Title</small>
+            </h1>
+        </section>
+    }
+}
+<script type="text/javascript">
+        $(function () { 
+            $('select').searchableOptionList({
+                maxHeight: '250px'
+            });
+        });
+</script>
+@using (Html.BeginForm("Create", "Notification", FormMethod.Post, new { enctype = "multipart/form-data",id = "frmNotification"  }))
+{
+    @Html.AntiForgeryToken()
+          <!-- Main content -->
+    <section class="content">
+        <!-- Small boxes (Stat box) -->
+        <div class="row">
+            <div class="col-xs-12">
+                <div class="box box-solid box-primary">
+                    <div class="box-header">
+                        <h3 class="box-title">Fill Notification Form</h3>
+                    </div><!-- /.box-header -->
+                    <!-- form start -->
+                    <div role="form">
+                        <div class="box-body">
+                              
+
+                            <div class="form-group">
+                                @Html.LabelFor(model => model.TableName, new { @class = "" })
+                                @Html.EditorFor(model => model.TableName)  
+                            </div>
+                            <div class="form-group">
+                                @Html.LabelFor(model => model.TableId, new { @class = "" })
+                                @Html.EditorFor(model => model.TableId)  
+                            </div>
+                            <div class="form-group">
+                                @Html.LabelFor(model => model.Details, new { @class = "" })
+                                @Html.EditorFor(model => model.Details)  
+                            </div>
+                            <div class="form-group">
+                                @Html.LabelFor(model => model.ProcessToUrl, new { @class = "" })
+                                @Html.EditorFor(model => model.ProcessToUrl)  
+                            </div>
+                            <div class="form-group">
+                                @Html.LabelFor(model => model.IsRead, new { @class = "" })
+                                @Html.EditorFor(model => model.IsRead)  
+                            </div>
+                            <div class="form-group">
+                                @Html.Hidden("AddedBy", Env.GetUserInfo("userid")) 
+                            </div>
+                            <div class="form-group">
+                                @Html.Hidden("DateAdded", DateTime.Now) 
+                            </div>
+                            <div class="form-group">
+                                @Html.Hidden("ModifiedBy", Env.GetUserInfo("userid")) 
+                            </div>
+                            <div class="form-group">
+                                @Html.Hidden("DateModified", DateTime.Now) 
+                            </div>
+                            <div class="form-group">
+                                @Html.LabelFor(model => model.ToUserId, new { @class = "" })
+                                @Html.EditorFor(model => model.ToUserId)  
+                            </div>
+                            <div class="form-group">
+                                @Html.LabelFor(model => model.ToRoleId, new { @class = "" })
+                                @Html.EditorFor(model => model.ToRoleId)  
+                            </div>
+
+
+
+
+                        </div>
+                        <div class="box-footer">
+                            @Html.StarkInputButtion("Create New","submit","btn btn-primary","") 
+                            @Html.ActionLink("Back to List", "Index", null, new { @class = "btn btn-primary" })
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+}
+
+
+

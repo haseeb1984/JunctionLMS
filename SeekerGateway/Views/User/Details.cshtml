@@ -1,0 +1,160 @@
+@model SeekerGateway.Models.User
+
+@{
+    ViewBag.Title = "Details";
+    if (Ajax.IsThisAjaxRequest())
+    {
+        Layout = null;
+    }
+}
+<section class="content-header">
+    <h1>
+        @ViewBag.Title
+        <small>Details</small>
+    </h1>
+</section>
+<section class="content">
+    <!-- Small boxes (Stat box) -->
+    <div class="row">
+        <div class="col-xs-12">
+
+            <div class="box box-solid box-primary">
+                <div class="box-header">
+                    <h3 class="box-title">Detail of User</h3>
+                </div><!-- /.box-header -->
+                <div class="box-body table-responsive">
+
+                    <div class="widget-sec">
+                        <div class="streaming-table">
+                            <table class="table table-striped table-bordered">
+
+                                <tr>
+                                    <td>UserName</td>
+                                    <td>@Html.DisplayFor(model => model.UserName)</td>
+                                </tr>
+                                <tr>
+                                    <td>Password</td>
+                                    <td>@Html.DisplayFor(model => model.Password)</td>
+                                </tr>
+                                <tr>
+                                    <td>FullName</td>
+                                    <td>@Html.DisplayFor(model => model.FullName)</td>
+                                </tr>
+                                <tr>
+                                    <td>DesignationId</td>
+                                    <td>@Html.DisplayFor(model => model.DesignationId)</td>
+                                </tr>
+                                <tr>
+                                    <td>Phone</td>
+                                    <td>@Html.DisplayFor(model => model.Phone)</td>
+                                </tr>
+                                <tr>
+                                    <td>Address1</td>
+                                    <td>@Html.DisplayFor(model => model.Address1)</td>
+                                </tr>
+                                <tr>
+                                    <td>Address2</td>
+                                    <td>@Html.DisplayFor(model => model.Address2)</td>
+                                </tr>
+                                <tr>
+                                    <td>GenderId</td>
+                                    <td>@Html.DisplayFor(model => model.GenderId)</td>
+                                </tr>
+                                <tr>
+                                    <td>BloodGroup</td>
+                                    <td>@Html.DisplayFor(model => model.BloodGroup)</td>
+                                </tr>
+                                <tr>
+                                    <td>Religion</td>
+                                    <td>@Html.DisplayFor(model => model.Religion)</td>
+                                </tr>
+                                <tr>
+                                    <td>RoleId</td>
+                                    <td>@Html.DisplayFor(model => model.RoleId)</td>
+                                </tr>
+                                <tr>
+                                    <td>Email</td>
+                                    <td>@Html.DisplayFor(model => model.Email)</td>
+                                </tr>
+                                <tr>
+                                    <td>DateOfBirth</td>
+                                    <td>@Html.DisplayFor(model => model.DateOfBirth)</td>
+                                </tr>
+                                <tr>
+                                    <td>DateOfJoining</td>
+                                    <td>@Html.DisplayFor(model => model.DateOfJoining)</td>
+                                </tr>
+                                <tr>
+                                    <td> &nbsp;</td>
+                                    <td> <img src="~/Uploads/@Model.ProfilePicture" width="200" /> </td>
+                                </tr>
+                                <tr>
+                                    <td> &nbsp;</td>
+                                    <td> <img src="~/Uploads/@Model.Resume" width="200" /> </td>
+                                </tr>
+                                <tr>
+                                    <td>SalaryGradeId</td>
+                                    <td>@Html.DisplayFor(model => model.SalaryGradeId)</td>
+                                </tr>
+                                <tr>
+                                    <td>SalaryTypeId</td>
+                                    <td>@Html.DisplayFor(model => model.SalaryTypeId)</td>
+                                </tr>
+                                <tr>
+                                    <td>Facebook</td>
+                                    <td>@Html.DisplayFor(model => model.Facebook)</td>
+                                </tr>
+                                <tr>
+                                    <td>Linkedin</td>
+                                    <td>@Html.DisplayFor(model => model.Linkedin)</td>
+                                </tr>
+                                <tr>
+                                    <td>Twitter</td>
+                                    <td>@Html.DisplayFor(model => model.Twitter)</td>
+                                </tr>
+                                <tr>
+                                    <td>Pinterest</td>
+                                    <td>@Html.DisplayFor(model => model.Pinterest)</td>
+                                </tr>
+                                <tr>
+                                    <td>Youtube</td>
+                                    <td>@Html.DisplayFor(model => model.Youtube)</td>
+                                </tr>
+                                <tr>
+                                    <td>Instagram</td>
+                                    <td>@Html.DisplayFor(model => model.Instagram)</td>
+                                </tr>
+                                <tr>
+                                    <td>GooglePlus</td>
+                                    <td>@Html.DisplayFor(model => model.GooglePlus)</td>
+                                </tr>
+                                <tr>
+                                    <td>AboutUs</td>
+                                    <td>@Html.DisplayFor(model => model.AboutUs)</td>
+                                </tr>
+                                <tr>
+                                    <td>CanLogin</td>
+                                    <td>@Html.DisplayFor(model => model.CanLogin)</td>
+                                </tr>
+                                <tr>
+                                    <td>IsActive</td>
+                                    <td>@Html.DisplayFor(model => model.IsActive)</td>
+                                </tr>
+
+ 
+                            </table>
+                            <div class="box-footer">
+                                @Ajax.ModalDialogActionLink("Edit", "Edit/" + Model.Id, "Edit", "btn btn-primary") 
+                                 
+                                @Html.ActionLink("Back to List", "Index", null, new { @class = "btn btn-primary" })
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+
+

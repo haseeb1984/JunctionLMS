@@ -1,0 +1,537 @@
+@model SeekerGateway.Models.Role
+@{
+    ViewBag.Title = "Advance Manager";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewBag.MenuOpen = "User And Permission";
+}
+
+@section ScriptsOrCss
+{
+    <!--<script src="~/Content/ckeditor/ckeditor.js"></script>-->
+    @Html.Action("DTMultiViewOtherCssJs", "Layout")
+}
+
+<section class="content-header">
+    <h1>
+        @ViewBag.Title
+    </h1>
+</section>
+<script type="text/javascript">
+    $(function () {
+        $('select').searchableOptionList({
+            maxHeight: '250px'
+        });
+    });
+</script>
+
+@Html.StarkAjaxFormSubmiter("frmRole", "tbRole", true, "Action Successfully Executed")
+<section class="content">
+    <!-- Small boxes (Stat box) -->
+    <div class="row">
+        <div class="col-xs-12">
+            <div class="box box-solid box-primary">
+
+
+                <div id="tabs">
+                    <ul>
+                        <li><a href="#EditThis">Edit</a></li>
+                        <li><a href="#RoleUser">Role User</a></li>
+                        <li><a href="#MenuPermission">Menu Permission</a></li>
+                        <li><a href="#User">User</a></li>
+                        <li><a href="#Guardian">Guardian</a></li>
+                        <li><a href="#Student">Student</a></li>
+                        <li><a href="#Notice">Notice</a></li>
+                        <li><a href="#Event">Event</a></li>
+
+                    </ul>
+                    <div id="EditThis" style="height:700px;overflow:auto;">
+                        @using (Html.BeginForm("MultiViewIndex", "Role", FormMethod.Post, new { enctype = "multipart/form-data", id = "frmRole" }))
+                        {
+                            @Html.AntiForgeryToken()
+
+                            if (ViewBag.IsWorking > 0)
+                            {
+                                <section class="content">
+                                    <!-- Small boxes (Stat box) -->
+                                    <div class="row">
+                                        <div class="col-xs-12">
+                                            <div class="box box-solid box-primary">
+                                                <div class="box-header">
+                                                    <h3 class="box-title">Edit Role Info</h3>
+                                                </div><!-- /.box-header -->
+                                                <!-- form start -->
+                                                <div role="form">
+                                                    <div class="box-body">
+                                                        <div class="alert alert-success alert-dismissable" id="dvMsg" style="display:@(TempData["Display"]==null ? "none" : "")">
+                                                            <i class="fa fa-apple"></i>
+                                                            <b> Update Successfully. </b>
+                                                        </div>
+
+
+                                                        <div class="form-group">
+                                                            @Html.LabelFor(model => model.RoleName, new { @class = "" })
+                                                            @Html.EditorFor(model => model.RoleName)
+                                                        </div>
+                                                        <div class="form-group">
+                                                            @Html.LabelFor(model => model.IsActive, new { @class = "" })
+                                                            @Html.EditorFor(model => model.IsActive)
+                                                        </div>
+
+
+
+                                                    </div><!-- /.box-body -->
+                                                    <div class="box-footer">
+                                                        @Html.StarkInputButtion("Save", "submit", "btn btn-primary", "")
+                                                        @Html.ActionLink("Back to List", "Index", null, new { @class = "btn btn-primary" })
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </section>
+                            }
+                        }
+                    </div>
+
+                    <div id="RoleUser" style="overflow:auto !important;">
+                        <div class="box box-solid box-primary">
+                            <div class="box-body">
+                                @Html.StarkAjaxLink("Create New", "/RoleUser/Create", "StarkRoleUser")
+                            </div>
+                        </div>
+                        <div class="box box-solid box-primary">
+                            <div class="box-body">
+                                <table id="tbRoleUser" class="table table-striped table-bordered">
+                                    <thead>
+                                        <tr>
+                                            <th></th>
+                                            <th> S.No </th>
+                                            <th> Role </th>
+                                            <th> User </th>
+                                        </tr>
+                                    </thead>
+                                    <tbody> </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                    <div id="MenuPermission" style="overflow:auto !important;">
+                        <div class="box box-solid box-primary">
+                            <div class="box-body">
+                                @Html.StarkAjaxLink("Create New", "/MenuPermission/Create", "StarkMenuPermission")
+                            </div>
+                        </div>
+                        <div class="box box-solid box-primary">
+                            <div class="box-body">
+                                <table id="tbMenuPermission" class="table table-striped table-bordered">
+                                    <thead>
+                                        <tr>
+                                            <th></th>
+                                            <th> S.No </th>
+                                            <th> Menu </th>
+                                            <th> Role </th>
+                                            <th> User </th>
+                                            <th> Sort Order </th>
+                                            <th> Is Create </th>
+                                            <th> Is Read </th>
+                                            <th> Is Update </th>
+                                            <th> Is Delete </th>
+                                        </tr>
+                                    </thead>
+                                    <tbody> </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                    <div id="User" style="overflow:auto !important;">
+                        <div class="box box-solid box-primary">
+                            <div class="box-body">
+                                @Html.StarkAjaxLink("Create New", "/User/Create", "StarkUser")
+                            </div>
+                        </div>
+                        <div class="box box-solid box-primary">
+                            <div class="box-body">
+                                <table id="tbUser" class="table table-striped table-bordered">
+                                    <thead>
+                                        <tr>
+                                            <th></th>
+                                            <th> S.No </th>
+                                            <th> User Name </th>
+                                            <th> Password </th>
+                                            <th> Full Name </th>
+                                            <th> Designation </th>
+                                            <th> Phone </th>
+                                            <th> Address1 </th>
+                                            <th> Address2 </th>
+                                            <th> Gender </th>
+                                            <th> Blood Group </th>
+                                            <th> Religion </th>
+                                            <th> Role </th>
+                                            <th> Email </th>
+                                            <th> Date Of Birth </th>
+                                            <th> Date Of Joining </th>
+                                            <th> Profile Picture </th>
+                                            <th> Resume </th>
+                                            <th> Salary Grade </th>
+                                            <th> Salary Type </th>
+                                            <th> Facebook </th>
+                                            <th> Linkedin </th>
+                                            <th> Twitter </th>
+                                            <th> Pinterest </th>
+                                            <th> Youtube </th>
+                                            <th> Instagram </th>
+                                            <th> Google Plus </th>
+                                            <th> About Us </th>
+                                            <th> Can Login </th>
+                                            <th> Is Active </th>
+                                        </tr>
+                                    </thead>
+                                    <tbody> </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                    <div id="Guardian" style="overflow:auto !important;">
+                        <div class="box box-solid box-primary">
+                            <div class="box-body">
+                                @Html.StarkAjaxLink("Create New", "/Guardian/Create", "StarkGuardian")
+                            </div>
+                        </div>
+                        <div class="box box-solid box-primary">
+                            <div class="box-body">
+                                <table id="tbGuardian" class="table table-striped table-bordered">
+                                    <thead>
+                                        <tr>
+                                            <th></th>
+                                            <th> S.No </th>
+                                            <th> Full Name </th>
+                                            <th> Guardian Relation </th>
+                                            <th> Phone Number </th>
+                                            <th> Profession </th>
+                                            <th> Address1 </th>
+                                            <th> Address2 </th>
+                                            <th> Religion </th>
+                                            <th> Role </th>
+                                            <th> Email </th>
+                                            <th> Password </th>
+                                            <th> Profile Picture </th>
+                                            <th> About </th>
+                                            <th> Added By </th>
+                                            <th> Date Added </th>
+                                            <th> Modified By </th>
+                                            <th> Date Modified </th>
+                                        </tr>
+                                    </thead>
+                                    <tbody> </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                    <div id="Student" style="overflow:auto !important;">
+                        <div class="box box-solid box-primary">
+                            <div class="box-body">
+                                @Html.StarkAjaxLink("Create New", "/Student/Create", "StarkStudent")
+                            </div>
+                        </div>
+                        <div class="box box-solid box-primary">
+                            <div class="box-body">
+                                <table id="tbStudent" class="table table-striped table-bordered">
+                                    <thead>
+                                        <tr>
+                                            <th></th>
+                                            <th> S.No </th>
+                                            <th> Full Name </th>
+                                            <th> Guardian </th>
+                                            <th> Phone Number </th>
+                                            <th> Date Of Birth </th>
+                                            <th> Address1 </th>
+                                            <th> Address2 </th>
+                                            <th> Religion </th>
+                                            <th> Role </th>
+                                            <th> Email </th>
+                                            <th> Password </th>
+                                            <th> Profile Picture </th>
+                                            <th> Gender </th>
+                                            <th> Blood Group </th>
+                                            <th> Class </th>
+                                            <th> Section </th>
+                                            <th> Roll Number </th>
+                                            <th> Registration No </th>
+                                            <th> Discount </th>
+                                            <th> About </th>
+                                            <th> Added By </th>
+                                            <th> Date Added </th>
+                                            <th> Modified By </th>
+                                            <th> Date Modified </th>
+                                        </tr>
+                                    </thead>
+                                    <tbody> </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                    <div id="Notice" style="overflow:auto !important;">
+                        <div class="box box-solid box-primary">
+                            <div class="box-body">
+                                @Html.StarkAjaxLink("Create New", "/Notice/Create", "StarkNotice")
+                            </div>
+                        </div>
+                        <div class="box box-solid box-primary">
+                            <div class="box-body">
+                                <table id="tbNotice" class="table table-striped table-bordered">
+                                    <thead>
+                                        <tr>
+                                            <th></th>
+                                            <th> S.No </th>
+                                            <th> Title </th>
+                                            <th> Publish Date </th>
+                                            <th> Notice For Role </th>
+                                            <th> Details </th>
+                                            <th> Added By </th>
+                                            <th> Date Added </th>
+                                            <th> Modified By </th>
+                                            <th> Date Modified </th>
+                                        </tr>
+                                    </thead>
+                                    <tbody> </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                    <div id="Event" style="overflow:auto !important;">
+                        <div class="box box-solid box-primary">
+                            <div class="box-body">
+                                @Html.StarkAjaxLink("Create New", "/Event/Create", "StarkEvent")
+                            </div>
+                        </div>
+                        <div class="box box-solid box-primary">
+                            <div class="box-body">
+                                <table id="tbEvent" class="table table-striped table-bordered">
+                                    <thead>
+                                        <tr>
+                                            <th></th>
+                                            <th> S.No </th>
+                                            <th> Event Title </th>
+                                            <th> Event For Role </th>
+                                            <th> Event Place </th>
+                                            <th> From Date </th>
+                                            <th> To Date </th>
+                                            <th> Event Image </th>
+                                            <th> Details </th>
+                                            <th> Added By </th>
+                                            <th> Date Added </th>
+                                            <th> Modified By </th>
+                                            <th> Date Modified </th>
+                                        </tr>
+                                    </thead>
+                                    <tbody> </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+
+
+            </div>
+        </div>
+    </div>
+</section>
+
+<script type="text/javascript">
+
+    $(document).ready(function () {
+        var oTableRoleUser = "";
+        var ControlerNameRoleUser = "@Url.Content("~/RoleUser")";
+        // debugger;
+        oTableRoleUser = $("#tbRoleUser").dataTable({
+            "bRetrieve": true,
+            "bProcessing": true,
+            "sAjaxSource": "@Url.Content("~/Role/RoleUserGetGrid/" + ViewBag.IsWorking)",
+            "aoColumns": [
+
+            {
+                "mRender": function (oObj, type, row) {
+                    var buttons = "<a class=\"btn btn-social-icon btn-bitbucket\" href=" + ControlerNameRoleUser + "/MultiViewIndex/" + row[0] + "><i class=\"fa fa-edit\"></i></a>"
+                    buttons += "<a class=\"btn btn-social-icon btn-dropbox\" href=" + ControlerNameRoleUser + "/Details/" + row[0] + " data-ajax-update=\"#SkDetails\" data-ajax-success=\"openModalDialog('SkDetails', 'Details')\" data-ajax-mode=\"replace\" data-ajax-method=\"GET\" data-ajax-failure=\"clearModalDialog('SkDetails');alert('Ajax call failed')\" data-ajax-begin=\"prepareModalDialog('SkDetails')\" data-ajax=\"true\"><i class=\"fa fa-info\"></i></a>";
+                    buttons += "<a class=\"btn btn-social-icon btn-google-plus\" href=" + ControlerNameRoleUser + "/Delete/" + row[0] + " data-ajax-update=\"#SkDelete\" data-ajax-success=\"openModalDialog('SkDelete', 'Delete')\" data-ajax-mode=\"replace\" data-ajax-method=\"GET\" data-ajax-failure=\"clearModalDialog('SkDelete');alert('Ajax call failed')\" data-ajax-begin=\"prepareModalDialog('SkDelete')\" data-ajax=\"true\"><i class=\"fa fa-bitbucket\"></i></a>";
+
+                    return buttons;
+                }
+
+            }, {}, {}, {}
+            ]
+
+        });
+
+    });
+</script>
+<script type="text/javascript">
+
+    $(document).ready(function () {
+        var oTableMenuPermission = "";
+        var ControlerNameMenuPermission = "@Url.Content("~/MenuPermission")";
+        // debugger;
+        oTableMenuPermission = $("#tbMenuPermission").dataTable({
+            "bRetrieve": true,
+            "bProcessing": true,
+            "sAjaxSource": "@Url.Content("~/Role/MenuPermissionGetGrid/" + ViewBag.IsWorking)",
+            "aoColumns": [
+
+            {
+                "mRender": function (oObj, type, row) {
+                    var buttons = "<a class=\"btn btn-social-icon btn-bitbucket\" href=" + ControlerNameMenuPermission + "/MultiViewIndex/" + row[0] + "><i class=\"fa fa-edit\"></i></a>"
+                    buttons += "<a class=\"btn btn-social-icon btn-dropbox\" href=" + ControlerNameMenuPermission + "/Details/" + row[0] + " data-ajax-update=\"#SkDetails\" data-ajax-success=\"openModalDialog('SkDetails', 'Details')\" data-ajax-mode=\"replace\" data-ajax-method=\"GET\" data-ajax-failure=\"clearModalDialog('SkDetails');alert('Ajax call failed')\" data-ajax-begin=\"prepareModalDialog('SkDetails')\" data-ajax=\"true\"><i class=\"fa fa-info\"></i></a>";
+                    buttons += "<a class=\"btn btn-social-icon btn-google-plus\" href=" + ControlerNameMenuPermission + "/Delete/" + row[0] + " data-ajax-update=\"#SkDelete\" data-ajax-success=\"openModalDialog('SkDelete', 'Delete')\" data-ajax-mode=\"replace\" data-ajax-method=\"GET\" data-ajax-failure=\"clearModalDialog('SkDelete');alert('Ajax call failed')\" data-ajax-begin=\"prepareModalDialog('SkDelete')\" data-ajax=\"true\"><i class=\"fa fa-bitbucket\"></i></a>";
+
+                    return buttons;
+                }
+
+            }, {}, {}, {}, {}, {}, {}, {}, {}, {}
+            ]
+
+        });
+
+    });
+</script>
+<script type="text/javascript">
+
+    $(document).ready(function () {
+        var oTableUser = "";
+        var ControlerNameUser = "@Url.Content("~/User")";
+        // debugger;
+        oTableUser = $("#tbUser").dataTable({
+            "bRetrieve": true,
+            "bProcessing": true,
+            "sAjaxSource": "@Url.Content("~/Role/UserGetGrid/" + ViewBag.IsWorking)",
+            "aoColumns": [
+
+            {
+                "mRender": function (oObj, type, row) {
+                    var buttons = "<a class=\"btn btn-social-icon btn-bitbucket\" href=" + ControlerNameUser + "/MultiViewIndex/" + row[0] + "><i class=\"fa fa-edit\"></i></a>"
+                    buttons += "<a class=\"btn btn-social-icon btn-dropbox\" href=" + ControlerNameUser + "/Details/" + row[0] + " data-ajax-update=\"#SkDetails\" data-ajax-success=\"openModalDialog('SkDetails', 'Details')\" data-ajax-mode=\"replace\" data-ajax-method=\"GET\" data-ajax-failure=\"clearModalDialog('SkDetails');alert('Ajax call failed')\" data-ajax-begin=\"prepareModalDialog('SkDetails')\" data-ajax=\"true\"><i class=\"fa fa-info\"></i></a>";
+                    buttons += "<a class=\"btn btn-social-icon btn-google-plus\" href=" + ControlerNameUser + "/Delete/" + row[0] + " data-ajax-update=\"#SkDelete\" data-ajax-success=\"openModalDialog('SkDelete', 'Delete')\" data-ajax-mode=\"replace\" data-ajax-method=\"GET\" data-ajax-failure=\"clearModalDialog('SkDelete');alert('Ajax call failed')\" data-ajax-begin=\"prepareModalDialog('SkDelete')\" data-ajax=\"true\"><i class=\"fa fa-bitbucket\"></i></a>";
+
+                    return buttons;
+                }
+
+            }, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}
+            ]
+
+        });
+
+    });
+</script>
+<script type="text/javascript">
+
+    $(document).ready(function () {
+        var oTableGuardian = "";
+        var ControlerNameGuardian = "@Url.Content("~/Guardian")";
+        // debugger;
+        oTableGuardian = $("#tbGuardian").dataTable({
+            "bRetrieve": true,
+            "bProcessing": true,
+            "sAjaxSource": "@Url.Content("~/Role/GuardianGetGrid/" + ViewBag.IsWorking)",
+            "aoColumns": [
+
+            {
+                "mRender": function (oObj, type, row) {
+                    var buttons = "<a class=\"btn btn-social-icon btn-bitbucket\" href=" + ControlerNameGuardian + "/MultiViewIndex/" + row[0] + "><i class=\"fa fa-edit\"></i></a>"
+                    buttons += "<a class=\"btn btn-social-icon btn-dropbox\" href=" + ControlerNameGuardian + "/Details/" + row[0] + " data-ajax-update=\"#SkDetails\" data-ajax-success=\"openModalDialog('SkDetails', 'Details')\" data-ajax-mode=\"replace\" data-ajax-method=\"GET\" data-ajax-failure=\"clearModalDialog('SkDetails');alert('Ajax call failed')\" data-ajax-begin=\"prepareModalDialog('SkDetails')\" data-ajax=\"true\"><i class=\"fa fa-info\"></i></a>";
+                    buttons += "<a class=\"btn btn-social-icon btn-google-plus\" href=" + ControlerNameGuardian + "/Delete/" + row[0] + " data-ajax-update=\"#SkDelete\" data-ajax-success=\"openModalDialog('SkDelete', 'Delete')\" data-ajax-mode=\"replace\" data-ajax-method=\"GET\" data-ajax-failure=\"clearModalDialog('SkDelete');alert('Ajax call failed')\" data-ajax-begin=\"prepareModalDialog('SkDelete')\" data-ajax=\"true\"><i class=\"fa fa-bitbucket\"></i></a>";
+
+                    return buttons;
+                }
+
+            }, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}
+            ]
+
+        });
+
+    });
+</script>
+<script type="text/javascript">
+
+    $(document).ready(function () {
+        var oTableStudent = "";
+        var ControlerNameStudent = "@Url.Content("~/Student")";
+        // debugger;
+        oTableStudent = $("#tbStudent").dataTable({
+            "bRetrieve": true,
+            "bProcessing": true,
+            "sAjaxSource": "@Url.Content("~/Role/StudentGetGrid/" + ViewBag.IsWorking)",
+            "aoColumns": [
+
+            {
+                "mRender": function (oObj, type, row) {
+                    var buttons = "<a class=\"btn btn-social-icon btn-bitbucket\" href=" + ControlerNameStudent + "/MultiViewIndex/" + row[0] + "><i class=\"fa fa-edit\"></i></a>"
+                    buttons += "<a class=\"btn btn-social-icon btn-dropbox\" href=" + ControlerNameStudent + "/Details/" + row[0] + " data-ajax-update=\"#SkDetails\" data-ajax-success=\"openModalDialog('SkDetails', 'Details')\" data-ajax-mode=\"replace\" data-ajax-method=\"GET\" data-ajax-failure=\"clearModalDialog('SkDetails');alert('Ajax call failed')\" data-ajax-begin=\"prepareModalDialog('SkDetails')\" data-ajax=\"true\"><i class=\"fa fa-info\"></i></a>";
+                    buttons += "<a class=\"btn btn-social-icon btn-google-plus\" href=" + ControlerNameStudent + "/Delete/" + row[0] + " data-ajax-update=\"#SkDelete\" data-ajax-success=\"openModalDialog('SkDelete', 'Delete')\" data-ajax-mode=\"replace\" data-ajax-method=\"GET\" data-ajax-failure=\"clearModalDialog('SkDelete');alert('Ajax call failed')\" data-ajax-begin=\"prepareModalDialog('SkDelete')\" data-ajax=\"true\"><i class=\"fa fa-bitbucket\"></i></a>";
+
+                    return buttons;
+                }
+
+            }, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}
+            ]
+
+        });
+
+    });
+</script>
+<script type="text/javascript">
+
+    $(document).ready(function () {
+        var oTableNotice = "";
+        var ControlerNameNotice = "@Url.Content("~/Notice")";
+        // debugger;
+        oTableNotice = $("#tbNotice").dataTable({
+            "bRetrieve": true,
+            "bProcessing": true,
+            "sAjaxSource": "@Url.Content("~/Role/NoticeGetGrid/" + ViewBag.IsWorking)",
+            "aoColumns": [
+
+            {
+                "mRender": function (oObj, type, row) {
+                    var buttons = "<a class=\"btn btn-social-icon btn-bitbucket\" href=" + ControlerNameNotice + "/MultiViewIndex/" + row[0] + "><i class=\"fa fa-edit\"></i></a>"
+                    buttons += "<a class=\"btn btn-social-icon btn-dropbox\" href=" + ControlerNameNotice + "/Details/" + row[0] + " data-ajax-update=\"#SkDetails\" data-ajax-success=\"openModalDialog('SkDetails', 'Details')\" data-ajax-mode=\"replace\" data-ajax-method=\"GET\" data-ajax-failure=\"clearModalDialog('SkDetails');alert('Ajax call failed')\" data-ajax-begin=\"prepareModalDialog('SkDetails')\" data-ajax=\"true\"><i class=\"fa fa-info\"></i></a>";
+                    buttons += "<a class=\"btn btn-social-icon btn-google-plus\" href=" + ControlerNameNotice + "/Delete/" + row[0] + " data-ajax-update=\"#SkDelete\" data-ajax-success=\"openModalDialog('SkDelete', 'Delete')\" data-ajax-mode=\"replace\" data-ajax-method=\"GET\" data-ajax-failure=\"clearModalDialog('SkDelete');alert('Ajax call failed')\" data-ajax-begin=\"prepareModalDialog('SkDelete')\" data-ajax=\"true\"><i class=\"fa fa-bitbucket\"></i></a>";
+
+                    return buttons;
+                }
+
+            }, {}, {}, {}, {}, {}, {}, {}, {}, {}
+            ]
+
+        });
+
+    });
+</script>
+<script type="text/javascript">
+
+    $(document).ready(function () {
+        var oTableEvent = "";
+        var ControlerNameEvent = "@Url.Content("~/Event")";
+        // debugger;
+        oTableEvent = $("#tbEvent").dataTable({
+            "bRetrieve": true,
+            "bProcessing": true,
+            "sAjaxSource": "@Url.Content("~/Role/EventGetGrid/" + ViewBag.IsWorking)",
+            "aoColumns": [
+
+            {
+                "mRender": function (oObj, type, row) {
+                    var buttons = "<a class=\"btn btn-social-icon btn-bitbucket\" href=" + ControlerNameEvent + "/MultiViewIndex/" + row[0] + "><i class=\"fa fa-edit\"></i></a>"
+                    buttons += "<a class=\"btn btn-social-icon btn-dropbox\" href=" + ControlerNameEvent + "/Details/" + row[0] + " data-ajax-update=\"#SkDetails\" data-ajax-success=\"openModalDialog('SkDetails', 'Details')\" data-ajax-mode=\"replace\" data-ajax-method=\"GET\" data-ajax-failure=\"clearModalDialog('SkDetails');alert('Ajax call failed')\" data-ajax-begin=\"prepareModalDialog('SkDetails')\" data-ajax=\"true\"><i class=\"fa fa-info\"></i></a>";
+                    buttons += "<a class=\"btn btn-social-icon btn-google-plus\" href=" + ControlerNameEvent + "/Delete/" + row[0] + " data-ajax-update=\"#SkDelete\" data-ajax-success=\"openModalDialog('SkDelete', 'Delete')\" data-ajax-mode=\"replace\" data-ajax-method=\"GET\" data-ajax-failure=\"clearModalDialog('SkDelete');alert('Ajax call failed')\" data-ajax-begin=\"prepareModalDialog('SkDelete')\" data-ajax=\"true\"><i class=\"fa fa-bitbucket\"></i></a>";
+
+                    return buttons;
+                }
+
+            }, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}
+            ]
+
+        });
+
+    });
+</script>

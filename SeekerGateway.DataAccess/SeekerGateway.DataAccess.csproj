@@ -1,0 +1,144 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="14.0" DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <Import Project="$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props" Condition="Exists('$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props')" />
+  <PropertyGroup>
+    <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
+    <Platform Condition=" '$(Platform)' == '' ">AnyCPU</Platform>
+    <ProjectGuid>{BEF2BF98-665C-4456-85A9-185F52E4A9AD}</ProjectGuid>
+    <OutputType>Library</OutputType>
+    <AppDesignerFolder>Properties</AppDesignerFolder>
+    <RootNamespace>SeekerGateway.DataAccess</RootNamespace>
+    <AssemblyName>SeekerGateway.DataAccess</AssemblyName>
+    <TargetFrameworkVersion>v4.5.1</TargetFrameworkVersion>
+    <FileAlignment>512</FileAlignment>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
+    <DebugSymbols>true</DebugSymbols>
+    <DebugType>full</DebugType>
+    <Optimize>false</Optimize>
+    <OutputPath>bin\Debug\</OutputPath>
+    <DefineConstants>DEBUG;TRACE</DefineConstants>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
+    <DebugType>pdbonly</DebugType>
+    <Optimize>true</Optimize>
+    <OutputPath>bin\Release\</OutputPath>
+    <DefineConstants>TRACE</DefineConstants>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="EntityFramework, Version=6.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089, processorArchitecture=MSIL">
+      <HintPath>..\packages\EntityFramework.6.2.0\lib\net45\EntityFramework.dll</HintPath>
+      <Private>True</Private>
+    </Reference>
+    <Reference Include="EntityFramework.SqlServer, Version=6.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089, processorArchitecture=MSIL">
+      <HintPath>..\packages\EntityFramework.6.2.0\lib\net45\EntityFramework.SqlServer.dll</HintPath>
+      <Private>True</Private>
+    </Reference>
+    <Reference Include="System" />
+    <Reference Include="System.ComponentModel.DataAnnotations" />
+    <Reference Include="System.Core" />
+    <Reference Include="System.Xml.Linq" />
+    <Reference Include="System.Data.DataSetExtensions" />
+    <Reference Include="Microsoft.CSharp" />
+    <Reference Include="System.Data" />
+    <Reference Include="System.Net.Http" />
+    <Reference Include="System.Xml" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="1 EF\SIContext.cs" />
+    <Compile Include="Maping\AppSettingMap.cs" />
+    <Compile Include="Maping\AssignmentMap.cs" />
+    <Compile Include="Maping\CertificateTypeMap.cs" />
+    <Compile Include="Maping\ClassesMap.cs" />
+    <Compile Include="Maping\ClassRoutineMap.cs" />
+    <Compile Include="Maping\DesignationMap.cs" />
+    <Compile Include="Maping\EmailAttachmentMap.cs" />
+    <Compile Include="Maping\EmailMemberMap.cs" />
+    <Compile Include="Maping\EmailMessageMap.cs" />
+    <Compile Include="Maping\EventMap.cs" />
+    <Compile Include="Maping\ExamAttendanceMap.cs" />
+    <Compile Include="Maping\ExamGradeMap.cs" />
+    <Compile Include="Maping\ExamMarkMap.cs" />
+    <Compile Include="Maping\ExamScheduleMap.cs" />
+    <Compile Include="Maping\ExamSuggestionMap.cs" />
+    <Compile Include="Maping\ExamTermMap.cs" />
+    <Compile Include="Maping\ExpenseMap.cs" />
+    <Compile Include="Maping\FeesHeadMap.cs" />
+    <Compile Include="Maping\GenderMap.cs" />
+    <Compile Include="Maping\GuardianMap.cs" />
+    <Compile Include="Maping\GuardianRelationMap.cs" />
+    <Compile Include="Maping\HolidayMap.cs" />
+    <Compile Include="Maping\HostelMap.cs" />
+    <Compile Include="Maping\HostelMemberMap.cs" />
+    <Compile Include="Maping\HostelRoomMap.cs" />
+    <Compile Include="Maping\HostelTypeMap.cs" />
+    <Compile Include="Maping\IncomeMap.cs" />
+    <Compile Include="Maping\InvoiceMap.cs" />
+    <Compile Include="Maping\LanguageMap.cs" />
+    <Compile Include="Maping\LedgerHeadMap.cs" />
+    <Compile Include="Maping\LibraryBookMap.cs" />
+    <Compile Include="Maping\LibraryIssueAndReturnMap.cs" />
+    <Compile Include="Maping\LibraryMemberMap.cs" />
+    <Compile Include="Maping\MDayMap.cs" />
+    <Compile Include="Maping\MenuMap.cs" />
+    <Compile Include="Maping\MenuPermissionMap.cs" />
+    <Compile Include="Maping\MyDocumentMap.cs" />
+    <Compile Include="Maping\NewsMap.cs" />
+    <Compile Include="Maping\NoticeMap.cs" />
+    <Compile Include="Maping\NotificationMap.cs" />
+    <Compile Include="Maping\PaymentMethodMap.cs" />
+    <Compile Include="Maping\PromotionMap.cs" />
+    <Compile Include="Maping\RoleMap.cs" />
+    <Compile Include="Maping\RoleUserMap.cs" />
+    <Compile Include="Maping\SalaryGradeMap.cs" />
+    <Compile Include="Maping\SalaryPaymentMap.cs" />
+    <Compile Include="Maping\SalaryTypeMap.cs" />
+    <Compile Include="Maping\SectionMap.cs" />
+    <Compile Include="Maping\SessionYearMap.cs" />
+    <Compile Include="Maping\SettingMap.cs" />
+    <Compile Include="Maping\StudentAttendanceMap.cs" />
+    <Compile Include="Maping\StudentMap.cs" />
+    <Compile Include="Maping\SubjectMap.cs" />
+    <Compile Include="Maping\SubjectTypeMap.cs" />
+    <Compile Include="Maping\SyllabusMap.cs" />
+    <Compile Include="Maping\TransportMemberMap.cs" />
+    <Compile Include="Maping\TransportRouteMap.cs" />
+    <Compile Include="Maping\TransportVehicleMap.cs" />
+    <Compile Include="Maping\UserAttendanceMap.cs" />
+    <Compile Include="Maping\UserMap.cs" />
+    <Compile Include="Maping\VisitorMap.cs" />
+    <Compile Include="Migrations\201805071448126_initial.cs" />
+    <Compile Include="Migrations\201805071448126_initial.Designer.cs">
+      <DependentUpon>201805071448126_initial.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Migrations\Configuration.cs" />
+    <Compile Include="Properties\AssemblyInfo.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="App.config" />
+    <None Include="packages.config" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\SeekerGateway.Models\SeekerGateway.Models.csproj">
+      <Project>{39444dc2-2c35-4678-ab80-cfd772fae0b6}</Project>
+      <Name>SeekerGateway.Models</Name>
+    </ProjectReference>
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="Migrations\201805071448126_initial.resx">
+      <DependentUpon>201805071448126_initial.cs</DependentUpon>
+    </EmbeddedResource>
+  </ItemGroup>
+  <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
+  <!-- To modify your build process, add your task inside one of the targets below and uncomment it. 
+       Other similar extension points exist, see Microsoft.Common.targets.
+  <Target Name="BeforeBuild">
+  </Target>
+  <Target Name="AfterBuild">
+  </Target>
+  -->
+</Project>

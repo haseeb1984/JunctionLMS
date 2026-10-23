@@ -1,0 +1,100 @@
+@model SeekerGateway.Models.Subject
+
+@{
+    ViewBag.Title = "Details";
+    if (Ajax.IsThisAjaxRequest())
+    {
+        Layout = null;
+    }
+}
+<section class="content-header">
+    <h1>
+        @ViewBag.Title
+        <small>Details</small>
+    </h1>
+</section>
+<section class="content">
+    <!-- Small boxes (Stat box) -->
+    <div class="row">
+        <div class="col-xs-12">
+
+            <div class="box box-solid box-primary">
+                <div class="box-header">
+                    <h3 class="box-title">Detail of Subject</h3>
+                </div><!-- /.box-header -->
+                <div class="box-body table-responsive">
+
+                    <div class="widget-sec">
+                        <div class="streaming-table">
+                            <table class="table table-striped table-bordered">
+
+                                <tr>
+                                    <td>SubjectName</td>
+                                    <td>@Html.DisplayFor(model => model.SubjectName)</td>
+                                </tr>
+                                <tr>
+                                    <td>SubjectCode</td>
+                                    <td>@Html.DisplayFor(model => model.SubjectCode)</td>
+                                </tr>
+                                <tr>
+                                    <td>AuthorName</td>
+                                    <td>@Html.DisplayFor(model => model.AuthorName)</td>
+                                </tr>
+                                <tr>
+                                    <td>SubjectTypeId</td>
+                                    <td>@Html.DisplayFor(model => model.SubjectTypeId)</td>
+                                </tr>
+                                <tr>
+                                    <td>ClassId</td>
+                                    <td>@Html.DisplayFor(model => model.ClassId)</td>
+                                </tr>
+                                <tr>
+                                    <td>TeacherId</td>
+                                    <td>@Html.DisplayFor(model => model.TeacherId)</td>
+                                </tr>
+                                <tr>
+                                    <td>PassMark</td>
+                                    <td>@Html.DisplayFor(model => model.PassMark)</td>
+                                </tr>
+                                <tr>
+                                    <td>FullMark</td>
+                                    <td>@Html.DisplayFor(model => model.FullMark)</td>
+                                </tr>
+                                <tr>
+                                    <td>Note</td>
+                                    <td>@Html.DisplayFor(model => model.Note)</td>
+                                </tr>
+                                <tr>
+                                    <td>AddedBy</td>
+                                    <td>@Html.DisplayFor(model => model.AddedBy)</td>
+                                </tr>
+                                <tr>
+                                    <td>DateAdded</td>
+                                    <td>@Html.DisplayFor(model => model.DateAdded)</td>
+                                </tr>
+                                <tr>
+                                    <td>ModifiedBy</td>
+                                    <td>@Html.DisplayFor(model => model.ModifiedBy)</td>
+                                </tr>
+                                <tr>
+                                    <td>DateModified</td>
+                                    <td>@Html.DisplayFor(model => model.DateModified)</td>
+                                </tr>
+
+ 
+                            </table>
+                            <div class="box-footer">
+                                @Ajax.ModalDialogActionLink("Edit", "Edit/" + Model.Id, "Edit", "btn btn-primary") 
+                                 
+                                @Html.ActionLink("Back to List", "Index", null, new { @class = "btn btn-primary" })
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+
+

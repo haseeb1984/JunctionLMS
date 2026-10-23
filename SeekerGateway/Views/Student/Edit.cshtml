@@ -1,0 +1,165 @@
+@model SeekerGateway.Models.Student
+
+@{
+    ViewBag.Title = "Edit";
+    if (Ajax.IsThisAjaxRequest())
+    {
+        Layout = null;
+    }
+}
+
+<!--<script src="~/Content/ckeditor/ckeditor.js"></script>-->
+
+@Html.StarkAjaxFormSubmiter("frmStudent", "tbStudent", true, "Action Successfully Executed")
+
+ 
+@{
+    if (!Ajax.IsThisAjaxRequest())
+    {
+        <section class="content-header">
+            <h1>
+                @ViewBag.Title
+                <small>@ViewBag.Title</small>
+            </h1>
+        </section>
+    }
+}
+
+<script type="text/javascript">
+        $(function () { 
+            $('select').searchableOptionList({
+                maxHeight: '250px'
+            });
+        });
+</script>
+
+@using (Html.BeginForm("Edit", "Student", FormMethod.Post, new { enctype = "multipart/form-data",id = "frmStudent"  }))
+{
+    @Html.AntiForgeryToken()
+
+        <!-- Main content -->
+    <section class="content">
+        <!-- Small boxes (Stat box) -->
+        <div class="row">
+            <div class="col-xs-12">
+                <div class="box box-solid box-primary">
+                    <div class="box-header">
+                        <h3 class="box-title">Edit Student</h3>
+                    </div> 
+                    <!-- form start -->
+  
+                    <div role="form">
+                        <div class="box-body">
+                              
+
+                            <div class="form-group">
+                                @Html.LabelFor(model => model.FullName, new { @class = "" })
+                                @Html.EditorFor(model => model.FullName)  
+                            </div>
+                            <div class="form-group">
+                                @Html.LabelFor(model => model.GuardianId, new { @class = "" })
+                                @Html.DropDownList("GuardianId"," -Select- ") 
+                                @Html.StarkDropDownAjaxLink("/Guardian/Create", "AddMore","")
+                            </div>
+                            <div class="form-group">
+                                @Html.LabelFor(model => model.PhoneNumber, new { @class = "" })
+                                @Html.EditorFor(model => model.PhoneNumber)  
+                            </div>
+                            <div class="form-group">
+                                @Html.LabelFor(model => model.DateOfBirth, new { @class = "" }) 
+                                @Html.EditorFor(model => model.DateOfBirth, new { htmlAttributes = new { @class = "" } })
+                                <script> $(function () { $("#DateOfBirth").datepicker(); }); </script> 
+                            </div>
+                            <div class="form-group">
+                                @Html.LabelFor(model => model.Address1, new { @class = "" })<br/>
+                                @Html.TextAreaFor(model => model.Address1, new { @class = "" }) 
+                            </div>
+                            <div class="form-group">
+                                @Html.LabelFor(model => model.Address2, new { @class = "" })<br/>
+                                @Html.TextAreaFor(model => model.Address2, new { @class = "" }) 
+                            </div>
+                            <div class="form-group">
+                                @Html.LabelFor(model => model.Religion, new { @class = "" })
+                                @Html.EditorFor(model => model.Religion)  
+                            </div>
+                            <div class="form-group">
+                                @Html.LabelFor(model => model.RoleId, new { @class = "" })
+                                @Html.DropDownList("RoleId"," -Select- ") 
+                                @Html.StarkDropDownAjaxLink("/Role/Create", "AddMore","")
+                            </div>
+                            <div class="form-group">
+                                @Html.LabelFor(model => model.Email, new { @class = "" })
+                                @Html.EditorFor(model => model.Email)  
+                            </div>
+                            <div class="form-group">
+                                @Html.LabelFor(model => model.Password, new { @class = "" })
+                                @Html.EditorFor(model => model.Password)  
+                            </div>
+                            <div class="form-group">
+                                @Html.LabelFor(model => model.ProfilePicture, new { @class = "" })
+                                <input id="ProfilePicture" name="ProfilePicture" type="file" />
+                                <input type="hidden" name="HideImage1" value="@Model.ProfilePicture" /> 
+                            </div>
+                            <div class="form-group">
+                                @Html.LabelFor(model => model.GenderId, new { @class = "" })
+                                @Html.DropDownList("GenderId"," -Select- ") 
+                                @Html.StarkDropDownAjaxLink("/Gender/Create", "AddMore","")
+                            </div>
+                            <div class="form-group">
+                                @Html.LabelFor(model => model.BloodGroup, new { @class = "" })
+                                @Html.EditorFor(model => model.BloodGroup)  
+                            </div>
+                            <div class="form-group">
+                                @Html.LabelFor(model => model.ClassId, new { @class = "" })
+                                @Html.DropDownList("ClassId"," -Select- ") 
+                                @Html.StarkDropDownAjaxLink("/Classes/Create", "AddMore","")
+                            </div>
+                            <div class="form-group">
+                                @Html.LabelFor(model => model.SectionId, new { @class = "" })
+                                @Html.DropDownList("SectionId"," -Select- ") 
+                                @Html.StarkDropDownAjaxLink("/Section/Create", "AddMore","")
+                            </div>
+                            <div class="form-group">
+                                @Html.LabelFor(model => model.RollNumber, new { @class = "" })
+                                @Html.EditorFor(model => model.RollNumber)  
+                            </div>
+                            <div class="form-group">
+                                @Html.LabelFor(model => model.RegistrationNo, new { @class = "" })
+                                @Html.EditorFor(model => model.RegistrationNo)  
+                            </div>
+                            <div class="form-group">
+                                @Html.LabelFor(model => model.Discount, new { @class = "" })
+                                @Html.EditorFor(model => model.Discount)  
+                            </div>
+                            <div class="form-group">
+                                @Html.LabelFor(model => model.About, new { @class = "" })<br/>
+                                @Html.TextAreaFor(model => model.About, new { @class = "" }) 
+                            </div>
+                            <div class="form-group">
+                                @Html.Hidden("AddedBy", Env.GetUserInfo("userid")) 
+                            </div>
+                            <div class="form-group">
+                                @Html.Hidden("DateAdded", DateTime.Now) 
+                            </div>
+                            <div class="form-group">
+                                @Html.Hidden("ModifiedBy", Env.GetUserInfo("userid")) 
+                            </div>
+                            <div class="form-group">
+                                @Html.Hidden("DateModified", DateTime.Now) 
+                            </div>
+
+
+                        </div><!-- /.box-body -->
+                        <div class="box-footer">
+                            @Html.StarkInputButtion("Save","submit","btn btn-primary","") 
+                            @Html.ActionLink("Back to List", "Index", null, new { @class = "btn btn-primary" })
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+}
+
+

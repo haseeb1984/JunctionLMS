@@ -1,0 +1,95 @@
+@model SeekerGateway.Models.EmailMessage
+
+@{
+    ViewBag.Title = "Create";
+    if (Ajax.IsThisAjaxRequest())
+    {
+        Layout = null;
+    }
+}
+ 
+<script src="~/Content/ckeditor/ckeditor.js"></script>
+
+@Html.StarkAjaxFormSubmiter("frmEmailMessage", "tbEmailMessage", true, "Action Successfully Executed")
+ 
+@{
+    if (!Ajax.IsThisAjaxRequest())
+    {
+        <section class="content-header">
+            <h1>
+                @ViewBag.Title
+                <small>@ViewBag.Title</small>
+            </h1>
+        </section>
+    }
+}
+<script type="text/javascript">
+        $(function () { 
+            $('select').searchableOptionList({
+                maxHeight: '250px'
+            });
+        });
+</script>
+@using (Html.BeginForm("Create", "EmailMessage", FormMethod.Post, new { enctype = "multipart/form-data",id = "frmEmailMessage"  }))
+{
+    @Html.AntiForgeryToken()
+          <!-- Main content -->
+    <section class="content">
+        <!-- Small boxes (Stat box) -->
+        <div class="row">
+            <div class="col-xs-12">
+                <div class="box box-solid box-primary">
+                    <div class="box-header">
+                        <h3 class="box-title">Fill EmailMessage Form</h3>
+                    </div><!-- /.box-header -->
+                    <!-- form start -->
+                    <div role="form">
+                        <div class="box-body">
+                              
+
+                            <div class="form-group">
+                                @Html.Hidden("FromUserId", Env.GetUserInfo("userid")) 
+                            </div>
+                            <div class="form-group">
+                                @Html.LabelFor(model => model.Subject, new { @class = "" })
+                                @Html.EditorFor(model => model.Subject)  
+                            </div>
+                            <div class="form-group">
+                                @Html.LabelFor(model => model.MailText, new { @class = "" })
+                                @Html.TextAreaFor(model => model.MailText, new { @class = "ckeditor" })
+                            </div>
+                            <div class="form-group">
+                                @Html.Hidden("DateSend", DateTime.Now) 
+                            </div>
+                            <div class="form-group">
+                                @Html.LabelFor(model => model.IsForStudent, new { @class = "" })
+                                @Html.EditorFor(model => model.IsForStudent)  
+                            </div>
+                            <div class="form-group">
+                                @Html.LabelFor(model => model.IsApproved, new { @class = "" })
+                                @Html.EditorFor(model => model.IsApproved)  
+                            </div>
+                            <div class="form-group">
+                                @Html.Hidden("ApprovedBy", Env.GetUserInfo("userid")) 
+                            </div>
+                            <div class="form-group">
+                                @Html.Hidden("ApprovedDate", DateTime.Now) 
+                            </div>
+
+
+
+
+                        </div>
+                        <div class="box-footer">
+                            @Html.StarkInputButtion("Create New","submit","btn btn-primary","") 
+                            @Html.ActionLink("Back to List", "Index", null, new { @class = "btn btn-primary" })
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+}
+
+
+

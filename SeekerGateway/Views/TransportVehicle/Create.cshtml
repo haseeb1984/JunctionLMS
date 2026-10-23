@@ -1,0 +1,91 @@
+@model SeekerGateway.Models.TransportVehicle
+
+@{
+    ViewBag.Title = "Create";
+    if (Ajax.IsThisAjaxRequest())
+    {
+        Layout = null;
+    }
+}
+ 
+<!--<script src="~/Content/ckeditor/ckeditor.js"></script>-->
+
+@Html.StarkAjaxFormSubmiter("frmTransportVehicle", "tbTransportVehicle", true, "Action Successfully Executed")
+ 
+@{
+    if (!Ajax.IsThisAjaxRequest())
+    {
+        <section class="content-header">
+            <h1>
+                @ViewBag.Title
+                <small>@ViewBag.Title</small>
+            </h1>
+        </section>
+    }
+}
+<script type="text/javascript">
+        $(function () { 
+            $('select').searchableOptionList({
+                maxHeight: '250px'
+            });
+        });
+</script>
+@using (Html.BeginForm("Create", "TransportVehicle", FormMethod.Post, new { enctype = "multipart/form-data",id = "frmTransportVehicle"  }))
+{
+    @Html.AntiForgeryToken()
+          <!-- Main content -->
+    <section class="content">
+        <!-- Small boxes (Stat box) -->
+        <div class="row">
+            <div class="col-xs-12">
+                <div class="box box-solid box-primary">
+                    <div class="box-header">
+                        <h3 class="box-title">Fill TransportVehicle Form</h3>
+                    </div><!-- /.box-header -->
+                    <!-- form start -->
+                    <div role="form">
+                        <div class="box-body">
+                              
+
+                            <div class="form-group">
+                                @Html.LabelFor(model => model.VehicleNumber, new { @class = "" })
+                                @Html.EditorFor(model => model.VehicleNumber)  
+                            </div>
+                            <div class="form-group">
+                                @Html.LabelFor(model => model.VehicleModel, new { @class = "" })
+                                @Html.EditorFor(model => model.VehicleModel)  
+                            </div>
+                            <div class="form-group">
+                                @Html.LabelFor(model => model.Driver, new { @class = "" })
+                                @Html.EditorFor(model => model.Driver)  
+                            </div>
+                            <div class="form-group">
+                                @Html.LabelFor(model => model.VehicleLicense, new { @class = "" })
+                                @Html.EditorFor(model => model.VehicleLicense)  
+                            </div>
+                            <div class="form-group">
+                                @Html.LabelFor(model => model.VehicleContact, new { @class = "" })
+                                @Html.EditorFor(model => model.VehicleContact)  
+                            </div>
+                            <div class="form-group">
+                                @Html.LabelFor(model => model.Note, new { @class = "" })
+                                @Html.EditorFor(model => model.Note)  
+                            </div>
+
+
+
+
+                        </div>
+                        <div class="box-footer">
+                            @Html.StarkInputButtion("Create New","submit","btn btn-primary","") 
+                            @Html.ActionLink("Back to List", "Index", null, new { @class = "btn btn-primary" })
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+}
+
+
+

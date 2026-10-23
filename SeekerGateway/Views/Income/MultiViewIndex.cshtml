@@ -1,0 +1,118 @@
+@model SeekerGateway.Models.Income
+@{
+    ViewBag.Title = "Advance Manager";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+ 
+@section ScriptsOrCss
+{   
+    <!--<script src="~/Content/ckeditor/ckeditor.js"></script>-->
+    @Html.Action("DTMultiViewOtherCssJs", "Layout") 
+}
+ 
+<section class="content-header">
+    <h1>
+        @ViewBag.Title
+    </h1>
+</section>
+<script type="text/javascript">
+        $(function () { 
+            $('select').searchableOptionList({
+                maxHeight: '250px'
+            });
+        });
+</script>
+
+@Html.StarkAjaxFormSubmiter("frmIncome", "tbIncome", true, "Action Successfully Executed")
+<section class="content">
+    <!-- Small boxes (Stat box) -->
+    <div class="row">
+        <div class="col-xs-12">
+            <div class="box box-solid box-primary">
+
+ 
+                             <div id="tabs">
+                                <ul>
+                                    <li><a href="#EditThis">Edit</a></li>
+                                    
+                                </ul>
+                                <div id="EditThis" style="height:700px;overflow:auto;">
+                                   @using (Html.BeginForm("MultiViewIndex", "Income", FormMethod.Post, new { enctype = "multipart/form-data",id = "frmIncome" }))
+                            {
+                                @Html.AntiForgeryToken()
+
+                                if (ViewBag.IsWorking >0)
+                                {
+                                    <section class="content">
+                                        <!-- Small boxes (Stat box) -->
+                                        <div class="row">
+                                            <div class="col-xs-12">
+                                                <div class="box box-solid box-primary">
+                                                    <div class="box-header">
+                                                        <h3 class="box-title">Edit Income Info</h3>
+                                                    </div><!-- /.box-header -->
+                                                    <!-- form start -->
+                                                    <div role="form">
+                                                        <div class="box-body">
+                                                    <div class="alert alert-success alert-dismissable" id="dvMsg" style="display:@(TempData["Display"]==null ? "none" : "")">
+                                                        <i class="fa fa-apple"></i>
+                                                        <b> Update Successfully. </b>
+                                                    </div>
+                                                            
+
+                            <div class="form-group">
+                                @Html.LabelFor(model => model.IncomeHeadId, new { @class = "" })
+                                @Html.DropDownList("IncomeHeadId"," -Select- ") 
+                                @Html.StarkDropDownAjaxLink("/LedgerHead/Create", "AddMore","")
+                            </div>
+                            <div class="form-group">
+                                @Html.LabelFor(model => model.PaymentMethodId, new { @class = "" })
+                                @Html.DropDownList("PaymentMethodId"," -Select- ") 
+                                @Html.StarkDropDownAjaxLink("/PaymentMethod/Create", "AddMore","")
+                            </div>
+                            <div class="form-group">
+                                @Html.LabelFor(model => model.Amount, new { @class = "" })
+                                @Html.EditorFor(model => model.Amount)  
+                            </div>
+                            <div class="form-group">
+                                @Html.LabelFor(model => model.Dated, new { @class = "" }) 
+                                @Html.EditorFor(model => model.Dated, new { htmlAttributes = new { @class = "" } })
+                                <script> $(function () { $("#Dated").datepicker(); }); </script> 
+                            </div>
+                            <div class="form-group">
+                                @Html.LabelFor(model => model.RunningYearId, new { @class = "" })
+                                @Html.DropDownList("RunningYearId"," -Select- ") 
+                                @Html.StarkDropDownAjaxLink("/SessionYear/Create", "AddMore","")
+                            </div>
+                            <div class="form-group">
+                                @Html.LabelFor(model => model.Note, new { @class = "" })<br/>
+                                @Html.TextAreaFor(model => model.Note, new { @class = "" }) 
+                            </div>
+                                                             
+
+
+                                                        </div><!-- /.box-body -->
+                                                        <div class="box-footer">
+                                                            @Html.StarkInputButtion("Save","submit","btn btn-primary","")
+                                                            @Html.ActionLink("Back to List", "Index", null, new { @class = "btn btn-primary" })
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </section>
+                                }
+                            }
+                                </div>
+                                 
+
+                            </div>
+                              
+                    
+
+            </div>
+        </div>
+    </div>
+</section>
+  
+

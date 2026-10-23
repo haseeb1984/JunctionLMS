@@ -1,0 +1,149 @@
+@model SeekerGateway.Models.AppSetting
+
+@{
+    ViewBag.Title = "Edit";
+    if (Ajax.IsThisAjaxRequest())
+    {
+        Layout = null;
+    }
+}
+
+<!--<script src="~/Content/ckeditor/ckeditor.js"></script>-->
+
+@Html.StarkAjaxFormSubmiter("frmAppSetting", "tbAppSetting", true, "Action Successfully Executed")
+
+ 
+@{
+    if (!Ajax.IsThisAjaxRequest())
+    {
+        <section class="content-header">
+            <h1>
+                @ViewBag.Title
+                <small>@ViewBag.Title</small>
+            </h1>
+        </section>
+    }
+}
+
+<script type="text/javascript">
+        $(function () { 
+            $('select').searchableOptionList({
+                maxHeight: '250px'
+            });
+        });
+</script>
+
+@using (Html.BeginForm("Edit", "AppSetting", FormMethod.Post, new { enctype = "multipart/form-data",id = "frmAppSetting"  }))
+{
+    @Html.AntiForgeryToken()
+
+        <!-- Main content -->
+    <section class="content">
+        <!-- Small boxes (Stat box) -->
+        <div class="row">
+            <div class="col-xs-12">
+                <div class="box box-solid box-primary">
+                    <div class="box-header">
+                        <h3 class="box-title">Edit AppSetting</h3>
+                    </div> 
+                    <!-- form start -->
+  
+                    <div role="form">
+                        <div class="box-body">
+                              
+
+                            <div class="form-group">
+                                @Html.LabelFor(model => model.SchoolName, new { @class = "" })
+                                @Html.EditorFor(model => model.SchoolName)  
+                            </div>
+                            <div class="form-group">
+                                @Html.LabelFor(model => model.Address, new { @class = "" })<br/>
+                                @Html.TextAreaFor(model => model.Address, new { @class = "" }) 
+                            </div>
+                            <div class="form-group">
+                                @Html.LabelFor(model => model.Phone, new { @class = "" })
+                                @Html.EditorFor(model => model.Phone)  
+                            </div>
+                            <div class="form-group">
+                                @Html.LabelFor(model => model.Fax, new { @class = "" })
+                                @Html.EditorFor(model => model.Fax)  
+                            </div>
+                            <div class="form-group">
+                                @Html.LabelFor(model => model.Email, new { @class = "" })
+                                @Html.EditorFor(model => model.Email)  
+                            </div>
+                            <div class="form-group">
+                                @Html.LabelFor(model => model.Currency, new { @class = "" })
+                                @Html.EditorFor(model => model.Currency)  
+                            </div>
+                            <div class="form-group">
+                                @Html.LabelFor(model => model.CurrencySymbol, new { @class = "" })
+                                @Html.EditorFor(model => model.CurrencySymbol)  
+                            </div>
+                            <div class="form-group">
+                                @Html.LabelFor(model => model.LanguageId, new { @class = "" })
+                                @Html.DropDownList("LanguageId"," -Select- ") 
+                                @Html.StarkDropDownAjaxLink("/Language/Create", "AddMore","")
+                            </div>
+                            <div class="form-group">
+                                @Html.LabelFor(model => model.Logo, new { @class = "" })
+                                <input id="Logo" name="Logo" type="file" />
+                                <input type="hidden" name="HideImage1" value="@Model.Logo" /> 
+                            </div>
+                            <div class="form-group">
+                                @Html.LabelFor(model => model.RunningYearId, new { @class = "" })
+                                @Html.DropDownList("RunningYearId"," -Select- ") 
+                                @Html.StarkDropDownAjaxLink("/SessionYear/Create", "AddMore","")
+                            </div>
+                            <div class="form-group">
+                                @Html.LabelFor(model => model.Location, new { @class = "" })
+                                @Html.EditorFor(model => model.Location)  
+                            </div>
+                            <div class="form-group">
+                                @Html.LabelFor(model => model.Facebook, new { @class = "" })
+                                @Html.EditorFor(model => model.Facebook)  
+                            </div>
+                            <div class="form-group">
+                                @Html.LabelFor(model => model.Twitter, new { @class = "" })
+                                @Html.EditorFor(model => model.Twitter)  
+                            </div>
+                            <div class="form-group">
+                                @Html.LabelFor(model => model.Linkedin, new { @class = "" })
+                                @Html.EditorFor(model => model.Linkedin)  
+                            </div>
+                            <div class="form-group">
+                                @Html.LabelFor(model => model.GooglePlus, new { @class = "" })
+                                @Html.EditorFor(model => model.GooglePlus)  
+                            </div>
+                            <div class="form-group">
+                                @Html.LabelFor(model => model.Youtube, new { @class = "" })
+                                @Html.EditorFor(model => model.Youtube)  
+                            </div>
+                            <div class="form-group">
+                                @Html.LabelFor(model => model.Instagram, new { @class = "" })
+                                @Html.EditorFor(model => model.Instagram)  
+                            </div>
+                            <div class="form-group">
+                                @Html.LabelFor(model => model.Pinterest, new { @class = "" })
+                                @Html.EditorFor(model => model.Pinterest)  
+                            </div>
+                            <div class="form-group">
+                                @Html.LabelFor(model => model.Footer, new { @class = "" })<br/>
+                                @Html.TextAreaFor(model => model.Footer, new { @class = "" }) 
+                            </div>
+
+
+                        </div><!-- /.box-body -->
+                        <div class="box-footer">
+                            @Html.StarkInputButtion("Save","submit","btn btn-primary","") 
+                            @Html.ActionLink("Back to List", "Index", null, new { @class = "btn btn-primary" })
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+}
+
+

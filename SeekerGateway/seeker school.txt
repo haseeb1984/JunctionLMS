@@ -1,0 +1,65 @@
+Document 
+
+Seeker Gateway School Table and Purpose for use 
+
+Masters
+Setting,Language,GeneralSetting,Gender,Designation,SessionYear,SalaryType,SalaryGrade,
+SubjectType,MDay,GuardianRelation,ExamGrade,CertificateType,TransportVehicle,HostelType,Payment Method
+_____________
+Hr
+SalaryType,SalaryGrade,Designation,
+Employee(User table) 
+List employee and add employee
+_____________
+Teacher,admin,superadmin,accountant,librarian,receptioniast,staff,servent  These all are come from (user table)
+List  and add  edit detail
+_____________
+class,section,subject,syllabus,class routine
+_____________
+Student
+_____________
+Guardian
+_____________
+Attendance
+_____________
+exams=ExamGrade, exam term,Exam Schedule 
+exam result=Mark by subject all stu (fill form),Mark Sheet single stu report, total marks final result all stu class wise (report)
+Marks send by email to his guardian
+_____________
+Promotion (pass to student and move in next class  and section assign new roll no)
+after final click class and section wise student shift in next class and update  in student table also
+_____________
+Certificate=CertificateType
+Generate Certificate (Report -search student by class or section and select type of certificate type select student and generate his certificate.)
+_____________
+Library
+LibraryBook, LibraryMember (will be a any users or will be student)
+LibraryIssueAndReturn
+_____________
+Transport=
+TransportVehicle,TransportRoute,TransportMember (member will be user or will be student)
+_____________
+Hostal= hostal room, hostel members
+_____________
+Announcement = notice,news ,holiday,Event
+ 
+_____________
+visitor
+_____________
+Payroll=salary grade,salary payment,payment history (from salrypament table)
+_____________
+Accounting =LedgerHead,income ,expense ,invoice (status wise=due or paid) FeesHead list show in invoice and submit as comma splited in invoice
+_____________
+Email=email Message list and send form all history
+_____________
+MyDocument (its file manager)
+_____________
+
+My profile manage
+_____________
+ 
+
+ 
+
+
+

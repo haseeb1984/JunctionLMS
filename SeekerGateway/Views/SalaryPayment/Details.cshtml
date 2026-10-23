@@ -1,0 +1,140 @@
+@model SeekerGateway.Models.SalaryPayment
+
+@{
+    ViewBag.Title = "Details";
+    if (Ajax.IsThisAjaxRequest())
+    {
+        Layout = null;
+    }
+}
+<section class="content-header">
+    <h1>
+        @ViewBag.Title
+        <small>Details</small>
+    </h1>
+</section>
+<section class="content">
+    <!-- Small boxes (Stat box) -->
+    <div class="row">
+        <div class="col-xs-12">
+
+            <div class="box box-solid box-primary">
+                <div class="box-header">
+                    <h3 class="box-title">Detail of SalaryPayment</h3>
+                </div><!-- /.box-header -->
+                <div class="box-body table-responsive">
+
+                    <div class="widget-sec">
+                        <div class="streaming-table">
+                            <table class="table table-striped table-bordered">
+
+                                <tr>
+                                    <td>SalaryGradeId</td>
+                                    <td>@Html.DisplayFor(model => model.SalaryGradeId)</td>
+                                </tr>
+                                <tr>
+                                    <td>BasicSalary</td>
+                                    <td>@Html.DisplayFor(model => model.BasicSalary)</td>
+                                </tr>
+                                <tr>
+                                    <td>HouseRent</td>
+                                    <td>@Html.DisplayFor(model => model.HouseRent)</td>
+                                </tr>
+                                <tr>
+                                    <td>TransportAllowance</td>
+                                    <td>@Html.DisplayFor(model => model.TransportAllowance)</td>
+                                </tr>
+                                <tr>
+                                    <td>MedicalAllowance</td>
+                                    <td>@Html.DisplayFor(model => model.MedicalAllowance)</td>
+                                </tr>
+                                <tr>
+                                    <td>OverTimeHourlyRate</td>
+                                    <td>@Html.DisplayFor(model => model.OverTimeHourlyRate)</td>
+                                </tr>
+                                <tr>
+                                    <td>ProvidentFund</td>
+                                    <td>@Html.DisplayFor(model => model.ProvidentFund)</td>
+                                </tr>
+                                <tr>
+                                    <td>HourlyRate</td>
+                                    <td>@Html.DisplayFor(model => model.HourlyRate)</td>
+                                </tr>
+                                <tr>
+                                    <td>TotalAllowance</td>
+                                    <td>@Html.DisplayFor(model => model.TotalAllowance)</td>
+                                </tr>
+                                <tr>
+                                    <td>TotalDeduction</td>
+                                    <td>@Html.DisplayFor(model => model.TotalDeduction)</td>
+                                </tr>
+                                <tr>
+                                    <td>GrossSalary</td>
+                                    <td>@Html.DisplayFor(model => model.GrossSalary)</td>
+                                </tr>
+                                <tr>
+                                    <td>NetSalary</td>
+                                    <td>@Html.DisplayFor(model => model.NetSalary)</td>
+                                </tr>
+                                <tr>
+                                    <td>OverTimeTotalHour</td>
+                                    <td>@Html.DisplayFor(model => model.OverTimeTotalHour)</td>
+                                </tr>
+                                <tr>
+                                    <td>Bonus</td>
+                                    <td>@Html.DisplayFor(model => model.Bonus)</td>
+                                </tr>
+                                <tr>
+                                    <td>Penalty</td>
+                                    <td>@Html.DisplayFor(model => model.Penalty)</td>
+                                </tr>
+                                <tr>
+                                    <td>WhichMonth</td>
+                                    <td>@Html.DisplayFor(model => model.WhichMonth)</td>
+                                </tr>
+                                <tr>
+                                    <td>PaymentMethodId</td>
+                                    <td>@Html.DisplayFor(model => model.PaymentMethodId)</td>
+                                </tr>
+                                <tr>
+                                    <td>ExpenseId</td>
+                                    <td>@Html.DisplayFor(model => model.ExpenseId)</td>
+                                </tr>
+                                <tr>
+                                    <td>Note</td>
+                                    <td>@Html.DisplayFor(model => model.Note)</td>
+                                </tr>
+                                <tr>
+                                    <td>AddedBy</td>
+                                    <td>@Html.DisplayFor(model => model.AddedBy)</td>
+                                </tr>
+                                <tr>
+                                    <td>DateAdded</td>
+                                    <td>@Html.DisplayFor(model => model.DateAdded)</td>
+                                </tr>
+                                <tr>
+                                    <td>ModifiedBy</td>
+                                    <td>@Html.DisplayFor(model => model.ModifiedBy)</td>
+                                </tr>
+                                <tr>
+                                    <td>DateModified</td>
+                                    <td>@Html.DisplayFor(model => model.DateModified)</td>
+                                </tr>
+
+ 
+                            </table>
+                            <div class="box-footer">
+                                @Ajax.ModalDialogActionLink("Edit", "Edit/" + Model.Id, "Edit", "btn btn-primary") 
+                                 
+                                @Html.ActionLink("Back to List", "Index", null, new { @class = "btn btn-primary" })
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+
+
