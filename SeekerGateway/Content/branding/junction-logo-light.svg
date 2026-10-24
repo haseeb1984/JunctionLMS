@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 100" width="520" height="100">
+  <title>Junction Systems</title>
+  <rect x="30.00" y="22.00" width="44.00" height="12.00" rx="2" fill="#0F2557"/>
+  <polygon points="70.00,22.00 80.00,28.00 70.00,34.00" fill="#FFFFFF"/>
+  <rect x="68.00" y="34.00" width="12.00" height="38.00" rx="2" fill="#0F2557"/>
+  <rect x="36.00" y="72.00" width="32.00" height="12.00" rx="2" fill="#0F2557"/>
+  <text x="100" y="44" font-family="Plus Jakarta Sans, Inter, system-ui, sans-serif" font-size="38" font-weight="800" fill="#0F2557" letter-spacing="-0.03em" textLength="280" lengthAdjust="spacing">Junction</text>
+  <text x="101" y="86" font-family="Plus Jakarta Sans, Inter, system-ui, sans-serif" font-size="38" font-weight="300" fill="#10B981" letter-spacing="0.04em" textLength="280" lengthAdjust="spacingAndGlyphs">Systems</text>
+  <rect x="101" y="91" width="280" height="1.5" rx="1" fill="#E4E4E7"/>
+</svg>
