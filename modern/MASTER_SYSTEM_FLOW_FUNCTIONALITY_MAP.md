@@ -353,3 +353,12 @@ The legacy identity controllers implement role, role-user, menu and menu-permiss
 ### Account lifecycle: registration and sign-out (static review)
 
 The inspected legacy `AccountController` includes a registration POST that assigns a fixed role ID and stores the submitted password directly, without visible anti-forgery protection on that action; registration intent and external route restrictions remain unknown. Its sign-out action is GET-based. Modern account provisioning must prevent self-assigned platform privileges, validate invitation/registration policy, hash passwords, use anti-forgery protection for cookie-authenticated state changes, and invalidate sessions on logout or privilege revocation. These are source observations; no endpoint was exercised.
+
+
+## Entity mapping review — identity and invoice model
+
+Targeted EF6 mapping reads show credentials embedded in both `User` and `Student` entities; staff account data also directly requires designation, salary grade/type and a role. Separately, the mappings include both `User.RoleId` and a `RoleUser` join entity, so role assignment has two apparent representations whose actual runtime semantics remain unresolved. The modern system should separate identity credentials from student/staff domain profiles and define a single canonical role-assignment model.
+
+The legacy `MenuPermission` mapping permits optional menu/user links while requiring a role and cascading on role deletion. Effective permission precedence and nullable-record behavior need explicit definition and negative tests. The `Invoice` mapping links a student and optional payment method and stores status/fee-head text; it does not by itself establish a payment ledger, idempotent settlement, tenant ownership or immutable financial audit history.
+
+No runtime tests or live database operations were performed. Modern design gate: tenant-scoped resource access, one role model, identity-only credentials, explicit invoice/payment states and audited/idempotent settlement.
