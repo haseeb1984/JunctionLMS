@@ -35,7 +35,7 @@ CREATE TABLE `Notification` (`Id` INT NOT NULL AUTO_INCREMENT, `TableName` VARCH
 CREATE TABLE `CertificateType` (`Id` INT NOT NULL AUTO_INCREMENT, `CertificateName` VARCHAR(100) NOT NULL, `SchoolName` VARCHAR(100) NOT NULL, `CertificateText` VARCHAR(500) NOT NULL, `FooterLeftText` VARCHAR(100) NULL, `FooterMiddleText` VARCHAR(100) NULL, `FooterRightText` VARCHAR(100) NULL, `Background` VARCHAR(100) NULL, `DateCreated` DATETIME NULL, PRIMARY KEY ( `Id` ASC )) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- Source table: __MigrationHistory
-CREATE TABLE `__MigrationHistory` (`MigrationId` VARCHAR(150) NOT NULL, `ContextKey` VARCHAR(300) NOT NULL, `Model` `varbinary`(max) NOT NULL, `ProductVersion` VARCHAR(32) NOT NULL, PRIMARY KEY ( `MigrationId` ASC, `ContextKey` ASC )) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+CREATE TABLE `__MigrationHistory` (`MigrationId` VARCHAR(150) NOT NULL, `ContextKey` VARCHAR(300) NOT NULL, `Model` LONGBLOB NOT NULL, `ProductVersion` VARCHAR(32) NOT NULL, PRIMARY KEY ( `MigrationId` ASC, `ContextKey` ASC )) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- Source table: EmailMessage
 CREATE TABLE `EmailMessage` (`Id` INT NOT NULL AUTO_INCREMENT, `FromUserId` INT NOT NULL, `Subject` VARCHAR(200) NULL, `MailText` LONGTEXT NULL, `DateSend` DATETIME NULL, `IsForStudent` TINYINT(1) NULL, `IsApproved` TINYINT(1) NULL, `ApprovedBy` INT NULL, `ApprovedDate` DATETIME NULL, PRIMARY KEY ( `Id` ASC )) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
