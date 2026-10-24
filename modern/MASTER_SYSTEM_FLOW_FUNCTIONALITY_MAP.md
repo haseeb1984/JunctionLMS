@@ -23,6 +23,14 @@ The checked-in SQL script contains 62 `CREATE TABLE` declarations, including `__
 
 No matches for conventional `tenant`, `schoolid`, `organizationid` or `customerid` column names were found in the legacy SQL script. That is a warning that the sample schema does not visibly encode the required tenant boundary with these names; it is not a substitute for full entity/query review. The rebuild must model tenant ownership and tenant-aware constraints explicitly. No database was connected, and no build, migration or test was run.
 
+## Entity spot-check update: identity, permission model and finance
+
+A targeted read of the User/Student models and their EF mappings confirms that both legacy entities carry a required password string (mapped with a 100-character maximum). This reinforces the rebuild requirement to separate authentication credentials from student/staff profile data and use a vetted identity/password-hashing implementation. Actual database password contents were not inspected in this pass.
+
+The legacy permission model has role-level and optional user-specific MenuPermission records with Create/Read/Update/Delete flags; RoleUser links roles and users. Precedence, deny semantics, multi-role policy and tenant boundaries remain unresolved. The new system must define these rules and enforce them in server-side authorization rather than relying on menu configuration.
+
+The Invoice entity stores totals, due amount, discount, a payment-status string and optional payment-method relationship. That model alone does not establish an immutable payment/receipt/refund ledger. The rebuild needs explicit transaction semantics, idempotency, reconciliation and audit history.
+
 ## 1. How to read this document
 
 Every capability must eventually be labelled:
