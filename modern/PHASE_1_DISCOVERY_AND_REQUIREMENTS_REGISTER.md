@@ -249,7 +249,21 @@ A source-level inventory was performed against `db script.sql` and `SeekerGatewa
 
 **Execution status:** Static source inventory only; schema parity and runtime integrity remain unverified.
 
-## 13. Discovery procedure and evidence rules
+## 14. Entity and mapping spot-check — identity, permissions and invoices
+
+| Entity/mapping | Source-level evidence | Rebuild consequence | Status |
+|---|---|---|---|
+| User model and `UserMap` | `SeekerGateway.Models/Models/User.cs` declares a required `Password` string; `SeekerGateway.DataAccess/Maping/UserMap.cs` limits it to 100 characters. The controller audit separately found direct password comparison/assignment. | Do not carry this field contract forward. Use a vetted identity implementation with adaptive hashes, credential reset/change flows and no password/hash fields in response DTOs. | Confirmed source design; runtime/storage contents not independently inspected |
+| Student model and `StudentMap` | `SeekerGateway.Models/Models/Student.cs` also declares a required `Password` string; the mapping applies a 100-character maximum. Student records include guardian, class, section, roll/registration and contact fields. | Separate learner profile from authentication credentials. Link an optional identity account through a deliberate relationship; define age-appropriate account provisioning and guardian access. Avoid duplicating credentials on the student profile. | Confirmed source design; learner sign-in flow not fully traced |
+| MenuPermission model/map | Model contains RoleId, optional UserId, MenuId and IsCreate/IsRead/IsUpdate/IsDelete flags. Mapping requires Role and permits optional Menu/User. | Define whether permissions are role defaults, user overrides, or both; specify precedence and deny semantics. Enforce the result in server-side policies and audit privilege changes. UI menu configuration alone is not authorization. | Source fields/relationships confirmed; effective policy remains unresolved |
+| RoleUser model/map | Role-user join stores RoleId and UserId; mapping requires both and configures cascading deletes. | Decide whether multi-role assignment is supported. Add tenant-safe assignment rules, role allowlists and audit events; review cascade behavior against account-retention requirements. | Source fields/relationships confirmed; product rule pending |
+| Invoice model/map | Invoice stores student, date, payment method, subtotal, discount, payment status, due amount, total, fee-head text and audit fields; payment method is optional. No dedicated payment transaction entity is established by this model alone. | Define invoice/receipt/payment/refund ledger semantics, immutable transaction history, currency/rounding, numbering, partial payment allocation, idempotency and reconciliation. Do not treat a status string or due amount as a verified accounting ledger. | Model shape confirmed; complete finance workflow unresolved |
+
+### Tenant-safety note
+
+The sampled User, Student, MenuPermission, RoleUser and Invoice entity contracts do not declare an obvious tenant ownership field. This is a limited spot-check, not a claim about every legacy entity or inherited query. The new design must explicitly define tenant ownership and protect all relationships and lookup paths; never trust client-supplied tenant IDs without validating them against authenticated server-side context.
+
+## 15. Discovery procedure and evidence rules
 
 For each domain, inspect and reconcile:
 - Controllers/actions and their call paths
