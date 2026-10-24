@@ -193,7 +193,39 @@ School fee collection is a school operational ledger. Junction's own SaaS subscr
 - Allocation changes record actor, tenant, previous/new state, timestamp and reason; caches and background workers observe the change safely.
 - Existing tenant data is preserved according to a documented disable/retention policy; module disable is not an implicit data deletion.
 
-## 10. Discovery procedure and evidence rules
+## 10. Identity, menu-permission and persistence mapping audit (source pass)
+
+### Identity and access-control observations
+
+| Evidence | Source observation | Risk / rebuild acceptance requirement | Evidence status |
+|---|---|---|---|
+| `SeekerGateway/Controllers/BaseIdentity/BaseController.cs`, `Initialize` | Authentication redirect is wrapped in a broad `catch (Exception)` that suppresses errors. | An exception during identity lookup must not accidentally allow an unauthenticated request to proceed. Use framework authentication middleware and explicit fail-closed policies; test missing/invalid identity and dependency failure paths. | Source pattern confirmed; runtime bypass not demonstrated |
+| `SeekerGateway/Controllers/BaseIdentity/BaseController.cs`, `OnActionExecuting` | Menu-based access logic is centralized in a base controller and wrapped in a broad exception handler that suppresses errors. It derives role/user IDs from session-like helper values, reads menu permissions from shared cache, and branches differently for AJAX requests. | Menu navigation cannot be the security boundary. Rebuild must enforce authenticated identity, tenant scope, role/permission and resource ownership in server-side policies for every API/action, including AJAX, exports, downloads and background jobs. Exceptions must deny access or return a safe error; no authorization failure should be silently swallowed. | Source pattern confirmed; exploitability requires targeted route/runtime tests |
+| `SeekerGateway/Controllers/BaseIdentity/MenuPermissionController.cs` | Grid loads all menu-permission rows; create/edit actions accept a bound entity and persist it. The controller inherits `BaseController`. | Confirm exact effective permission model and whether a privileged administrator boundary exists. Rebuild needs explicit platform-vs-tenant admin policies, DTO allowlists, tenant-safe queries, audit records and tests against direct requests. | CRUD pattern confirmed; effective authorization not fully assessed |
+| `SeekerGateway/Controllers/BaseIdentity/RoleUserController.cs` | Role/user association grid reads all role-user rows; create/edit actions bind and persist the association. | Prevent users from assigning platform-level roles or changing another tenant's role assignments. Enforce role-assignment allowlists, tenant boundaries, least privilege and audit history on the server. | CRUD pattern confirmed; effective authorization not fully assessed |
+| `SeekerGateway/Controllers/BaseIdentity/RoleController.cs` and `MenuController.cs` | Role and menu CRUD patterns exist; grids read the corresponding records. | Treat role definitions and route/menu metadata as privileged configuration. Do not assume menu visibility grants authorization or that a role label is a trusted security claim. | Source found; runtime policies not verified |
+
+### EF model inventory — what this pass establishes
+
+- `SeekerGateway.DataAccess/1 EF/SIContext.cs` declares EF6 `DbSet` properties for identity/access, school setup, people, attendance, teaching, exams, finance, notifications/email, library, transport, hostel and documents.
+- The same context explicitly registers mapping classes in `OnModelCreating`, including maps for those declared entity sets. This confirms a broad legacy ORM model, **not** that every SQL table is represented, every relationship is correct, or the application can successfully run against the script.
+- SQL table-by-table parity, primary/foreign keys, unique constraints, nullability, indexes, delete behavior and seed dependencies remain **pending**. The legacy SQL script is sample/reference data and will not be migrated into the rebuild.
+- The legacy context connects by the named `SIConnectionString`; no tenant-aware query filter or tenant key is established by this context-level inspection. This is not a claim that every entity has been checked. The rebuild must define tenant ownership explicitly and enforce it in persistence and authorization, with cross-tenant negative tests.
+
+### Required role/permission verification matrix (not yet executed)
+
+1. Anonymous request to every protected route/API is denied, including AJAX and file endpoints.
+2. Authenticated user without the relevant permission is denied by direct URL/API request even if the menu item is hidden.
+3. Tenant A cannot read, create, update, delete, export, upload, download or associate records belonging to Tenant B.
+4. School Admin cannot allocate modules or grant platform Super Admin roles.
+5. Platform Super Admin can allocate only released/available modules and every allocation change is audited.
+6. A permission-store/cache/database failure does not turn into allow-by-default behavior.
+7. Read/create/update/delete permissions are tested independently; one permission flag cannot accidentally imply the others.
+8. Role changes and module-allocation changes invalidate relevant caches and apply consistently to APIs and background jobs.
+
+**Execution status:** These are acceptance requirements only. No build, runtime security test, database connection, migration, or destructive operation was performed in this pass.
+
+## 11. Discovery procedure and evidence rules
 
 For each domain, inspect and reconcile:
 - Controllers/actions and their call paths
