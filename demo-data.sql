@@ -119,8 +119,8 @@ BEGIN TRY
         VALUES
             (@ExamTermId, @ClassId, @MathSubjectId,
              DATEADD(day, 21, CONVERT(date, GETDATE())),
-             DATEADD(hour, 9, CONVERT(datetime, CONVERT(date, GETDATE()))),
-             DATEADD(hour, 10, CONVERT(datetime, CONVERT(date, GETDATE()))),
+             DATEADD(hour, 9, DATEADD(day, 21, CONVERT(datetime, CONVERT(date, GETDATE())))),
+             DATEADD(hour, 10, DATEADD(day, 21, CONVERT(datetime, CONVERT(date, GETDATE())))),
              N'DEMO-01', N'Demo schedule entry.', @TeacherId, GETDATE(), NULL, NULL);
     END;
 
