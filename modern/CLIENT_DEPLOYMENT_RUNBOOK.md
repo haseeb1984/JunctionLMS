@@ -348,3 +348,19 @@ Do not mark an environment production-ready until this gate is completed for the
 
 Record evidence links, tool/version, date, scope, result, reviewer, exceptions and retest outcome. Standards are targets until verified; this checklist does not itself constitute a legal opinion, certification or compliance attestation.
 
+
+
+## Security deployment gate — legacy findings and rebuild controls
+
+The reference `SeekerGateway/Web.config` contains a hard-coded privileged SQL credential, `customErrors=Off`, debug compilation enabled and a legacy .NET Framework 4.5.1 target. Its Release transform is not evidence of a complete safe production configuration. Do not copy those values into any new environment. If the credential is live or reused, rotate/revoke it and inspect repository history, forks, artifacts and distributed copies; a source edit alone cannot remove historical copies. Use least-privilege database identities, environment-specific secret injection, supported runtimes, production-safe errors and debug-disabled release configuration.
+
+Before a client deployment can be called production-ready, verify from the actual deployment artifact (not just source config):
+- no committed or bundled credentials/secrets; required secrets are injected and not logged;
+- least-privilege database permissions and TLS/network boundaries are in place;
+- production debug is disabled and remote errors do not reveal stack traces, SQL or configuration;
+- backups are encrypted, off-host, monitored and a restore drill is recorded;
+- tenant-isolation and authorization negative tests pass against the release candidate;
+- module entitlements are enforced server-side; disabled/unallocated modules cannot be reached through direct APIs/jobs/files;
+- upload storage is non-executable, access-controlled and tested for malicious/oversized/invalid files.
+
+This checklist is a gate, not a claim that these controls have been implemented or tested. No production deployment or database operation was performed in this audit.
