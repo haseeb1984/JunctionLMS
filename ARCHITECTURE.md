@@ -23,6 +23,13 @@ The code is a traditional ASP.NET MVC 5 / .NET Framework application. `SeekerGat
 ## Likely request/data flow (to validate)
 Browser → MVC routes/controllers → models/repository/data-access code → EF `SIContext` → SQL Server. Views and authorization behavior must be inspected before treating this as definitive. The exact dependency direction and transaction boundaries remain unverified.
 
+## Startup and authentication observations
+- `SeekerGateway/Global.asax.cs` registers MVC areas, Web API, global filters, routes, bundles and Unity dependency injection.
+- It sets `AntiForgeryConfig.UniqueClaimTypeIdentifier = ClaimTypes.Name`.
+- `SeekerGateway/App_Start/Startup.Auth.cs` configures OWIN application-cookie authentication with login path `/Account/login` and an external sign-in cookie. Third-party provider setup is commented out.
+- Cookie security options (Secure, HttpOnly, SameSite), sign-in implementation, password hashing, logout behavior, and per-action authorization have not yet been validated.
+- The web config sets ASP.NET `authentication mode="None"`, which is compatible with an OWIN-managed flow but needs to be understood alongside actual startup registration and deployment settings.
+
 ## Cross-cutting concerns to map
 - Authentication/session and account lifecycle
 - Role, user-role, menu and menu-permission enforcement
