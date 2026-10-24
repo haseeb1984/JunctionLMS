@@ -339,3 +339,12 @@ This is the required control framework for the modernization. It is a target and
 ### Verification status and rule
 Every control is labelled `Not assessed`, `Planned`, `Implemented—unverified`, `Verified with evidence`, `Not applicable (reason recorded)`, or `Exception accepted (owner/date/expiry recorded)`. Source-code presence is not proof of runtime behaviour; automated scans are not proof of complete security or accessibility. Current legacy findings and all gaps remain tracked separately until retested.
 
+
+
+## Role and permission controller review (static source, not runtime verified)
+
+The legacy identity controllers implement role, role-user, menu and menu-permission CRUD and expose grid endpoints. A role grid projection includes a user password field; the login/register path also compares/stores password strings directly. This is a confirmed unsafe source pattern, not a claim about a tested live exploit. The inherited `BaseController` wraps authentication/menu access logic in broad exception suppression, so fail-closed behavior is not established. No runtime tests were run.
+
+**Rebuild direction:** use framework authentication with adaptive password hashing; keep credentials out of profile entities and API projections; define explicit platform Super Admin, tenant administrator, staff, student and guardian permission boundaries; enforce authorization at each API/resource and tenant scope; restrict module allocation to platform Super Admin; use allow-listed request DTOs and audited privileged changes. Menu configuration is UI navigation, not the security boundary.
+
+**Verification gate:** create a route/action inventory and negative authorization suite before marking security complete. Cover direct calls, missing permission records, authorization-store failure, role escalation, stale sessions, sensitive-field leakage and cross-tenant attempts. These remain open.
