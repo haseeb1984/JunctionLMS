@@ -390,3 +390,17 @@ Phase 1 discovery is complete only when:
 - No changes have been merged to `main` or deployed to production.
 
 **Current phase status:** In progress. This document is a working register; the full audit and implementation have not been completed or runtime-verified.
+
+
+## Identity and authorization audit update — role/menu controllers (static source review)
+
+**Evidence reviewed:** `AccountController.cs`, `BaseController.cs`, `RoleController.cs`, `RoleUserController.cs`, `MenuController.cs`, and `MenuPermissionController.cs` on the discovery branch. No runtime request or exploit test was performed.
+
+- The legacy login query compares the submitted password directly with `User.Password`; the registration action assigns the submitted password directly to that property. Rebuild authentication using a vetted identity stack and adaptive password hashing; do not migrate this credential implementation.
+- `RoleController.RoleUserGetGrid` and `RoleController.MenuPermissionGetGrid` project user/permission data; the former role controller's `UserGetGrid` projection includes `c.Password`. Treat this as a confirmed sensitive-field projection in source. Whether a particular grid is reachable and rendered to an unauthorized viewer depends on the inherited controller hook, routing and views and remains unverified.
+- Role, role-user, menu and menu-permission controllers expose CRUD-style actions over authorization configuration. The sampled actions bind posted entities and mark them modified, so the rebuild must use explicit DTOs/allow-listed fields, validate grants against the acting administrator's authority, and audit role/permission changes.
+- `BaseController.Initialize` and `OnActionExecuting` suppress exceptions around authentication/menu authorization. The code also uses menu records as part of access checks. This creates a fail-open risk that must be tested, but source inspection alone does not establish a working bypass.
+- The login action derives a role claim from the first role-user relation. Multiple-role semantics, missing-role handling, session invalidation after role changes and cache invalidation were not established by this review.
+- Menu visibility is not authorization. Every endpoint, including grid, export, AJAX, file, background-job and direct URL/API paths, needs server-side policy and resource/tenant checks.
+
+**Required modern acceptance cases (not yet run):** anonymous request to every protected route; authenticated user without permission calling actions directly; attempted role escalation; missing/duplicate role assignments; authorization-store/cache failure must deny by default; stale session after role revocation; sensitive-field response scan confirming passwords and secrets never appear; cross-tenant role/user/menu manipulation must be rejected.
