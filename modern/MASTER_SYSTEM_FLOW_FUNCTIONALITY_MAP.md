@@ -39,6 +39,14 @@ Sampled Invoice, StudentAttendance, ClassRoutine, Assignment, ExamMark, LibraryI
 
 Assignment source confirms a file field/upload path, not a complete learner submission and feedback workflow. The new LMS must explicitly specify submissions, resubmissions, teacher feedback, grading and progress where required.
 
+## Deployment and data-integrity audit update
+
+The legacy `Web.config` includes a hard-coded privileged SQL credential, debug compilation enabled, detailed custom errors enabled and a .NET Framework 4.5.1 target. The inspected Release transform removes the debug attribute but does not establish a complete safe production configuration. The credential is intentionally not repeated in documentation. If live or reused, rotate/revoke it and review Git history/distributed copies; the rebuild must use least privilege and managed secret injection.
+
+Model spot-checks show student attendance with a nullable present flag but no date/session field in the sampled entity; timetable records link class/section/subject/teacher/day/times; exam marks link student/term/class/subject/section and numeric marks; library circulation links book/member and issue/due/return dates. Define the missing business rules and integrity constraints explicitly during the rebuild. These observations do not prove that no validation exists elsewhere in legacy code.
+
+No runtime host, database or credential was tested.
+
 ## 1. How to read this document
 
 Every capability must eventually be labelled:
