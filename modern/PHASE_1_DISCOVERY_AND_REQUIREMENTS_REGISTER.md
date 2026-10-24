@@ -287,7 +287,29 @@ The following are source-level observations from the listed controller files. Be
 
 **Execution status:** Source inspection only. No routes were invoked, no exploit was attempted, and no build/test/runtime checks were run.
 
-## 17. Discovery procedure and evidence rules
+## 18. Deployment configuration and data-integrity spot-check
+
+### Legacy configuration risks
+
+- `SeekerGateway/Web.config` contains a SQL connection string with a privileged SQL Server login and a hard-coded password. The literal credential is deliberately not reproduced here. If the credential is live or reused anywhere, rotate/revoke it, inspect history and distributed copies, and replace it with a least-privilege identity delivered through an approved secret store/environment configuration. Editing the file alone does not erase Git history.
+- The same config sets `customErrors` to `Off`, compilation debug to `true`, and targets .NET Framework 4.5.1. These are legacy reference findings, not a claim about any deployed environment. The rebuild must use supported runtimes, production-safe error handling, debug disabled in production, secure headers/cookies/TLS and environment-specific configuration validated by deployment checks.
+- `Web.Release.config` removes the debug attribute but does not, in the inspected content, provide a concrete production connection-string override or replace the custom-error setting. Do not assume a Release transform makes the legacy config safe.
+- No production host, live SQL Server, runtime configuration or actual credential validity was tested.
+
+### Data integrity and domain rules surfaced by model spot-check
+
+| Domain | Source evidence | Requirement to specify in rebuild |
+|---|---|---|
+| Student attendance | `StudentAttendance` stores StudentId and nullable boolean `IsPresent`; no attendance date/session field appears in the sampled entity. | Define date/session, statuses (present/absent/late/excused as approved), class/session scope, duplicate prevention, attendance edits and audit history. |
+| Timetable | `ClassRoutine` links class, section, subject, teacher, weekday and start/end times. | Validate start before end; prevent class/section, teacher and room overlaps; verify the selected subject/teacher is valid for the class and tenant. |
+| Exam marks | `ExamMark` links student, term, class, subject, section, mark, obtained mark and grade. | Define maximum marks and numeric precision, obtained-mark bounds, grading algorithm, duplicate result key, moderation and publication workflow. |
+| Library circulation | `LibraryIssueAndReturn` links book/member with issue, due and optional return dates; mapping requires book/member and configures non-cascading deletes. | Define physical-copy inventory, issue/return state transitions, date validity, member eligibility and concurrent issue prevention. |
+
+These are model-shape observations and required domain decisions, not assertions that all validation is absent elsewhere in the application.
+
+**Execution status:** Static configuration/model inspection only. No secret was tested, no credential was used, and no host/database was contacted.
+
+## 19. Discovery procedure and evidence rules
 
 For each domain, inspect and reconcile:
 - Controllers/actions and their call paths
