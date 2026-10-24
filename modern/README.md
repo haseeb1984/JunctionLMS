@@ -32,6 +32,34 @@ Use a common storage interface so LMS features do not depend directly on a provi
 
 **Deployment caveat:** local/server filesystem storage is not automatically shared across multiple application instances and may be ephemeral on some hosting plans. For multi-instance or cloud deployments, use shared persistent storage or Azure Blob Storage. Configure backup/retention and malware scanning policies appropriate to the deployment.
 
+
+## Backup, restore, and setup checklist requirements
+
+Backup is a first-class product feature, not merely a manual note to the administrator. The implementation must include a setup wizard checklist and ongoing backup monitoring.
+
+### Setup wizard checklist
+- Require the installer/super-admin to choose and configure a backup destination before declaring setup complete.
+- Configure a scheduled backup frequency, time, and time zone; allow daily and weekly schedules at minimum.
+- Configure retention (how many days or copies to keep) and a destination with sufficient capacity.
+- Validate destination permissions and connectivity, then perform a test backup and verify that the resulting artifact is readable.
+- Clearly warn that local/host filesystem backups on the same disk or server do not protect against disk/server failure. Encourage a separate drive, remote destination, or cloud destination.
+- Show incomplete setup as a blocking warning in the setup checklist; allow a documented, explicitly acknowledged exception only for disposable demo/dev environments.
+
+### Ongoing operations
+- Run scheduled backups using a reliable server-side scheduler/worker, not a browser timer.
+- Track last attempt, last successful backup, duration, artifact size, destination, verification result, and failure reason.
+- Alert the configured administrator/super-admin when no schedule exists, a backup fails, a backup is overdue, the destination is unavailable/near capacity, or verification fails.
+- Show backup status and next scheduled run in the admin dashboard. Provide in-app notifications and support configured email notifications when email delivery is set up.
+- Avoid noisy repeated alerts: deduplicate incidents and send a reminder/escalation according to configurable policy.
+- Provide a controlled restore workflow with authorization, confirmation, audit logging, and pre-restore safety checks. Test restores periodically; a backup that has never been restored is not proven recoverable.
+- Protect backup files with encryption in transit and at rest where supported, least-privilege access, tenant-aware handling, and secrets outside source control. Backups may contain sensitive student, guardian, financial, and staff data.
+- Define what is included: database plus uploaded files and relevant configuration/secrets references. Do not write raw secrets into a backup manifest. Keep database and file backup consistency in mind.
+- Support backup destinations independently from primary file storage where practical. A copy on the same server/disk is not an adequate disaster-recovery strategy.
+- Document limitations for shared hosting: if the host does not allow persistent background workers or scheduled jobs, use a supported host scheduler/cron or external scheduler to trigger a secured backup job. Never expose an unauthenticated public backup endpoint.
+- Add automated tests for scheduling, failures, alerts, retention, access control, backup integrity, and restore workflows before claiming the feature is production-ready.
+
+This section describes implementation requirements. Backup scheduling, reminders, verification, and restore are **not implemented in the current scaffold yet**.
+
 ## Prerequisites
 - .NET 10 SDK
 - Node.js LTS and npm
