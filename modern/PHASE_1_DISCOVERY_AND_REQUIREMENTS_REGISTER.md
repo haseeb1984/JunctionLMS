@@ -404,3 +404,10 @@ Phase 1 discovery is complete only when:
 - Menu visibility is not authorization. Every endpoint, including grid, export, AJAX, file, background-job and direct URL/API paths, needs server-side policy and resource/tenant checks.
 
 **Required modern acceptance cases (not yet run):** anonymous request to every protected route; authenticated user without permission calling actions directly; attempted role escalation; missing/duplicate role assignments; authorization-store/cache failure must deny by default; stale session after role revocation; sensitive-field response scan confirming passwords and secrets never appear; cross-tenant role/user/menu manipulation must be rejected.
+
+
+### Additional account-lifecycle observations
+
+- The legacy `register` GET/POST actions are present on `AccountController`; the POST assigns a fixed role ID and accepts a password without visible model validation or an anti-forgery attribute in the inspected action. Whether public registration is intended or route-restricted elsewhere has not been established. In the rebuild, customer user provisioning must follow an explicit policy; tenant users must never self-assign platform roles or module entitlements.
+- The legacy `signout` action is a GET action. The modern application should use a state-changing POST with anti-forgery protection where cookie authentication is used, revoke/expire the session appropriately, and test CSRF and session invalidation.
+- These are source-review findings only. No live endpoint was called and no exploitability claim is made.
