@@ -31,6 +31,14 @@ The legacy permission model has role-level and optional user-specific MenuPermis
 
 The Invoice entity stores totals, due amount, discount, a payment-status string and optional payment-method relationship. That model alone does not establish an immutable payment/receipt/refund ledger. The rebuild needs explicit transaction semantics, idempotency, reconciliation and audit history.
 
+## CRUD workflow and data-exposure audit update
+
+A confirmed sensitive-data issue exists in the legacy Student grid source: `StudentController.GetGrid` explicitly includes the student's `Password` property in its JSON projection. The inherited authorization and runtime route have not been tested, but the rebuild must never return password or password-hash fields from any profile/list API.
+
+Sampled Invoice, StudentAttendance, ClassRoutine, Assignment, ExamMark, LibraryIssueAndReturn and Notice controllers use broad entity binding or broad DbSet queries in action bodies. This supports requirements for tenant-scoped queries, DTO allowlists, server-side relationship validation, safe error handling and audit history. It does not by itself prove every route is unauthenticated or exploitable; base-controller filters and runtime behavior remain unverified.
+
+Assignment source confirms a file field/upload path, not a complete learner submission and feedback workflow. The new LMS must explicitly specify submissions, resubmissions, teacher feedback, grading and progress where required.
+
 ## 1. How to read this document
 
 Every capability must eventually be labelled:
