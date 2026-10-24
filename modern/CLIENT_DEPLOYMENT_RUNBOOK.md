@@ -308,3 +308,39 @@ Provide a client-approved handover pack containing:
 
 ---
 **Productization note:** The long-term goal is to turn environment checks, provider setup, super-admin configuration, backup scheduling, health checks, and evidence capture into a guided setup wizard wherever safe and technically supported. This document is the manual fallback and standard operating procedure. Keep the checklist versioned with each release and update it whenever deployment requirements change.
+
+## Security, Trust, Compliance and Accessibility Release Gate
+
+Do not mark an environment production-ready until this gate is completed for the specific release and customer.
+
+### Security and tenant isolation
+- [ ] Production secrets are supplied through approved secret management/environment configuration; repository and deployment artifacts are checked for exposed secrets.
+- [ ] Database and service identities follow least privilege; credentials are unique per environment and rotation/revocation procedure is documented.
+- [ ] HTTPS/TLS, secure cookies, security headers, session expiry, CSRF protections where applicable, authentication throttling and safe error handling are verified.
+- [ ] Authorization is enforced server-side for each protected action, API, export, file operation and background task; tenant boundary tests cover cross-tenant reads and writes.
+- [ ] Password hashing/reset/migration strategy is approved; no plaintext passwords appear in storage, logs, exports, UI or API payloads.
+- [ ] Dependency, secret, static-analysis and targeted security checks are reviewed; critical/high findings are fixed or formally accepted by the authorized owner with expiry and compensating controls.
+- [ ] Security-sensitive changes and admin actions produce appropriately protected audit records.
+
+### Privacy, compliance and trust
+- [ ] Customer jurisdiction, contract and data categories have been assessed; applicable legal/regulatory obligations and responsible owner are documented.
+- [ ] Data collection, access, retention, deletion/export, backup retention and incident-response procedures are documented for this deployment.
+- [ ] Third-party services, subprocessors, telemetry, email/SMS/payment providers and data locations are disclosed and reviewed as applicable.
+- [ ] Legacy license/redistribution rights and third-party asset/dependency licenses are cleared before product distribution.
+- [ ] RPO/RTO, backup retention, off-site copy strategy and restore-test evidence are recorded; backup completion alone is not accepted as restore proof.
+
+### WCAG 2.2 AA accessibility
+- [ ] Automated accessibility checks are reviewed for key screens and workflows.
+- [ ] Manual keyboard-only navigation, visible focus, focus order, form labels/instructions/errors, contrast, zoom/reflow and screen-reader checks are completed.
+- [ ] Authentication, tables, dialogs, menus, status messages and validation feedback are checked for accessible operation.
+- [ ] Accessibility issues have severity, owner and remediation/retest evidence; no claim of full WCAG conformance is made from automated scanning alone.
+
+### Release evidence and sign-off
+- [ ] API/schema/migration compatibility and rollback plan reviewed.
+- [ ] Required proportionate tests, security checks and accessibility checks passed with retained evidence; unrelated/redundant tests are avoided.
+- [ ] SBOM/dependency inventory, release notes, known limitations and accepted-risk register updated.
+- [ ] Security/privacy/accessibility reviewer and release owner sign off; customer UAT/approval is recorded where required.
+- [ ] Final status is explicit: Blocked / UAT / Approved for production. A scaffold or demo is not production-ready by default.
+
+Record evidence links, tool/version, date, scope, result, reviewer, exceptions and retest outcome. Standards are targets until verified; this checklist does not itself constitute a legal opinion, certification or compliance attestation.
+
