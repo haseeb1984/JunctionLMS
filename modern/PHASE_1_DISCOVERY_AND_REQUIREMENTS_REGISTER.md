@@ -78,7 +78,29 @@ The entries below are domains to reconcile against source and owner requirements
 | Mobile app | Decision required | Do not assume native apps are required; assess responsive web and API requirements first |
 | Advanced analytics/proctoring/AI | Not approved as must-have | Only add after a validated business case |
 
-## 5. Discovery procedure and evidence rules
+## 5. Initial source audit findings (sampled, not exhaustive)
+
+These are source-level observations from the purchased reference repository. They do **not** prove a production exploit or that every action is reachable; inherited filters, views, hosting configuration and runtime behavior still need targeted review. Legacy code is reference material for the fresh rebuild, not a production patch target.
+
+| Area | Source evidence | Observation / risk to carry into rebuild | Status |
+|---|---|---|---|
+| Database credentials | `SeekerGateway/Web.config`, `SIConnectionString` | Source contains a hard-coded privileged SQL Server credential. Do not repeat the secret in docs. If the credential was ever real or reused, rotate/revoke it and review repository history; use environment/secret-manager configuration and least privilege in the rebuild. | Source found; credential validity and history exposure not assessed |
+| Password handling | `SeekerGateway/Controllers/BaseIdentity/AccountController.cs` | Account code directly compares a submitted password with a stored password field and assigns submitted password text to that field. Rebuild with vetted identity/password hashing and secure recovery; do not migrate the sample passwords. | Source found; runtime reachability not assessed |
+| User-list projections | `SeekerGateway/Controllers/Users/StudentController.cs`, `SeekerGateway/Controllers/Users/UserController.cs` | Grid projections include a password property. Inspect response/view path to confirm exposure; rebuild must never return password hashes or secrets to browser-facing responses. | Potential data exposure; exact rendered response not verified |
+| Assignment file upload | `SeekerGateway/Controllers/Class/AssignmentController.cs` | Upload handling writes into an application uploads directory; action uses `ValidateInput(false)` and returns exception text in response. File-type/size/content validation and safe error handling require review; rebuild must use generated storage keys, allowlists, limits, authorization and non-sensitive errors. | Source found; exploitability not assessed |
+| Invoice CRUD | `SeekerGateway/Controllers/Accounting/InvoiceController.cs` | Grid reads invoice records and create/edit bind a full entity from the request. No tenant scoping is visible in these action bodies. Verify inherited authorization and query filters; rebuild must enforce tenant/resource authorization and explicit DTO allowlists on every operation. | Source found; inherited controls not fully assessed |
+| Exam-mark CRUD | `SeekerGateway/Controllers/Exam/ExamMarkController.cs` | CRUD actions bind and persist the entity, and the grid projects student/exam/class/subject/section/grade details. Verify action-level permissions, tenant scoping and mark-range/business-rule validation; rebuild needs server-side authorization, validated DTOs, grade rules and audit history. | Source found; inherited controls and rules not fully assessed |
+| Reference database and seed data | `db script.sql` | SQL script is a reference/sample artifact and includes password columns and sample insert statements. Per owner decision, do not import these records into the new system. | Migration excluded by decision |
+| Deployment readiness | `modern/CLIENT_DEPLOYMENT_RUNBOOK.md` | Runbook correctly warns the current scaffold is not production-ready; it has now been aligned with fresh database setup and Super-Admin-only module allocation. | Documentation updated on discovery branch; runtime features remain unverified |
+
+### Immediate risk-handling notes
+
+1. Treat the hard-coded credential as exposed source material: rotate/revoke if it was ever valid, remove it from active configuration, and assess Git history and any forks/copies. A repository edit alone does not erase history.
+2. Do not patch the purchased legacy application as the production product; implement secure equivalents in the modern rebuild and retain the source findings as acceptance criteria.
+3. For every CRUD/upload/financial action, confirm inherited filters, action-level authorization, object-level tenant checks, DTO binding, validation and error responses before rating severity or claiming exploitability.
+4. The audit is still partial. Findings above are deliberately labelled by evidence level; they are not a complete security certification.
+
+## 6. Discovery procedure and evidence rules
 
 For each domain, inspect and reconcile:
 - Controllers/actions and their call paths
