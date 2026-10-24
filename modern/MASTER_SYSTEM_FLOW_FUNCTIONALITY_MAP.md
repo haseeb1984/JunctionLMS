@@ -227,3 +227,32 @@ Production release additionally requires staging acceptance, security/configurat
 ## 10. Change-control rule
 
 Update this map, requirements inventory, architecture/configuration guide, deployment runbook and release/change log whenever an approved workflow, configuration, data model, integration or operational procedure changes. Keep implementation status separate from planned design. Do not merge to `main` or deploy to production without explicit approval.
+
+
+## 11. Legacy source audit — first pass (2026-10-24)
+
+**Scope of this pass:** repository directory inventory plus targeted reads of the dashboard, identity/role/permission, student/guardian, EF context and web configuration. This is a source inspection only; no application was built, run, connected to a database or tested. Findings below are not production-behaviour verification.
+
+### 11.1 Source evidence found
+
+- **Single dashboard implementation located so far:** `SeekerGateway/Controllers/Dashboard/HomeController.cs` with `SeekerGateway/Views/Home/Index.cshtml`. It builds one summary dashboard with counts/amounts for users, roles, assignments, email messages, employees, expenses, documents, guardians, hostel members, income, library members, news/notices, students, transport members and visitors; it also calculates counts by role names such as Teacher, Accountant, Librarian and Receptionist. This is evidence for one aggregate dashboard, not separate dashboards per role.
+- **Role and menu permission administration exists in source:** `RoleController.cs`, `RoleUserController.cs`, `MenuController.cs`, `MenuPermissionController.cs` and related views. The menu-permission model/controller includes create/read/update/delete flags and role/user associations. This does not by itself prove all endpoints are consistently protected.
+- **Student and guardian CRUD source exists:** `StudentController.cs`, `GuardianController.cs`, corresponding views and EF sets. Student data references guardian, role, gender, class, section, roll/registration numbers, discount and profile picture.
+- **Academic/operations source folders exist:** attendance, classes, exams, assignments, hostel, library, transport, announcements/notifications, accounting and settings. Corresponding EF sets include attendance, exam marks/schedules/grades, promotions, library circulation, transport routes/vehicles/members, hostel rooms/members, fees heads, invoices, payment methods, income, expenses and salary payments. Exact workflow completeness remains unverified.
+- **Payments:** a `PaymentMethod` entity/set and invoice/income/expense structures exist. No online gateway/webhook integration has been verified in this pass.
+- **Branch/Campus and multi-tenancy:** no branch/campus/tenant implementation was identified in the targeted source paths/searches so far. This is not proof of absence across the entire repository; complete inventory and schema reconciliation remain open.
+- **Database provider:** inspected EF context and web configuration are wired to Entity Framework 6 and a SQL Server connection. MySQL/PostgreSQL support is not evidenced by this source.
+- **Runtime/configuration:** web configuration targets .NET Framework 4.5.1 and contains debug mode enabled and custom errors disabled. Treat this as a production hardening gap until confirmed otherwise in the actual deployment config.
+
+### 11.2 High-priority security findings for remediation
+
+- The inspected login action compares the submitted password directly to a stored `User.Password` value. The student list query/view also includes a Password column. This is strong source evidence of unsafe credential handling and possible password disclosure. Do not expose credentials; redesign authentication with an appropriate password-hashing scheme, remove password fields from all list/API responses, and plan a safe credential reset/migration. Validate the pattern across the whole codebase.
+- The checked-in web configuration contains a privileged database credential in plaintext. It is intentionally not reproduced here. Treat the credential as exposed: rotate/revoke it if it may still be active, remove secrets from source/configuration, use managed secret configuration and a least-privilege database account.
+- The inspected `BaseController` performs login and menu-permission checks, but the logic is custom and relies on menu records/cache. It needs a complete action-by-action authorization review; menu visibility must not be treated as sufficient API/server-side authorization.
+- The inspected student/guardian grid actions return broad entity fields, including sensitive fields. Review all grid/API responses for data minimization and object-level authorization.
+
+### 11.3 Audit status and next evidence needed
+
+- **Legacy source found:** broad domain areas above; role/permission entities and controllers; one aggregate dashboard; payment-method/invoice structures.
+- **Not yet verified:** each controller action's authorization, all views and role landing flows, full payment behaviour, exact branch/campus support, schema constraints/foreign keys, database-to-code parity, file upload protections, notification delivery, build/runtime compatibility and live behaviour.
+- **Next audit pass:** enumerate all controller/action and view pairs; map each to EF entities and SQL tables; inspect role seeds/default roles and menu records; inspect payment, invoice and finance controllers; inspect database script for tenant/campus entities and credential-bearing fields; record findings in a source-to-feature matrix. No production access or database writes should be used for this discovery.
