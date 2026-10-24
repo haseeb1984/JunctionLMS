@@ -1,0 +1,161 @@
+# Junction LMS — Phase 1 Discovery & Requirements Register
+
+**Status:** Working baseline; discovery is not complete.
+**Created:** 2026-10-24
+**Working branch:** `work/phase-1-discovery`
+**Base:** `modern/rebuild-foundation`
+**Product:** Junction LMS — Powered by Junction Systems
+**Safety:** Do not merge to `main`, deploy to production, connect to a live customer database, or perform destructive operations without explicit owner approval.
+
+## 1. Purpose
+
+Establish an evidence-backed functional inventory and approved product architecture before implementing production workflows. The purchased repository and its SQL script are reference material and contain sample/dummy data for this rebuild. The target is a fresh modern product; no production-data migration from the purchased sample database is planned.
+
+This register records decisions, not claims that the corresponding functionality has already been implemented.
+
+## 2. Agreed product decisions
+
+| ID | Decision | Status | Implementation consequence |
+|---|---|---|---|
+| DEC-001 | Modern rebuild, not an incremental modernization of the legacy runtime | Agreed | Use the old source only to discover workflows, domain rules and requirements; do not carry forward unsafe implementation patterns. |
+| DEC-002 | Frontend: React + TypeScript | Agreed | Keep frontend strongly typed and separated from backend/domain logic. |
+| DEC-003 | Backend target: modern ASP.NET Core; proposed target is .NET 10 | Planned baseline | Verify supported SDK/runtime availability and hosting constraints before implementation lock. |
+| DEC-004 | Multi-tenant customer separation, tenant identity and authorization are core architecture | Agreed | Tenant scope must be enforced server-side across requests, data access, background jobs, files, exports, cache keys and audit events. |
+| DEC-005 | Advanced Branch/Campus Management is optional | Agreed | Do not make campus hierarchy mandatory for the core tenant model. |
+| DEC-006 | Modules should be plug-and-play and configurable per customer | Agreed | Distinguish platform capability, tenant entitlement/enablement, dependency/compatibility state and user permission. Enabling a module cannot imply that unimplemented code magically becomes available. |
+| DEC-007 | Database choice should be configurable where support is verified | Agreed in principle | Begin with a well-tested provider; design provider boundaries. SQL Server is the initial candidate because it is present in the reference source. MySQL/PostgreSQL support must not be claimed until migrations and workflows are tested. MongoDB is deferred pending a concrete requirement. |
+| DEC-008 | Deployment targets include local/on-premises PC or server, VPS/web hosting and cloud/Azure | Agreed target | Document profile-specific prerequisites, persistent storage, TLS, operations and backup constraints. Validate each profile before claiming support. |
+| DEC-009 | Secrets must not be hard-coded in source | Agreed | Use environment-based configuration or a secret manager; keep safe examples in source and never log secret values. |
+| DEC-010 | Passwords use secure adaptive hashing | Agreed | Use a vetted framework hasher/identity stack; never store or return plaintext passwords. |
+| DEC-011 | Account recovery is required | Agreed | Implement verified recovery, single-use expiring tokens, rate limits, non-enumerating responses, notifications and tenant-safe administrator-assisted recovery. |
+| DEC-012 | Backup and restore are first-class capabilities | Agreed | Include database plus file consistency, retention, off-site copy, alerting, restore verification and documented recovery objectives. |
+| DEC-013 | Testing is module/workflow based, risk based and evidence backed | Agreed | Avoid arbitrary test-per-line work. Test complete workflows, authorization boundaries, negative/failure paths and regression relevant to the change. |
+| DEC-014 | No merge to `main` or production deployment without explicit approval | Agreed | Work on feature/work branches and use reviewable pull requests. |
+| DEC-015 | Legacy database and seed records are dummy/sample data; production-data migration is not a target | Owner-confirmed | Build fresh schema and controlled development seed data. Do not infer that source-code credentials or unsafe patterns are safe just because sample records are dummy. |
+| DEC-016 | Security, accessibility and compliance evidence must be tracked honestly | Agreed | Target WCAG 2.2 AA and use a risk-appropriate OWASP ASVS baseline; do not claim certifications/compliance without assessment evidence. |
+
+## 3. Architecture principles
+
+1. **Tenant boundary first:** tenant identity is established by trusted server-side context, not an arbitrary client-supplied tenant ID. Cross-tenant access must fail closed.
+2. **Authorization is server-side:** hiding a menu or button is not permission enforcement. Check actions, resources and object-level access.
+3. **Secure identity lifecycle:** sign-in, sign-out, password setup/reset, recovery, session revocation, MFA/SSO extension points where appropriate, and administrative recovery policies are designed together.
+4. **No secret leakage:** secrets are configuration, never committed source. Do not expose credentials in logs, API responses, exports, diagnostics or browser bundles.
+5. **Provider-neutral domain boundaries, provider-specific verification:** provider abstraction must not pretend SQL dialects and migration behavior are identical.
+6. **Persistent, auditable workflows:** demo/in-memory UI must be labelled as such and never described as production functionality.
+7. **Optional modules are explicit:** a module has availability, dependencies, tenant enablement/entitlement and user permissions. Disabling a module must not leave unsafe API routes or scheduled jobs accessible.
+8. **Operational readiness is product functionality:** health checks, structured logs, backup/restore, migrations, configuration validation, release/rollback guidance and support diagnostics.
+9. **Data minimization:** return only the fields needed for the current actor and task; passwords and recovery secrets are never serialized.
+10. **Evidence before claims:** distinguish planned, source-found, implemented-unverified and verified behavior.
+
+## 4. Module inventory — discovery status
+
+The entries below are domains to reconcile against source and owner requirements, not a statement that every feature is required in release one.
+
+| Domain | Initial disposition | Discovery work still required |
+|---|---|---|
+| Platform/tenant provisioning | Core | Tenant lifecycle, initial owner setup, plans/entitlements decision, tenant-safe support operations |
+| Authentication, users, roles, permissions, recovery | Core | Personas, permission matrix, account lifecycle, recovery channels and session policy |
+| School profile, academic years/terms, classes, sections, subjects | Core candidate | Confirm mandatory first-release setup and academic rules |
+| Admissions, students, guardians | Core candidate | Field inventory, guardian relationships, transfers/withdrawal, imports, privacy |
+| Staff and HR | Audit then scope | Separate essential staff records from optional HR/payroll |
+| Attendance | Audit then scope | Daily/period rules, correction/locking, reporting and guardian visibility |
+| Timetable and teaching | Audit then scope | Confirm legacy source behavior and LMS teaching requirements |
+| Learning content, lessons, assignments, submissions, feedback, progress | Product requirement to validate | Build complete learning workflows, not just school-administration screens |
+| Exams, marks, grades, report cards, promotion | Audit then scope | Grading calculations, moderation, locking, correction and promotion rules |
+| Fees, invoices, receipts, payments, refunds, expenses | Audit then scope | Financial invariants, numbering, partial payments, reconciliation and approvals |
+| Notifications | Shared capability | In-app first; email/SMS/WhatsApp adapters only when configured and approved |
+| Reports and exports | Shared capability | Role and tenant scoping, export permissions, data minimization |
+| Documents/files | Shared capability | Storage abstraction, authorization, limits, safe upload/download and retention |
+| Library | Optional module candidate | Confirm business need and exact source workflows |
+| Transport | Optional module candidate | Confirm business need and exact source workflows |
+| Hostel | Optional module candidate | Confirm business need and exact source workflows |
+| Advanced Branch/Campus Management | Optional | Must not be a prerequisite for core tenant identity |
+| Junction LMS subscription billing | Separate product decision | Do not confuse SaaS subscription billing with a school's student fee ledger |
+| Online payment gateways | Optional integrations | Verify providers, merchant onboarding, webhook security, idempotency and reconciliation before claims |
+| Backup/restore/disaster recovery | Core platform capability | Select scheduling mechanism by deployment profile and verify restores |
+| Audit/security/operations | Core platform capability | Threat model, audit events, incident response, dependency inventory and monitoring |
+| Localization/accessibility | Platform foundation | WCAG 2.2 AA target; locale, time zone, calendar and language requirements |
+| Mobile app | Decision required | Do not assume native apps are required; assess responsive web and API requirements first |
+| Advanced analytics/proctoring/AI | Not approved as must-have | Only add after a validated business case |
+
+## 5. Discovery procedure and evidence rules
+
+For each domain, inspect and reconcile:
+- Controllers/actions and their call paths
+- Views and browser-facing request/response shapes
+- Models, validation, relationships and mapping configuration
+- EF context and entity sets
+- SQL schema and seed statements as reference artifacts
+- Roles, menu permissions and any action/resource checks
+- File, email, notification, payment and scheduled-job side effects
+- Error handling, duplicate submission/idempotency and data integrity
+- Relevant configuration, dependency versions and licensing notices
+
+Record every finding with source path and symbol, purpose, inputs, actor/permissions, reads/writes, side effects, gaps, modern target, evidence required and status. A menu, controller, entity or SQL table alone does not prove a working feature.
+
+### Status vocabulary
+
+- **Not assessed**
+- **Reference source found**
+- **Partially implemented in reference**
+- **Potential defect / risk**
+- **Planned for rebuild**
+- **Implemented — unverified**
+- **Verified with evidence**
+- **Decision required**
+- **Out of scope (reason recorded)**
+
+Never claim 100% completion until the declared scope, evidence and acceptance gates are complete. If a source search is limited, state its scope; “not found” is not proof of universal absence.
+
+## 6. Test strategy
+
+Use module-level and end-to-end acceptance tests rather than arbitrary line-by-line test creation.
+
+For each module, define:
+- Normal business journey(s)
+- Validation and business-rule boundaries
+- Authentication, role permission, tenant isolation and object-level authorization
+- Persistence and relationship integrity
+- Failure paths, retries, duplicate submissions and external dependency failure
+- Relevant accessibility checks
+- Regression scope based on shared architecture and risk
+- Recorded test evidence, defects and unresolved limitations
+
+Critical shared components (tenant resolution, authorization, authentication/recovery, financial writes, migrations and backup/restore) require broader regression because their impact crosses module boundaries. Do not label a test as passed unless it was actually run and results were observed.
+
+## 7. Immediate work sequence
+
+1. **Freeze the discovery baseline:** confirm branch safety and preserve `main`.
+2. **Inventory reference source:** enumerate controllers/actions, views, models, mappings, SQL tables, configurations, dependencies and license notices.
+3. **Build source-to-feature matrix:** link each discovered feature to its evidence and target module; identify duplicates, gaps and unverified assumptions.
+4. **Define MVP and decisions:** separate must-have school/LMS workflows from optional modules and integrations.
+5. **Lock architecture records:** tenant strategy, auth/recovery, module activation, database provider, file storage, deployment profiles and backup design.
+6. **Update system-flow map and deployment runbook:** keep prerequisites, configuration, flows, risks and release gates synchronized.
+7. **Implement one vertical slice at a time:** start with tenant-safe identity/configuration foundation, then a complete representative workflow; avoid isolated UI-only features.
+8. **Verify and report:** run only justified tests, document actual results, and request owner decisions where rules are genuinely ambiguous.
+
+## 8. Open decisions (do not silently assume)
+
+- Shared database with tenant keys versus database-per-tenant; consider hybrid only if justified.
+- Which database provider is supported first and which are later candidates.
+- First-release role/persona matrix and whether users can hold multiple roles.
+- Whether Junction LMS commercial subscription/plan enforcement is in scope for the first release.
+- Exact grading, promotion, attendance correction, fee/refund, payroll and invoice-numbering rules.
+- Required language(s), calendars and time-zone behavior.
+- Email provider and recovery policy for users without registered email.
+- Required integrations and their customer onboarding/credential ownership.
+- RPO/RTO, backup retention, off-site storage and operator responsibility by hosting profile.
+- Licensing and written rights for white-label, derivative works and redistribution.
+
+## 9. Definition of done for Phase 1
+
+Phase 1 discovery is complete only when:
+- All in-scope source areas have a recorded inspection status.
+- The source-to-feature matrix covers identified controllers/actions, views, models/mappings and SQL tables, with unresolved mappings called out.
+- Product owner has approved MVP modules and critical business rules.
+- Architecture decisions and unresolved decisions are documented.
+- Security, accessibility, deployment, backup/restore and recovery requirements are reflected in the system-flow map and runbook.
+- No unsupported claim is presented as verified behavior.
+- No changes have been merged to `main` or deployed to production.
+
+**Current phase status:** In progress. This document is a working register; the full audit and implementation have not been completed or runtime-verified.
