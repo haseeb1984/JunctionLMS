@@ -102,7 +102,33 @@ These are source-level observations from the purchased reference repository. The
 3. For every CRUD/upload/financial action, confirm inherited filters, action-level authorization, object-level tenant checks, DTO binding, validation and error responses before rating severity or claiming exploitability.
 4. The audit is still partial. Findings above are deliberately labelled by evidence level; they are not a complete security certification.
 
-## 6. Discovery procedure and evidence rules
+## 6. Functional domain audit — attendance, teaching and examinations (initial source pass)
+
+The following is a controller-level review of the reference source. Views, entity validation, database constraints, complete action paths, and inherited authorization must still be reconciled before a domain can be called fully audited.
+
+| Domain | Reference evidence | What appears in source | Rebuild requirements / unresolved checks | Status |
+|---|---|---|---|---|
+| Student attendance | `SeekerGateway/Controllers/Attendance/StudentAttendanceController.cs` | List/grid, details and create/edit-style CRUD patterns; grid reads attendance rows and projects student name, present flag and audit fields. | Define attendance date/session, class/section, period vs daily model, allowed status values, duplicate prevention, correction/locking, bulk marking, authorized correction history, reports and tenant scoping. Do not assume the boolean present flag covers leave/late/excused states. | Reference source found; business rules not established |
+| Staff attendance | `SeekerGateway/Controllers/Attendance/UserAttendanceController.cs` | List/grid and CRUD pattern for staff/user attendance, projecting username and present flag. | Confirm shift/schedule needs, date uniqueness, correction approvals, privacy and staff-vs-student policy separation. | Reference source found; business rules not established |
+| Assignments | `SeekerGateway/Controllers/Class/AssignmentController.cs` | Assignment listing includes title, class, subject, deadline, file, note and academic year; create/edit flow is present. | LMS rebuild must distinguish teacher-created task, student submission, submission timestamp, resubmission policy, feedback/grade, late policy, file access, notification and progress state. A teacher-side assignment record alone is not a complete learning workflow. | Partial reference workflow; learner submission path not confirmed in this controller |
+| Classes and fees | `SeekerGateway/Controllers/Class/ClassesController.cs` | Class record projects name/alias, teacher and several fee amounts. | Keep class setup separate from student fee ledger; define fee policy, currency, effective dates and whether class fees are merely defaults. Never infer paid balances from class fee fields. | Reference source found; financial semantics need owner decision |
+| Timetable | `SeekerGateway/Controllers/Class/ClassRoutineController.cs` | Routine records relate class, section, subject, teacher, day, start/end time and room. | Validate start before end, overlaps by room/teacher/class, timezone/calendar rules, teacher availability, substitutions and who may publish/edit a timetable. | Reference source found; conflict rules not verified |
+| Subjects and marks | `SeekerGateway/Controllers/Class/SubjectController.cs`, `SeekerGateway/Controllers/Exam/ExamMarkController.cs` | Subject metadata includes class/teacher and pass/full marks; exam-mark grid projects student, exam term, class, subject, section, mark fields, grade and remark. | Establish mark scale, maximum/obtained range, weighting, grade boundaries, rounding, missing/absent handling, moderation, correction approval, result publication and immutable audit history. Verify server-side validation rather than trusting posted entity values. | Partial reference workflow; grading rules not established |
+| Exam schedule | `SeekerGateway/Controllers/Exam/ExamScheduleController.cs` | Exam-term/class/subject/date/time/room/note fields are projected; CRUD pattern is present. | Validate schedule conflicts, date/time ranges, exam-term windows, room capacity if applicable, publication/cancellation and notification behavior. | Reference source found; rules not verified |
+| Shared CRUD/authorization pattern | The sampled controllers inherit `BaseController` and expose grids plus entity-bound create/edit actions. | A common base hook handles menu permissions; broad exception handling exists in that hook. Controller snippets do not prove each action is correctly authorized or tenant-scoped. | Rebuild with explicit authorization policies, resource-level tenant checks, DTO allowlists, validation, structured safe errors and tests for direct API/action access. UI/menu visibility is not a security boundary. | Architecture requirement; legacy runtime behavior not tested |
+
+### Required end-to-end acceptance journeys for these domains
+
+These are proposed meaningful workflow tests, not tests that have been run:
+
+1. **Attendance:** authorized teacher marks attendance for their assigned class/session; duplicate submission is handled deterministically; an unauthorized teacher cannot read or alter another class/tenant's records; an approved correction is audited and appears in reports.
+2. **Timetable:** authorized scheduler creates a valid period; overlapping teacher/room/class assignments are rejected according to approved rules; a permitted edit persists after reload and is visible only to the intended tenant/roles.
+3. **Assignment:** teacher publishes task with due date and allowed materials; assigned student submits a file/text response; invalid/oversized or unauthorized file access is denied; teacher feedback/grade and student progress persist.
+4. **Exams/results:** authorized staff schedules an exam without prohibited conflicts; marks outside configured bounds are rejected; grade calculation matches approved examples; publication/correction follows approval policy and leaves an audit trail.
+
+No runtime build or tests have been run as part of this source pass. Acceptance tests must be implemented/run against the modern rebuild only when the corresponding workflow exists and its rules are agreed.
+
+## 7. Discovery procedure and evidence rules
 
 For each domain, inspect and reconcile:
 - Controllers/actions and their call paths
