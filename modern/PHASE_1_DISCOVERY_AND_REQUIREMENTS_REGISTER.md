@@ -425,3 +425,35 @@ Phase 1 discovery is complete only when:
 - No live database was connected and no migrations/tests were run. These are design risks to resolve, not proof of runtime failure.
 
 **Modern acceptance criteria:** account credentials are held only by the identity subsystem; role assignment has one canonical model; tenant and resource scopes are enforced in persistence/service boundaries; invoice issuance and payment settlement are distinct state transitions; payment callbacks are idempotent; financial corrections are audited rather than silently overwriting history.
+
+
+## Controller/action and authorization spot-audit — first-pass matrix
+
+**Evidence reviewed:** controller source for StudentController, UserController, StudentAttendanceController, UserAttendanceController, AssignmentController, ClassRoutineController, ExamMarkController, InvoiceController, MenuPermissionController, and BaseIdentity/BaseController. Static source review only; no endpoints or database were run.
+
+| Domain / controller | Observed legacy action/data surface | Modern requirements and verification gate |
+|---|---|---|
+| Students | Index, grid, details, create/edit/delete patterns; grid projects profile/contact, guardian, class/section, role, registration and password fields | Student profile separated from identity credentials; tenant-scoped list/detail/write; field-level DTOs; guardian relationship access; no credential values in projections |
+| Staff / users | Employee and user listing; grid includes staff profile/employment fields, account flags and password field; default filtering uses a role-name parameter or numeric RoleId > 4 | Explicit role and employment policies; no magic role-ID thresholds; least-privilege projections; staff profile, account state and payroll permissions separated |
+| Student attendance | Grid exposes student and boolean IsPresent; create binds an entity and persists it | Define attendance status, date/session/class scope, uniqueness, correction/approval and audit rules; validate student belongs to tenant/class; prevent duplicate records |
+| Staff attendance | Grid exposes user and boolean IsPresent; entity-bound create and persistence pattern | Define shifts/leave/attendance states if in scope; tenant/resource scoping; duplicate prevention, correction history and permission matrix |
+| Assignments | Grid includes title, class, subject, deadline, file, note and academic session; upload helper writes under application Uploads | Treat teacher assignment creation separately from student submissions, feedback and grading; enforce class/subject ownership; file type/size/content validation, safe storage, download authorization and non-leaking errors |
+| Timetable / class routine | Class, section, subject, teacher, weekday, start/end time and room are exposed; entity-bound create pattern | Validate class-section-subject-teacher consistency, time ranges and conflicting teacher/room/class schedules; tenant scope and audit changes |
+| Exam marks | Grid includes student, exam term, class, subject, section, obtained/full marks, grade and remark; entity-bound create pattern | Server-side mark bounds and enrollment checks; grading policy/version; draft/submit/approve/publish lifecycle if required; prevent duplicate marks and audit corrections |
+| Fee invoice | Grid exposes student, date, payment method, subtotal, discount, status, due, total and fee-head text; create persists an invoice entity | Separate invoice issuance from payment transactions and reversals; derive totals server-side; immutable receipt/audit trail; idempotent payment processing; tenant ownership and reconciliation |
+| Menu / permissions | Menu permission CRUD exposes role, optional user, menu and CRUD flags. BaseController.OnActionExecuting attempts to resolve menu grants, but wraps the overall check in a broad exception handler | Menu visibility must never be the security boundary. Implement centralized server-side authorization policies, default-deny behavior and resource/tenant checks; define role-vs-user grant precedence; test every endpoint and HTTP verb. Broad exception suppression in legacy authorization is a high-priority review signal, not proof by itself that a bypass is exploitable |
+
+### Cross-cutting observations from this sample
+
+- The sampled grid actions commonly serialize full-table query results and return them as JSON; the student/staff projections explicitly include password fields. Rebuild must use purpose-specific response DTOs and tenant-filtered pagination rather than exposing persistence entities.
+- The inspected create actions often accept an ORM entity as a request model. This creates over-posting risk unless the binding surface is constrained; the rebuild should accept validated command DTOs and set protected ownership/audit fields server-side.
+- BaseController uses menu CRUD flags as part of action handling and catches exceptions around the overall authorization check. Static inspection cannot establish the exact runtime outcome for every route, inherited filter or AJAX call. A complete route-by-route authorization matrix and negative tests remain mandatory.
+- No controller in this sample demonstrates a tenant predicate in the displayed query. That is not a complete proof that no other layer adds scope, but the modern design must make tenant scoping explicit and centrally testable.
+- Controller naming and a CRUD screen do not prove a complete user workflow. In particular, an assignment record is not proof of student submission/feedback, and an invoice record is not proof of a payment ledger.
+
+### Next audit gates
+
+1. Finish controller/action inventory across all controller folders, including GET/POST verbs, uploads/downloads, exports, AJAX endpoints and inherited authorization behavior.
+2. Map each action to roles, tenant scope, data sensitivity and module entitlement; record unresolved evidence instead of assuming permissions from menu names.
+3. Inspect corresponding views and model validation for student/staff attendance, assignment submission, exams and finance; identify UI-only rules that require server enforcement.
+4. Define acceptance journeys and negative tests from business workflows, then run only after the modern implementation and test environment are ready. No tests are claimed as run in this discovery pass.
