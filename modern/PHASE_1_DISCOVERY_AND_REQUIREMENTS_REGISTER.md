@@ -154,7 +154,26 @@ These are proposed requirements and tests, not executed test results:
 
 School fee collection is a school operational ledger. Junction's own SaaS subscription billing is a separate product capability and must not share concepts or reports accidentally. Online gateway integrations remain unverified until provider adapters, signed webhook verification, idempotency, reconciliation and merchant onboarding are implemented and tested.
 
-## 8. Discovery procedure and evidence rules
+## 8. Functional domain audit — people, communications and library (initial source pass)
+
+| Domain | Reference evidence | What appears in source | Rebuild requirements / unresolved checks | Status |
+|---|---|---|---|---|
+| Students and guardians | `SeekerGateway/Controllers/Users/StudentController.cs`, `GuardianController.cs` | Student records include guardian, contact/address, DOB, class/section, roll/registration, discount and profile fields; guardian records include relation, contact, profession and address. Both sampled grid projections include a password field. | Keep credentials separate from student/guardian profile data; define guardian-to-student many-to-many/relationship rules, multiple guardians, emergency contacts, consent/visibility, admissions, transfers/withdrawal, duplicate detection, safe import/export and tenant-safe access. Exclude password fields from every response. | Reference CRUD found; password projection is a source-level data-exposure risk; relationship rules not established |
+| Staff/users | `SeekerGateway/Controllers/Users/UserController.cs` | User grid filters by role name or a role-ID threshold and projects profile/contact, employment, salary grade/type and account status fields; the projection includes password. | Define account vs employment profile, staff lifecycle, deactivation/session revocation, role assignment authority, private HR field access, multi-role rules and least-privilege exports. Avoid magic role-ID thresholds; use explicit role/policy semantics. | Reference CRUD found; credential projection and role-filter assumptions need review |
+| Visitors | `SeekerGateway/Controllers/Users/VisitorController.cs` | Visitor log fields include name, phone, origin, person to meet, reason, remarks and visit date. | Confirm reception workflow, minimum necessary personal data, retention/deletion, access restrictions and whether check-in/check-out or approval is required. | Reference CRUD found; lifecycle/privacy policy not established |
+| Notices and news | `SeekerGateway/Controllers/Announcement/NoticeController.cs`, `NewsController.cs` | Notice records include publish date, role targeting and details; news records include publish date, image and text. | Define draft/publish/archive, audience/tenant scoping, scheduling, safe rich-text handling, media validation, accessibility, notifications and edit history. Role-targeted notice visibility must be enforced server-side, not just hidden in UI. | Reference CRUD found; publish/audience behavior not fully verified |
+| Notifications | `SeekerGateway/Controllers/Notification/NotificationController.cs` | Notification records project table name/ID, details, process URL, read status, recipient user/role and audit fields. | Rebuild with tenant-bound recipient resolution, authorized deep links, read/unread semantics, delivery/retry/idempotency, retention, privacy-safe content and channel adapters only when configured. Never trust a client-supplied URL/recipient without validation. | Reference fields found; delivery pipeline not verified |
+| Library circulation | `SeekerGateway/Controllers/Library/LibraryIssueAndReturnController.cs` | Issue/return record references book, member, issue date, due date and return date. | Confirm inventory/copy-level tracking, member eligibility, due-date rules, overdue/fine policy, renewals, lost/damaged books, duplicate active loans and atomic availability updates. Separate library membership from platform login identity. | Reference workflow found; inventory and fine rules not established |
+
+### People/data-protection acceptance journeys (proposed, not run)
+
+1. A tenant-authorized registrar creates a student and links one or more permitted guardians; duplicate registration/roll numbers are handled according to approved scope and the record persists after reload.
+2. A guardian can access only linked student information explicitly permitted by policy; changing student IDs or URLs cannot cross tenant or relationship boundaries.
+3. Staff deactivation revokes applicable sessions and blocks subsequent protected requests; changing a role requires a separately authorized action and produces an audit record.
+4. A notice reaches only the intended tenant/roles; direct API access by an excluded user is denied.
+5. Library checkout rejects unavailable copies or duplicate active loans; return updates availability once, including safe handling of retries.
+
+## 9. Discovery procedure and evidence rules
 
 For each domain, inspect and reconcile:
 - Controllers/actions and their call paths
