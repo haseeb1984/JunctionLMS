@@ -2,7 +2,9 @@
 
 **Document status:** Initial discovery baseline; incomplete until legacy source inventory and product-owner review are completed.  
 **Baseline inspected:** 2026-10-24  
-**Modern rebuild branch:** `modern/rebuild-foundation`  
+**Modern rebuild foundation:** `modern/rebuild-foundation`  
+**Current discovery branch:** `work/phase-1-discovery`  
+**Requirements register:** [`PHASE_1_DISCOVERY_AND_REQUIREMENTS_REGISTER.md`](PHASE_1_DISCOVERY_AND_REQUIREMENTS_REGISTER.md)  
 **Safety rule:** No merge to `main`, production deployment, live-data migration, or production database changes without explicit approval.
 
 ## 1. How to read this document
@@ -65,7 +67,7 @@ This is the target workflow map, not a claim that these workflows have already b
 - Staff/student/guardian account linking
 - Session security, rate limiting and failed-login handling
 - Audit trail for sensitive changes and financial actions
-- Legacy password-hash compatibility/migration — **decision and technical spike required**
+- Fresh identity implementation with secure password hashing and verified account recovery; no legacy password/data migration is planned because the reference database contains dummy/sample data.
 
 ### C. Admissions, students and guardians
 - Enquiry/application if required
@@ -184,7 +186,7 @@ For each workflow, record: actor/permission, preconditions, screen/API, validati
 
 ## 6. Current verified status snapshot
 
-- **Legacy architecture found in source:** ASP.NET MVC 5 / .NET Framework 4.5.1, Entity Framework 6, SQL Server connection configuration and a legacy schema script. Full controller/action, view, mapping and database reconciliation is still required.
+- **Reference-only legacy architecture found in source (not a production migration target):** ASP.NET MVC 5 / .NET Framework 4.5.1, Entity Framework 6, SQL Server connection configuration and a legacy schema script. Full controller/action, view, mapping and database reconciliation is still required.
 - **Legacy domain evidence:** entity sets/source references cover identity/access, students/guardians, staff, academic setup, attendance, assignments, exams, finance, library, transport, hostel, documents and communications. Each workflow must be checked against actual controller/service logic and safe evidence.
 - **Modern foundation:** React + TypeScript/Vite frontend and ASP.NET Core API scaffold exist on a separate rebuild branch. A health endpoint and sample dashboard UI exist.
 - **Modern demo limitation:** dashboard metrics, student rows and attendance/activity content are sample data. The Add Student interaction is in-memory only and is not a persisted student workflow.
