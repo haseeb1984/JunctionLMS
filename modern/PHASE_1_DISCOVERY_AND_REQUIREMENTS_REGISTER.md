@@ -225,7 +225,7 @@ School fee collection is a school operational ledger. Junction's own SaaS subscr
 
 **Execution status:** These are acceptance requirements only. No build, runtime security test, database connection, migration, or destructive operation was performed in this pass.
 
-## 12. Legacy SQL script vs EF6 inventory — first-pass reconciliation
+## 11. Legacy SQL script vs EF6 inventory — first-pass reconciliation
 
 A source-level inventory was performed against `db script.sql` and `SeekerGateway.DataAccess/1 EF/SIContext.cs` on the discovery branch.
 
@@ -249,7 +249,7 @@ A source-level inventory was performed against `db script.sql` and `SeekerGatewa
 
 **Execution status:** Static source inventory only; schema parity and runtime integrity remain unverified.
 
-## 14. Entity and mapping spot-check — identity, permissions and invoices
+## 12. Entity and mapping spot-check — identity, permissions and invoices
 
 | Entity/mapping | Source-level evidence | Rebuild consequence | Status |
 |---|---|---|---|
@@ -263,7 +263,7 @@ A source-level inventory was performed against `db script.sql` and `SeekerGatewa
 
 The sampled User, Student, MenuPermission, RoleUser and Invoice entity contracts do not declare an obvious tenant ownership field. This is a limited spot-check, not a claim about every legacy entity or inherited query. The new design must explicitly define tenant ownership and protect all relationships and lookup paths; never trust client-supplied tenant IDs without validating them against authenticated server-side context.
 
-## 16. CRUD controller and workflow spot-check
+## 13. CRUD controller and workflow spot-check
 
 The following are source-level observations from the listed controller files. Because these controllers inherit `BaseController`, this pass does not establish whether every route is reachable by an unauthenticated user; inherited authorization, routes, filters and views must be verified. The findings are still concrete rebuild requirements.
 
@@ -287,7 +287,7 @@ The following are source-level observations from the listed controller files. Be
 
 **Execution status:** Source inspection only. No routes were invoked, no exploit was attempted, and no build/test/runtime checks were run.
 
-## 18. Deployment configuration and data-integrity spot-check
+## 14. Deployment configuration and data-integrity spot-check
 
 ### Legacy configuration risks
 
@@ -309,7 +309,7 @@ These are model-shape observations and required domain decisions, not assertions
 
 **Execution status:** Static configuration/model inspection only. No secret was tested, no credential was used, and no host/database was contacted.
 
-## 19. Discovery procedure and evidence rules
+## 15. Discovery procedure and evidence rules
 
 For each domain, inspect and reconcile:
 - Controllers/actions and their call paths
@@ -338,7 +338,7 @@ Record every finding with source path and symbol, purpose, inputs, actor/permiss
 
 Never claim 100% completion until the declared scope, evidence and acceptance gates are complete. If a source search is limited, state its scope; “not found” is not proof of universal absence.
 
-## 6. Test strategy
+## 16. Test strategy
 
 Use module-level and end-to-end acceptance tests rather than arbitrary line-by-line test creation.
 
@@ -354,7 +354,7 @@ For each module, define:
 
 Critical shared components (tenant resolution, authorization, authentication/recovery, financial writes, migrations and backup/restore) require broader regression because their impact crosses module boundaries. Do not label a test as passed unless it was actually run and results were observed.
 
-## 7. Immediate work sequence
+## 17. Immediate work sequence
 
 1. **Freeze the discovery baseline:** confirm branch safety and preserve `main`.
 2. **Inventory reference source:** enumerate controllers/actions, views, models, mappings, SQL tables, configurations, dependencies and license notices.
@@ -365,7 +365,7 @@ Critical shared components (tenant resolution, authorization, authentication/rec
 7. **Implement one vertical slice at a time:** start with tenant-safe identity/configuration foundation, then a complete representative workflow; avoid isolated UI-only features.
 8. **Verify and report:** run only justified tests, document actual results, and request owner decisions where rules are genuinely ambiguous.
 
-## 8. Open decisions (do not silently assume)
+## 18. Open decisions (do not silently assume)
 
 - Shared database with tenant keys versus database-per-tenant; consider hybrid only if justified.
 - Which database provider is supported first and which are later candidates.
@@ -378,7 +378,7 @@ Critical shared components (tenant resolution, authorization, authentication/rec
 - RPO/RTO, backup retention, off-site storage and operator responsibility by hosting profile.
 - Licensing and written rights for white-label, derivative works and redistribution.
 
-## 9. Definition of done for Phase 1
+## 19. Definition of done for Phase 1
 
 Phase 1 discovery is complete only when:
 - All in-scope source areas have a recorded inspection status.
