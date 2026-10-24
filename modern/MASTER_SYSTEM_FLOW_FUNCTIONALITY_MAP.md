@@ -7,6 +7,16 @@
 **Requirements register:** [`PHASE_1_DISCOVERY_AND_REQUIREMENTS_REGISTER.md`](PHASE_1_DISCOVERY_AND_REQUIREMENTS_REGISTER.md)  
 **Safety rule:** No merge to `main`, production deployment, live-data migration, or production database changes without explicit approval.
 
+
+
+## Identity and persistence audit update (source-level, not runtime verified)
+
+The reference `BaseController` performs authentication/menu-permission handling in controller hooks and suppresses exceptions in those paths. The menu-permission, role-user, role and menu controllers expose CRUD-style actions over security configuration. These patterns require targeted verification; they do not alone prove a reachable bypass. The rebuild must use explicit fail-closed framework policies and tenant/resource checks on every request, not menu visibility.
+
+The EF6 `SIContext` declares entity sets and mapping registrations across identity, academic, finance and optional operations domains. This establishes the breadth of the reference ORM model only. SQL-table parity, relationships, constraints, indexes and seed dependencies are still unverified. No tenant-aware persistence boundary was established by this context-level pass; tenant identity and authorization remain mandatory rebuild foundations.
+
+**Next verification gate:** reconcile SQL tables against EF entities/maps, then build a route-to-role-to-tenant access matrix. Required negative cases include anonymous access, direct URL/API access without permission, cross-tenant CRUD/export/file access, unauthorized role/module grants, and authorization-store/cache failure. These tests have not been run.
+
 ## 1. How to read this document
 
 Every capability must eventually be labelled:
