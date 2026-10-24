@@ -263,7 +263,31 @@ A source-level inventory was performed against `db script.sql` and `SeekerGatewa
 
 The sampled User, Student, MenuPermission, RoleUser and Invoice entity contracts do not declare an obvious tenant ownership field. This is a limited spot-check, not a claim about every legacy entity or inherited query. The new design must explicitly define tenant ownership and protect all relationships and lookup paths; never trust client-supplied tenant IDs without validating them against authenticated server-side context.
 
-## 15. Discovery procedure and evidence rules
+## 16. CRUD controller and workflow spot-check
+
+The following are source-level observations from the listed controller files. Because these controllers inherit `BaseController`, this pass does not establish whether every route is reachable by an unauthenticated user; inherited authorization, routes, filters and views must be verified. The findings are still concrete rebuild requirements.
+
+| Source | Confirmed source pattern | Rebuild requirement |
+|---|---|---|
+| `SeekerGateway/Controllers/Users/StudentController.cs`, `GetGrid` | JSON grid projection explicitly includes `c.Password` alongside student contact/profile fields. | Never serialize credential material. Remove credential fields from student DTOs entirely; use an explicit response allowlist and regression test that responses contain no password/hash/token fields. Treat the legacy response as sensitive even if current data is dummy. |
+| `SeekerGateway/Controllers/Accounting/InvoiceController.cs` | Grid loads invoices without a visible tenant filter; POST Create binds the full `Invoice` entity; POST Edit marks the submitted entity as modified. Exceptions are returned through response content. | Use tenant-scoped query handlers and narrow create/update DTOs. Calculate totals server-side, constrain mutable fields, preserve transaction/audit history, and return safe error identifiers rather than exception details. |
+| `SeekerGateway/Controllers/Attendance/StudentAttendanceController.cs` | Grid loads attendance records without a visible tenant filter; create binds a full entity and edit marks a submitted entity modified. | Define attendance session/date/status/recording actor and correction rules. Enforce tenant/class/section scope, duplicate prevention, correction audit and server-calculated ownership. |
+| `SeekerGateway/Controllers/Class/ClassRoutineController.cs` | Grid queries all routines; create/edit bind the full routine entity; dropdowns draw classes, sections, subjects and teachers from unscoped sets in the action bodies. | Validate that class, section, subject and teacher belong to the same tenant and valid academic context; prevent teacher/room/time conflicts transactionally. |
+| `SeekerGateway/Controllers/Class/AssignmentController.cs` | Assignment records include title, class, subject, deadline, file, note and session; upload helper writes under `~/Uploads`. The controller record alone does not show student submissions/feedback. | Validate uploads by allowlisted type/size/content, generate safe server filenames, store outside executable web root or behind authorized download endpoints, and implement submission/feedback/progress workflows if confirmed as required. |
+| `SeekerGateway/Controllers/Exam/ExamMarkController.cs` | Create/edit accept a full mark entity and persist it; dropdowns provide student, exam term, class, subject, section and grade. | Validate all relationships are consistent and tenant-scoped; enforce maximum marks, grading rules, moderation/approval and audit history; define controlled corrections and publication. |
+| `SeekerGateway/Controllers/Library/LibraryIssueAndReturnController.cs` | Create/edit bind and persist the full circulation entity; record fields include book/member/issue/due/return dates. | Track physical copy/availability, enforce no invalid double-issue or return transitions, calculate overdue status/fees only by approved rules, and audit circulation changes. |
+| `SeekerGateway/Controllers/Announcement/NoticeController.cs` | Notice grid loads notice rows and exposes title, publish date, target role and details; create/edit bind the full entity. | Scope notices to tenant, validate target audiences and publish windows, sanitize rich text, and distinguish draft/published/archived states. |
+
+### Cross-cutting conclusions
+
+- Several sampled CRUD controllers use direct entity binding and `EntityState.Modified`. This is an over-posting and state-integrity risk pattern that must be replaced with request DTOs and explicit allowed-field updates; runtime exploitability is not asserted here.
+- Sampled grids query broad DbSets without a tenant filter visible in the action body. Since tenant ownership is mandatory for Junction LMS, tenant scope must be enforced by a trusted server-side context and checked on every related entity, not supplied as an arbitrary client parameter.
+- Many actions catch exceptions and return `ex.Message` in response content. The rebuild should log diagnostic detail server-side with correlation IDs and return stable, non-sensitive error responses.
+- A visible assignment file record does not prove a student submission workflow exists. Keep submission, resubmission, feedback, grading and progress as requirements to confirm rather than claiming they exist in the legacy app.
+
+**Execution status:** Source inspection only. No routes were invoked, no exploit was attempted, and no build/test/runtime checks were run.
+
+## 17. Discovery procedure and evidence rules
 
 For each domain, inspect and reconcile:
 - Controllers/actions and their call paths
