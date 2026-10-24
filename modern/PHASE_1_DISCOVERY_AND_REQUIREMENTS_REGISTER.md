@@ -173,7 +173,27 @@ School fee collection is a school operational ledger. Junction's own SaaS subscr
 4. A notice reaches only the intended tenant/roles; direct API access by an excluded user is denied.
 5. Library checkout rejects unavailable copies or duplicate active loans; return updates availability once, including safe handling of retries.
 
-## 9. Discovery procedure and evidence rules
+## 9. Functional domain audit — optional operations and configuration (initial source pass)
+
+| Domain | Reference evidence | What appears in source | Rebuild requirements / unresolved checks | Status |
+|---|---|---|---|---|
+| Library catalogue | `SeekerGateway/Controllers/Library/LibraryBookController.cs` | Book fields include title, book ID, ISBN, edition, author, language, price, quantity, storage location and cover picture. | Distinguish title-level bibliographic records from physical copies; define unique barcode/copy identity, stock adjustments, duplicate ISBN handling and file/image validation. | Reference CRUD found; inventory model needs confirmation |
+| Transport assignment | `SeekerGateway/Controllers/Transport/TransportMemberController.cs` | Member record can reference route plus optional user or student. | Define who is eligible, whether student/staff assignment is exclusive, route/stop/vehicle capacity, effective dates, fees, safeguarding and tenant-scoped parent visibility. | Reference relationship found; operational rules not established |
+| Hostel allocation | `SeekerGateway/Controllers/Hostel/HostelMemberController.cs` | Member record references room and optional user or student. | Define bed-level occupancy, room capacity, dates, overlapping stays, gender/safeguarding rules where applicable, fees, incidents and move-out. Room-level assignment alone may not prevent over-occupancy. | Reference relationship found; capacity/occupancy rules not established |
+| School settings | `SeekerGateway/Controllers/Setting/AppSettingController.cs` | Settings include school identity/contact, currency, language, logo, academic year, location and social links. | In the multi-tenant rebuild, settings must be tenant-scoped and must not accidentally become global mutable platform settings. Define locale/time-zone/currency behavior and safe branding uploads. | Reference settings found; tenancy boundaries not established |
+| Generic settings | `SeekerGateway/Controllers/Setting/SettingController.cs` | Generic setting grid exposes setting key, value and group. | Classify settings as public, tenant-configurable, platform-only or secret. Never display secret values in grid/API; restrict writes and audit security-sensitive changes. | Reference settings found; sensitive setting classification not verified |
+| EF model inventory | `SeekerGateway.DataAccess/1 EF/SIContext.cs` | Entity Framework 6 context uses `SIConnectionString` and declares entity sets for identity, academic, student/guardian, attendance, exams, finance and operations. | Reconcile each DbSet and relationship against SQL tables, views, constraints and migrations. EF entity presence alone does not prove table parity, referential integrity or runtime behavior. | Source found; full schema reconciliation pending |
+
+### Optional module activation acceptance requirements (proposed, not implemented/tested)
+
+- Platform Super Admin can allocate only modules that exist and are available in the platform release.
+- Customer/School Admin cannot add or remove entitlements, even by direct API request or altered client payload.
+- A disabled module denies its protected API, jobs, exports, file access and integration entry points; hiding a menu is not sufficient.
+- Re-enabling a module validates dependencies and configuration without silently fabricating missing data or enabling unimplemented functionality.
+- Allocation changes record actor, tenant, previous/new state, timestamp and reason; caches and background workers observe the change safely.
+- Existing tenant data is preserved according to a documented disable/retention policy; module disable is not an implicit data deletion.
+
+## 10. Discovery procedure and evidence rules
 
 For each domain, inspect and reconcile:
 - Controllers/actions and their call paths
