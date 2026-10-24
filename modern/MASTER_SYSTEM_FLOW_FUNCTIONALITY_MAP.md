@@ -59,7 +59,8 @@ This is the target workflow map, not a claim that these workflows have already b
 - Academic year, terms/semesters, holidays and working days
 - Classes, sections, subjects, rooms and grading configuration
 - School-specific policies, numbering schemes and document templates
-- Optional subscription/plan/feature limits — **decision required**
+- Super-Admin-controlled module allocation/entitlements, with server-side enforcement — **required**
+- Optional commercial subscription/plan limits — **decision required**
 
 ### B. Identity, access and audit
 - Sign-in/sign-out, password setup/reset, account recovery
