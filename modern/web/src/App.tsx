@@ -1,6 +1,6 @@
-import { useMemo, useState } from "react";
+import { useMemo, useState, type FormEvent } from "react";
 import {
-  Activity, ArrowDownRight, ArrowUpRight, Bell, BookOpen, Bus, CalendarDays,
+  Activity, ArrowUpRight, Bell, BookOpen, Bus, CalendarDays,
   Check, ChevronDown, CircleDollarSign, ClipboardCheck, GraduationCap, LayoutDashboard,
   LibraryBig, Menu, Search, Settings2, ShieldCheck, Sparkles, Users, Wallet, X
 } from "lucide-react";
@@ -38,7 +38,7 @@ export default function App() {
   const [notice, setNotice] = useState("");
   const visibleStudents = useMemo(() => students.filter(s => `${s.name} ${s.id} ${s.grade}`.toLowerCase().includes(search.toLowerCase())), [students, search]);
 
-  function addStudent(event: React.FormEvent<HTMLFormElement>) {
+  function addStudent(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!newName.trim()) return;
     const initials = newName.trim().split(/\s+/).slice(0, 2).map(part => part[0]).join("").toUpperCase();
