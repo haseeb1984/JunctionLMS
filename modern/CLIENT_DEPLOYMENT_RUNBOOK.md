@@ -6,7 +6,61 @@
 
 > **Important:** The current modern app is a foundation scaffold, not a production-ready LMS. Authentication, tenant isolation, persistent student workflows, provider adapters, backup jobs, restore flows, and production deployment are not implemented yet. Do not use this runbook to claim production readiness until the relevant gates below pass and the release owner approves the deployment.
 
-## 0. Deployment record (complete before work)
+## 0. Prerequisites (verify before scheduling deployment)
+
+### A. People, access, and approvals
+- [ ] Deployment engineer has the correct skill level and access for the chosen environment.
+- [ ] Client has nominated a technical contact and an authorized decision-maker.
+- [ ] Approved release/version, change window, acceptance criteria, and rollback owner are documented.
+- [ ] Client has confirmed legal rights to install/use the software and migrate the supplied data.
+- [ ] Client has approved data handling, retention, region/residency, and maintenance arrangements.
+- [ ] Secure channel or secrets manager is available; passwords, API keys, certificates, and connection strings will not be sent in the runbook or committed to Git.
+
+### B. Required tools for the deployment engineer
+- [ ] Supported workstation with current security updates and administrator rights only where needed.
+- [ ] Access to the approved source/release artifacts and release notes.
+- [ ] Git and the deployment method required by the release (for example, approved CI/CD pipeline, hosting panel, or Azure deployment tooling).
+- [ ] Network/DNS tools and a browser for HTTPS, health checks, and smoke testing.
+- [ ] Approved secure method to transfer artifacts and configuration.
+- [ ] Database client/tools compatible with the selected provider, where needed.
+- [ ] Log/monitoring access and a way to capture test evidence without exposing secrets or personal data.
+
+### C. Application prerequisites (confirm against the exact release)
+- [ ] Supported operating system and architecture are documented.
+- [ ] Required .NET runtime/hosting bundle and any other runtime dependencies are installed at the documented versions.
+- [ ] Frontend build artifact and backend deployment artifact are available and version-matched.
+- [ ] Required ports, DNS names, HTTPS/TLS certificates, CORS origins, and reverse-proxy settings are known.
+- [ ] Environment-specific configuration values are documented; secrets are supplied separately.
+- [ ] Email/SMS or other integrations are provisioned only if the client requires them.
+- [ ] Health endpoint, log location, support contact, and maintenance mode procedure are known.
+
+### D. Database prerequisites
+- [ ] Chosen database engine and version are explicitly supported by the approved release and integration tests.
+- [ ] Database host/service is provisioned, reachable from the application, and has adequate capacity.
+- [ ] Database, schema, runtime account, and separate migration/admin credentials are prepared with least privilege.
+- [ ] TLS/network restrictions are configured where supported.
+- [ ] Migration scripts/tooling, pre-migration backup, and tested rollback/recovery plan are available for existing data.
+- [ ] Client has supplied and validated any migration source data; a rehearsal was completed for non-trivial migrations.
+
+### E. File storage and backup prerequisites
+- [ ] Chosen storage backend (local disk, persistent server volume, or Azure Blob) is supported by the release.
+- [ ] Persistent storage path/container, permissions, quota, encryption, and retention are configured.
+- [ ] Backup destination is available and preferably independent from the primary machine/storage failure domain.
+- [ ] A supported scheduler is available: application worker, host scheduler/cron, or approved external scheduler.
+- [ ] Backup and restore procedure has been tested in a safe non-production environment.
+- [ ] Admin alert channel is configured and a test alert can be received.
+- [ ] Recovery objectives (RPO/RTO), retention period, and the person responsible for checking backup health are agreed.
+
+### F. Client data and security prerequisites
+- [ ] Client has approved a data migration plan and source-data backup if migrating from a legacy LMS.
+- [ ] Test/UAT uses synthetic or explicitly approved data.
+- [ ] Initial super-admin identity and MFA/recovery process are agreed; no shared default password will be used.
+- [ ] Privacy, access roles, tenant/school boundaries, and audit requirements are documented.
+- [ ] No production student/guardian/financial data will be copied to developer devices or logs without explicit authorization and protection.
+
+**Prerequisite gate:** mark each item Pass / Fail / N/A with a note. Any mandatory failure blocks deployment. Do not invent minimum CPU/RAM/disk or supported runtime versions: use the release-specific sizing and compatibility matrix. If the current release does not document these requirements or does not actually support a selected provider, stop and escalate to engineering rather than proceeding.
+
+## 1. Deployment record (complete before work)
 
 - Client / school:
 - Environment: Development / UAT / Production
@@ -25,7 +79,7 @@
 
 **Stop** if there is no approved release, no authorized client contact, no backup/rollback owner for an existing installation, or required secrets are being sent in chat/email or committed to source control.
 
-## 1. Pre-deployment readiness gate
+## 2. Pre-deployment readiness gate
 
 - [ ] Confirm the requested features are implemented and tested in the exact release.
 - [ ] Confirm release notes, known limitations, supported OS/runtime, database versions, and storage requirements.
@@ -39,7 +93,7 @@
 
 If a mandatory item fails, mark deployment **Blocked** and escalate to the release owner. Do not improvise on production.
 
-## 2. Choose the deployment profile
+## 3. Choose the deployment profile
 
 ### A. Local PC / single-machine installation
 - [ ] Confirm the supported OS and machine ownership.
@@ -67,7 +121,7 @@ If a mandatory item fails, mark deployment **Blocked** and escalate to the relea
 - [ ] Configure monitoring, alerts, logs, availability/health probes, and cost budgets.
 - [ ] Confirm storage/database backups are independent of the app instance and recovery has been tested.
 
-## 3. Machine and network preparation
+## 4. Machine and network preparation
 
 - [ ] Apply supported OS security updates and time synchronization.
 - [ ] Create a dedicated non-admin service identity for the app where applicable.
@@ -78,7 +132,7 @@ If a mandatory item fails, mark deployment **Blocked** and escalate to the relea
 - [ ] Confirm disk capacity, log rotation, time zone, locale, and file permissions.
 - [ ] Record hostnames and service names, but never record passwords or tokens in this runbook.
 
-## 4. Database setup
+## 5. Database setup
 
 - [ ] Confirm selected provider is supported in the approved release: PostgreSQL / MySQL / SQL Server.
 - [ ] Provision a new database/schema for this client; never point a test installation at production by accident.
@@ -94,7 +148,7 @@ If a mandatory item fails, mark deployment **Blocked** and escalate to the relea
 
 **Never** use a development database credential in production, run destructive scripts without a tested rollback, or manually change schema without recording the change.
 
-## 5. File and document storage setup
+## 6. File and document storage setup
 
 - [ ] Select Local filesystem, persistent server volume, or Azure Blob according to the approved deployment profile.
 - [ ] Confirm the chosen provider is implemented and integration-tested in this release.
@@ -109,7 +163,7 @@ If a mandatory item fails, mark deployment **Blocked** and escalate to the relea
 
 **Caution:** Local/server disk is not a resilient shared store for multi-instance hosting and may be ephemeral on some plans. Confirm persistence before go-live.
 
-## 6. First-run / super-admin configuration
+## 7. First-run / super-admin configuration
 
 Complete every item in the actual application setup wizard where implemented; until then, use this runbook and record evidence.
 
@@ -129,7 +183,7 @@ Complete every item in the actual application setup wizard where implemented; un
 
 Do not mark setup complete when mandatory security, storage, or backup items are unconfigured. A disposable demo environment may use an explicitly approved exception; it must be labelled non-production.
 
-## 7. Scheduled backup and disaster recovery
+## 8. Scheduled backup and disaster recovery
 
 - [ ] Confirm what the backup covers: database, uploaded files, and required configuration references.
 - [ ] Select a backup destination independent of the primary server/disk where practical.
@@ -145,7 +199,7 @@ Do not mark setup complete when mandatory security, storage, or backup items are
 
 A successful backup job alone is not proof of recoverability. Backups on the same failed disk/server are not adequate disaster recovery.
 
-## 8. Deploy application release
+## 9. Deploy application release
 
 - [ ] Obtain the immutable, approved build artifact for the recorded release; do not build ad hoc on a client machine unless documented.
 - [ ] Verify artifact source, version, and checksum/signature if provided.
@@ -158,7 +212,7 @@ A successful backup job alone is not proof of recoverability. Backups on the sam
 - [ ] Verify static assets, API routing, database connection, and storage access.
 - [ ] Confirm logs do not reveal credentials, personal data, or internal stack traces.
 
-## 9. Post-deployment smoke test
+## 10. Post-deployment smoke test
 
 Use a dedicated test account and synthetic data unless the client has approved a controlled production test.
 
@@ -179,7 +233,7 @@ Use a dedicated test account and synthetic data unless the client has approved a
 
 Do not enter fake student data into a live client tenant without permission. Use synthetic test data and remove it after validation.
 
-## 10. Go-live decision
+## 11. Go-live decision
 
 Go live only when all required tests pass and the authorized release owner/client approves.
 
@@ -192,7 +246,7 @@ Go live only when all required tests pass and the authorized release owner/clien
 
 If any critical gate fails, do not go live; roll back or remain in UAT.
 
-## 11. Rollback / failed deployment
+## 12. Rollback / failed deployment
 
 - [ ] Stop further rollout and notify the incident owner/client contact.
 - [ ] Preserve relevant logs and deployment identifiers without exposing secrets or student data.
@@ -203,7 +257,7 @@ If any critical gate fails, do not go live; roll back or remain in UAT.
 - [ ] Verify app, database, files, authentication, and tenant isolation after rollback.
 - [ ] Record root cause, data loss risk, recovery time, and corrective actions.
 
-## 12. Client handover
+## 13. Client handover
 
 Provide a client-approved handover pack containing:
 - [ ] Deployment topology and component/version inventory.
@@ -217,7 +271,7 @@ Provide a client-approved handover pack containing:
 - [ ] Recovery objectives (RPO/RTO), incident contacts, and rollback notes.
 - [ ] Client sign-off and unresolved limitations.
 
-## 13. Ongoing operations checklist
+## 14. Ongoing operations checklist
 
 ### Daily / automated monitoring
 - [ ] Application health and error rate
@@ -235,7 +289,7 @@ Provide a client-approved handover pack containing:
 - [ ] Review retention and data deletion requirements
 - [ ] Review certificate expiry and incident contacts
 
-## 14. Deployment completion record
+## 15. Deployment completion record
 
 - Release/commit:
 - Deployment environment:
