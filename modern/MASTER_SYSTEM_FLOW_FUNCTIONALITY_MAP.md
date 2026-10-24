@@ -256,3 +256,38 @@ Update this map, requirements inventory, architecture/configuration guide, deplo
 - **Legacy source found:** broad domain areas above; role/permission entities and controllers; one aggregate dashboard; payment-method/invoice structures.
 - **Not yet verified:** each controller action's authorization, all views and role landing flows, full payment behaviour, exact branch/campus support, schema constraints/foreign keys, database-to-code parity, file upload protections, notification delivery, build/runtime compatibility and live behaviour.
 - **Next audit pass:** enumerate all controller/action and view pairs; map each to EF entities and SQL tables; inspect role seeds/default roles and menu records; inspect payment, invoice and finance controllers; inspect database script for tenant/campus entities and credential-bearing fields; record findings in a source-to-feature matrix. No production access or database writes should be used for this discovery.
+
+## Trust, Security, Compliance, Accessibility and Engineering Standards (baseline policy)
+
+This is the required control framework for the modernization. It is a target and verification plan, not a claim of certification or current compliance.
+
+### Security and privacy
+- Use OWASP ASVS as the application security verification baseline (select and document the appropriate target level during threat modelling); use the OWASP Top 10 as an awareness checklist, not as a substitute for verification.
+- Follow secure-by-default design: deny-by-default authorization, server-side checks on every protected operation, least privilege, object-level access checks, validated inputs, safe output encoding, CSRF protection where applicable, secure session/cookie settings, rate limits on sensitive endpoints, and safe error responses.
+- Multi-tenant identity and tenant-scoped authorization are mandatory core controls. Every tenant-owned query, command, background job, file, export, cache key, and audit event must preserve tenant boundaries. Tenant isolation cannot be switched off for a customer.
+- Passwords must use a modern, vetted password-hashing implementation; never store or return plaintext passwords. Design a safe legacy-account migration/reset plan. Protect secrets using environment/secret-management facilities; never commit credentials.
+- Encrypt data in transit; define encryption-at-rest requirements based on hosting/database capabilities and data classification. Minimize sensitive data in logs and API responses.
+- Use threat modelling, abuse-case review, dependency and secret scanning, static analysis, and targeted dynamic/security testing. Record findings, severity, owner, remediation and retest evidence.
+- Maintain audit trails for security-sensitive actions and configuration changes; define retention and access rules for logs.
+
+### Trust, resilience and operations
+- Document data classification, collection purpose, access, retention, deletion, export and backup handling. Tenant data must not leak through support tooling, telemetry, search, reports or backups.
+- Define incident response, vulnerability reporting, security patching, backup retention, restore verification, recovery objectives (RPO/RTO), and customer communication procedures.
+- Keep a software bill of materials (SBOM), dependency inventory, release notes, known-risk register and evidence trail for releases. Verify licenses and rights before redistribution or removing legacy attribution.
+- Require peer review and release approval; do not merge to `main` or deploy to production without explicit approval.
+
+### Accessibility and UX
+- Target WCAG 2.2 Level AA for user-facing web experiences, subject to documented scope and any applicable legal requirements. Verify with automated checks plus manual keyboard-only, focus order/visibility, semantic structure, labels/instructions, error handling, contrast, zoom/reflow, screen-reader, and accessible authentication checks.
+- Accessibility is an acceptance criterion for shared design-system components and each major workflow, not a one-time homepage scan. Automated tools alone cannot establish WCAG conformance.
+- Include responsive layouts, meaningful accessible names, non-colour-only status cues, reduced-motion considerations, and accessible tables/forms/dialogs.
+
+### Standards and quality gates
+- API and architecture: documented API contracts (e.g. OpenAPI), versioning/deprecation policy, consistent error format, idempotency for retryable operations, and explicit provider capability declarations.
+- Data: reviewed schema/migrations, tenant-aware constraints, indexes, referential integrity, data portability/export, and tested backup/restore. Database providers are supported only after provider-specific migration and integration verification.
+- Engineering: pin and review dependencies, use supported runtime versions, reproducible builds, code review, formatting/linting, static analysis, and proportionate automated tests based on risk. Do not run unrelated or redundant tests.
+- Release gate: no unresolved critical/high security issue without documented risk acceptance by the authorized owner; no release without required security/accessibility evidence, backup/restore evidence, migration plan, rollback plan and sign-offs.
+- Compliance mapping: maintain a control register with requirement, applicability, implementation location, evidence, status, owner and review date. Determine applicable privacy, education-record, child-data, consumer, tax/payment and hosting laws per target customer jurisdiction and contract with qualified counsel. Do not claim GDPR, FERPA, PCI DSS, ISO 27001 or SOC 2 compliance/certification without a scoped assessment and evidence.
+
+### Verification status and rule
+Every control is labelled `Not assessed`, `Planned`, `Implemented—unverified`, `Verified with evidence`, `Not applicable (reason recorded)`, or `Exception accepted (owner/date/expiry recorded)`. Source-code presence is not proof of runtime behaviour; automated scans are not proof of complete security or accessibility. Current legacy findings and all gaps remain tracked separately until retested.
+
