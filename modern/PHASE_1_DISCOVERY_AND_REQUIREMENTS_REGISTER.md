@@ -128,7 +128,33 @@ These are proposed meaningful workflow tests, not tests that have been run:
 
 No runtime build or tests have been run as part of this source pass. Acceptance tests must be implemented/run against the modern rebuild only when the corresponding workflow exists and its rules are agreed.
 
-## 7. Discovery procedure and evidence rules
+## 7. Functional domain audit — finance and academic progression (initial source pass)
+
+This is a controller-level source review only. It is not a validation of accounting correctness, database constraints, permissions at runtime, or regulatory suitability.
+
+| Domain | Reference evidence | What appears in source | Rebuild requirements / unresolved checks | Status |
+|---|---|---|---|---|
+| Student invoices / fees | `SeekerGateway/Controllers/Accounting/InvoiceController.cs`, `FeesHeadController.cs` | Invoice grid includes student, date, payment method, subtotal, discount, payment status, due amount, total and fee-head text; fee-head CRUD exposes name/amount/note. | Define invoice line items, currency, invoice numbering, issue/void rules, discount authorization, tax if applicable, partial payments, receipts, refunds/reversals, balance invariants, reconciliation, audit history and idempotency. Do not treat a payment-status field as proof of a secure payment workflow. | Reference CRUD found; ledger semantics and payment workflow not verified |
+| Income and expenses | `SeekerGateway/Controllers/Accounting/IncomeController.cs`, `ExpenseController.cs` | Records reference ledger head, payment method, amount, date, academic year and note. | Define approval and posting rules, permitted account heads, currency/decimal precision, correction/reversal rather than destructive edit, period locking, receipt/evidence attachment, reports and tenant scoping. | Reference CRUD found; accounting controls not verified |
+| Payroll | `SeekerGateway/Controllers/Accounting/SalaryPaymentController.cs` | Grid projects salary components such as basic salary, allowances, deductions, gross/net salary, overtime, bonus/penalty, month and payment method. | Payroll is sensitive and may be optional. Confirm scope; define formula ownership, rounding, statutory deductions by jurisdiction, salary-period uniqueness, approvals, payslips, access restrictions and audit retention. Never infer formula correctness from field names. | Reference fields found; formula and legal rules not verified |
+| Academic progression | `SeekerGateway/Controllers/Exam/PromotionController.cs` | Promotion grid links student, source/destination sessions, current/destination classes, destination section, exam-mark remark and next roll number. | Define eligibility, failed/incomplete results, repeat/hold rules, capacity, duplicate promotion prevention, destination roll-number uniqueness, transactional updates and reversible/audited corrections. Verify promotion changes student placement consistently, not only a history row. | Reference workflow found; rules and transaction behavior not verified |
+| Exam term / grading configuration | `SeekerGateway/Controllers/Exam/ExamTermController.cs`, `SeekerGateway/Controllers/Masters/ExamGradeController.cs` | Exam terms reference academic year and start date; grade records contain name, point and mark-from/mark-to boundaries. | Define date ranges, overlapping grade bands, inclusive/exclusive boundaries, gaps, rounding, grade-point rules, academic-year association and whether grading schemes can vary by program/tenant. Add validation and deterministic boundary tests. | Reference fields found; calculation behavior not verified |
+
+### Finance invariants and meaningful acceptance journeys
+
+These are proposed requirements and tests, not executed test results:
+
+1. Invoice totals are calculated server-side from validated line items/discount policy; clients cannot submit arbitrary due/paid totals.
+2. A payment is recorded exactly once under retry/duplicate webhook conditions; receipt and ledger balances reconcile; reversal/refund is an auditable compensating transaction.
+3. A user without the required finance permission cannot read/export another tenant's invoices, payroll, income or expense data by changing an identifier or directly calling an endpoint.
+4. Period close/locking prevents prohibited backdated edits; authorized corrections retain an audit trail.
+5. Grade-band boundary cases are deterministic, and promotion validates eligibility and destination uniqueness inside a transaction.
+
+### Product boundary
+
+School fee collection is a school operational ledger. Junction's own SaaS subscription billing is a separate product capability and must not share concepts or reports accidentally. Online gateway integrations remain unverified until provider adapters, signed webhook verification, idempotency, reconciliation and merchant onboarding are implemented and tested.
+
+## 8. Discovery procedure and evidence rules
 
 For each domain, inspect and reconcile:
 - Controllers/actions and their call paths
