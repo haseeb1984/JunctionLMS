@@ -17,6 +17,12 @@ The EF6 `SIContext` declares entity sets and mapping registrations across identi
 
 **Next verification gate:** reconcile SQL tables against EF entities/maps, then build a route-to-role-to-tenant access matrix. Required negative cases include anonymous access, direct URL/API access without permission, cross-tenant CRUD/export/file access, unauthorized role/module grants, and authorization-store/cache failure. These tests have not been run.
 
+## Legacy schema reconciliation update (static source inventory)
+
+The checked-in SQL script contains 62 `CREATE TABLE` declarations, including `__MigrationHistory`. The EF6 context declares 61 `DbSet<T>` properties and 61 explicit mapping registrations; the remaining 61 SQL tables broadly align by count/name with the domain entity inventory. The script contains 91 foreign-key constraint additions detected by a static pattern scan. This is only a first-pass inventory: column types, primary keys, nullability, delete behavior, indexes/unique constraints and actual database behavior are not verified.
+
+No matches for conventional `tenant`, `schoolid`, `organizationid` or `customerid` column names were found in the legacy SQL script. That is a warning that the sample schema does not visibly encode the required tenant boundary with these names; it is not a substitute for full entity/query review. The rebuild must model tenant ownership and tenant-aware constraints explicitly. No database was connected, and no build, migration or test was run.
+
 ## 1. How to read this document
 
 Every capability must eventually be labelled:
