@@ -348,3 +348,8 @@ The legacy identity controllers implement role, role-user, menu and menu-permiss
 **Rebuild direction:** use framework authentication with adaptive password hashing; keep credentials out of profile entities and API projections; define explicit platform Super Admin, tenant administrator, staff, student and guardian permission boundaries; enforce authorization at each API/resource and tenant scope; restrict module allocation to platform Super Admin; use allow-listed request DTOs and audited privileged changes. Menu configuration is UI navigation, not the security boundary.
 
 **Verification gate:** create a route/action inventory and negative authorization suite before marking security complete. Cover direct calls, missing permission records, authorization-store failure, role escalation, stale sessions, sensitive-field leakage and cross-tenant attempts. These remain open.
+
+
+### Account lifecycle: registration and sign-out (static review)
+
+The inspected legacy `AccountController` includes a registration POST that assigns a fixed role ID and stores the submitted password directly, without visible anti-forgery protection on that action; registration intent and external route restrictions remain unknown. Its sign-out action is GET-based. Modern account provisioning must prevent self-assigned platform privileges, validate invitation/registration policy, hash passwords, use anti-forgery protection for cookie-authenticated state changes, and invalidate sessions on logout or privilege revocation. These are source observations; no endpoint was exercised.
