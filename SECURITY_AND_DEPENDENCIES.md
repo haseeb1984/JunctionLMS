@@ -30,6 +30,20 @@ Do not copy secrets into this document or commit history. A privileged database 
 - Risk: removing branding or distributing a derivative product without permission may breach the license.
 - Actions: obtain and review the exact purchase terms and any written permission before white-label changes or redistribution.
 
+## Dependency versions observed in `SeekerGateway/packages.config`
+This is an initial inventory, not a complete vulnerability assessment:
+- ASP.NET MVC 5.2.3; ASP.NET Web API 5.0.0
+- Entity Framework 6.2.0
+- ASP.NET Identity Core/EntityFramework/OWIN 1.0.0
+- Microsoft OWIN packages 3.0.1
+- Newtonsoft.Json 6.0.4
+- jQuery 1.10.2; jQuery Validation 1.11.1
+- Bootstrap 3.0.0
+- Unity 5.2.0 and Unity.Mvc5 1.3.0
+- Modernizr 2.6.2; WebGrease 1.5.2; Antlr 3.4.1.9004
+
+Several of these versions are old enough to warrant an advisory and compatibility review. No current CVE/advisory check has yet been performed, so do not interpret this list as a confirmed list of exploitable vulnerabilities.
+
 ## Additional audit items (not yet verified)
 - Authentication and password storage configuration
 - CSRF protection on state-changing actions
