@@ -225,7 +225,31 @@ School fee collection is a school operational ledger. Junction's own SaaS subscr
 
 **Execution status:** These are acceptance requirements only. No build, runtime security test, database connection, migration, or destructive operation was performed in this pass.
 
-## 11. Discovery procedure and evidence rules
+## 12. Legacy SQL script vs EF6 inventory — first-pass reconciliation
+
+A source-level inventory was performed against `db script.sql` and `SeekerGateway.DataAccess/1 EF/SIContext.cs` on the discovery branch.
+
+| Check | Observed result | Interpretation |
+|---|---|---|
+| SQL `CREATE TABLE` declarations | 62 | Includes `__MigrationHistory`; this is a script inventory, not proof the database was installed or executed. |
+| EF6 `DbSet<T>` declarations | 61 | The context declares 61 domain entity sets. |
+| Explicit EF mapping registrations | 61 | `OnModelCreating` registers 61 mapping classes, matching the DbSet count. |
+| Domain tables vs DbSets/maps | 61 domain tables after excluding `__MigrationHistory`; names broadly correspond to the 61 context entities | Initial count/name-level alignment looks promising; column, type, nullability, key, relationship and mapping parity has not yet been proven. |
+| SQL foreign-key constraints | 91 FK constraint additions detected by source-pattern scan | Requires per-constraint validation and comparison with mapping classes; do not treat the count alone as integrity verification. |
+| Tenant/school/customer ownership columns | No matches for `tenant`, `schoolid`, `organizationid` or `customerid` in this SQL script | Strong signal that the reference schema does not express the required tenant boundary using those conventional column names. Full model review is still required; rebuild must not inherit this limitation. |
+| Database indexes and uniqueness | Not reconciled in this pass | Extract and verify unique constraints/indexes separately, especially identity, attendance, invoices, exam marks and library circulation. |
+
+### Reconciliation limits and next steps
+
+- This was a static text inventory of the checked-in SQL script and EF context, not a live database inspection. No SQL server was contacted and no migration/build/test was run.
+- The SQL script's `__MigrationHistory` table is framework history metadata, not a product domain entity expected as a DbSet.
+- Next, compare each of the 61 entity mappings against the matching table's columns, primary key, foreign keys, delete behavior, indexes and nullability. Then inspect seed insert order and role/menu data, while excluding the sample data from the modern rebuild.
+- The new schema must explicitly represent tenant ownership and enforce tenant-aware uniqueness and relationships. Do not merely add a tenant column without reviewing every foreign key, unique key, query, background job and file/export path.
+- Because this is a modern rebuild, the output of this reconciliation is a requirements/risk checklist; it is not a migration plan for carrying the legacy schema forward.
+
+**Execution status:** Static source inventory only; schema parity and runtime integrity remain unverified.
+
+## 13. Discovery procedure and evidence rules
 
 For each domain, inspect and reconcile:
 - Controllers/actions and their call paths
