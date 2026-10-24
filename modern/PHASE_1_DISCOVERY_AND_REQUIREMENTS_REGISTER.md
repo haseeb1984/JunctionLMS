@@ -411,3 +411,17 @@ Phase 1 discovery is complete only when:
 - The legacy `register` GET/POST actions are present on `AccountController`; the POST assigns a fixed role ID and accepts a password without visible model validation or an anti-forgery attribute in the inspected action. Whether public registration is intended or route-restricted elsewhere has not been established. In the rebuild, customer user provisioning must follow an explicit policy; tenant users must never self-assign platform roles or module entitlements.
 - The legacy `signout` action is a GET action. The modern application should use a state-changing POST with anti-forgery protection where cookie authentication is used, revoke/expire the session appropriately, and test CSRF and session invalidation.
 - These are source-review findings only. No live endpoint was called and no exploitability claim is made.
+
+
+## Entity and mapping spot-check — identity separation and financial boundaries
+
+**Evidence reviewed:** `UserMap.cs`, `StudentMap.cs`, `RoleUserMap.cs`, `MenuPermissionMap.cs`, and `InvoiceMap.cs` under `SeekerGateway.DataAccess/Maping`. Static source review only.
+
+- `UserMap` maps `User.Password` with a 100-character maximum and requires direct `Role`, `Designation`, `Gender`, `SalaryGrade` and `SalaryType` relationships. Authentication identity is mixed with staff/employment profile fields. The modern design should separate credential/account identity from staff profile and employment/payroll records.
+- `StudentMap` separately maps `Student.Password` and a required `RoleId`, alongside school/class/section fields. Student profile data should not own credentials; student/guardian access should be represented through identity links and explicit relationship policies.
+- `UserMap` has a direct `RoleId` relationship while `RoleUserMap` also models user-to-role associations. The legacy role model therefore has two apparent assignment mechanisms. Their runtime semantics and seed dependencies are unresolved; the rebuild must choose one canonical role-assignment model and test migration/provisioning rules.
+- `MenuPermissionMap` allows optional menu and user references, requires a role, and configures cascade delete for the role relation. The effect of nullable or overlapping role/user grants on effective permissions needs explicit rules; do not carry implicit precedence forward.
+- `InvoiceMap` requires a student, optionally references a payment method, and maps status and fee-head text. This mapping alone does not establish a payment transaction ledger, idempotency key, provider reconciliation, immutable receipt history, tenant ownership or accounting-grade audit trail.
+- No live database was connected and no migrations/tests were run. These are design risks to resolve, not proof of runtime failure.
+
+**Modern acceptance criteria:** account credentials are held only by the identity subsystem; role assignment has one canonical model; tenant and resource scopes are enforced in persistence/service boundaries; invoice issuance and payment settlement are distinct state transitions; payment callbacks are idempotent; financial corrections are audited rather than silently overwriting history.
