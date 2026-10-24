@@ -257,8 +257,13 @@ Update this map, requirements inventory, architecture/configuration guide, deplo
 ### 11.3 Audit status and next evidence needed
 
 - **Legacy source found:** broad domain areas above; role/permission entities and controllers; one aggregate dashboard; payment-method/invoice structures.
-- **Not yet verified:** each controller action's authorization, all views and role landing flows, full payment behaviour, exact branch/campus support, schema constraints/foreign keys, database-to-code parity, file upload protections, notification delivery, build/runtime compatibility and live behaviour.
-- **Next audit pass:** enumerate all controller/action and view pairs; map each to EF entities and SQL tables; inspect role seeds/default roles and menu records; inspect payment, invoice and finance controllers; inspect database script for tenant/campus entities and credential-bearing fields; record findings in a source-to-feature matrix. No production access or database writes should be used for this discovery.
+- **Additional source areas inspected:** student/staff/guardian records, student/staff attendance, assignments, classes/subjects/timetable, exam terms/schedules/marks/grades/promotion, invoice/fee heads/income/expenses/payroll, visitors, notices/news/notifications and library circulation.
+- **Source-level risks recorded:** hard-coded privileged database credential; plaintext password comparison/storage in legacy account code; password fields in student/staff/guardian grid projections; broad exception suppression in the legacy menu-permission hook; assignment upload/error-handling concerns; CRUD paths requiring explicit resource/tenant authorization and DTO validation review.
+- **Not yet verified:** every controller action/view, inherited filters, exact route authorization, schema constraints/foreign keys, code-to-schema parity, upload implementation safety, notification delivery, full payment/reconciliation behavior, tenant/campus entities across all source areas, build/runtime compatibility and live behavior.
+- **Next audit pass:** complete source-to-feature matrix; reconcile SQL tables/columns/relationships with EF entities; inspect default roles/menu records and settings; review transport/hostel and external integrations; resolve MVP/module scope and architecture decisions. No production access or database writes are used for discovery.
+- **Data scope:** the purchased database/seed records are dummy/sample data and are not migrated to the fresh rebuild. No legacy password migration is required.
+- **Module governance:** platform Super Admin alone allocates modules to each customer during configuration. Customer/School Admin cannot self-enable modules; backend enforcement must cover APIs, jobs, exports, files and integrations.
+- **Evidence status:** these are source findings only. No modern build, automated test, runtime workflow or deployment has been verified by this audit pass.
 
 ## Trust, Security, Compliance, Accessibility and Engineering Standards (baseline policy)
 
