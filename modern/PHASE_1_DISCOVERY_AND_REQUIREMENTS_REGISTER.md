@@ -457,3 +457,25 @@ Phase 1 discovery is complete only when:
 2. Map each action to roles, tenant scope, data sensitivity and module entitlement; record unresolved evidence instead of assuming permissions from menu names.
 3. Inspect corresponding views and model validation for student/staff attendance, assignment submission, exams and finance; identify UI-only rules that require server enforcement.
 4. Define acceptance journeys and negative tests from business workflows, then run only after the modern implementation and test environment are ready. No tests are claimed as run in this discovery pass.
+
+
+## Controller/action audit — second domain sample
+
+**Evidence reviewed:** SalaryPaymentController, ExpenseController, PromotionController, ExamScheduleController, AppSettingController and MyDocumentController. Static source inspection only.
+
+| Domain | Directly observed in inspected controller | Rebuild requirements / open questions |
+|---|---|---|
+| Payroll | Salary payment grid exposes salary grade, basic pay, allowances, deductions, gross/net, overtime, bonus, penalty, month, payment method and expense ledger head | Define payroll period and employee linkage; establish server-owned calculation rules, rounding, approval, payment/reversal state, restricted payroll permissions and immutable audit. Do not trust client-supplied gross/net totals. |
+| Expenses | Expense grid exposes ledger head, payment method, amount, date, running year and note | Define accounting period/tenant, valid ledger relationships, authorization thresholds, attachment/receipt requirements, reversal/correction behavior and reports; validate amounts and period state server-side. |
+| Promotion | Promotion grid links student, source/destination academic sessions and classes, destination section/roll and an exam-mark remark | Define eligibility, repeat/skip/graduate rules, destination capacity and roll-number uniqueness; make bulk promotion transactional, previewable and auditable with a safe rollback/correction process. |
+| Exam scheduling | Schedule grid exposes term, class, subject, date, start/end time, room and note | Validate term/class/subject consistency, nonnegative duration, room/teacher/student conflicts, and publish/change notifications. |
+| School configuration | App settings grid exposes school identity/contact, currency/symbol, language, logo, academic year, location, social links and footer | Split platform configuration from tenant-owned school settings. Apply tenant scope and audit changes; define localization/currency semantics and safe logo/file handling. Secret values must not be stored or returned as ordinary settings. |
+| Documents | MyDocument grid exposes optional user/student association, title, file name, extension and size | Define private ownership and sharing rules, tenant-scoped metadata, malware/content checks, storage abstraction, safe download authorization, retention/deletion and audit. A file identifier must not grant access by itself. |
+
+### Additional cross-cutting design constraints
+
+- Payroll and expense amounts must be calculated/validated server-side and changes must be traceable. The legacy grid fields do not establish correct formulas or accounting controls.
+- Promotion should be a domain operation, not an unrestricted row insert: it can change a student's academic placement and therefore needs eligibility validation, transaction boundaries and an auditable result.
+- School branding/configuration and platform-wide settings are different security scopes. The customer-facing school administrator must never gain platform Super Admin controls by editing generic settings.
+- File metadata is not proof of safe file content or authorization. The modern storage service must enforce tenant/resource authorization on every upload, preview and download, regardless of local disk or cloud provider.
+- These are requirements derived from inspected controller fields and patterns, not claims that every listed workflow exists or is broken in the legacy runtime. Related models, views, routes and inherited policies still require review.
