@@ -311,3 +311,18 @@ All 61 files under `SeekerGateway.DataAccess/Maping/` have now received focused 
 Key cross-cutting design issues: credential fields embedded in profiles; duplicate role representation (User.RoleId and RoleUser); no explicit universal tenant FK visible in these mapping constructors; potentially destructive cascade paths; optional principal relationships needing ownership invariants; academic cross-entity validity not enforced by mapping alone; and finance maps not proving accounting integrity. These are static observations; validate SQL constraints, controller behavior and actual catalog before treating any apparent missing constraint as confirmed absence.
 
 Updated weighted audit estimate: **44%** (static discovery/schema 90% of its 35% weight; action-level 35% of its 35% weight; runtime/build/database/recovery 0% of its 30% weight). No build, DB operations, migrations, HTTP/runtime tests, merge or deployment have been performed.
+
+
+## Full-file review — domain models batch 1 (2026-10-25)
+
+Added [Focused Full-File Review — Domain Models Batch 1](FOCUSED_FULL_FILE_REVIEW_DOMAIN_MODELS_BATCH_1.md). Twenty complete model files were read: identity/people, roles/menu permissions, tenant school settings, classes/routines/assignments/certificate templates, invoice/income/expense/payroll, student attendance and email recipients/attachments.
+
+Evidence-based conclusions:
+- Legacy User, Student and Guardian model classes contain Password fields; modern identity credentials must be centralized and excluded from profile DTOs.
+- User has RoleId and a RoleUser collection; RoleUser is a separate user-role join, so target authorization needs one canonical role assignment model.
+- AppSetting has school-level configuration but no TenantId property in this class; modern tenant-owned configuration needs explicit tenant association.
+- Attendance uses nullable IsPresent without a richer status/business key in this model; academic and finance invariants need explicit domain validation, constraints and transactional handling.
+- Invoice and payroll model properties do not by themselves establish immutable transaction history, idempotency, reconciliation or audited reversals.
+- Menu metadata, certificate templates, school footer and stored file URLs are untrusted content/resource references, not safe HTML or authorization.
+
+This is 20 model files, not all 62 model files or a closed controller audit. No build, test, HTTP, database or migration work was performed. The weighted overall estimate remains **44% complete / 56% remaining**: static discovery/schema 90% of 35%; action-level evidence 35% of 35%; executable verification 0% of 30%. Historical entries above retain their original as-of snapshots; this is the latest baseline.
