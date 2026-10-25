@@ -185,3 +185,14 @@ Reviewed public action signatures and source patterns in ClassRoutine, Classes, 
 ## Additional source review — transport and hostel (2026-10-25)
 
 Added `ACTION_REVIEW_TRANSPORT_HOSTEL.md` after reviewing four controller files: TransportRoute (12 signatures), TransportVehicle (11), Hostel (12), HostelMember (11), total 46 signatures. Static concerns include broad entity binding, EF Modified updates, full-table grids, exception-text responses, and unproven tenant scoping/relationship authorization. Business rules such as capacity, occupancy and expiry alerts are recorded as owner decisions rather than invented requirements. Runtime tests remain unrun; no actions closed. Overall estimate remains 42% complete / 58% remaining.
+
+
+## Endpoint-surface and repository review — 2026-10-25
+
+Added [Endpoint Surface and Repository Security Review](ENDPOINT_SURFACE_AND_REPOSITORY_SECURITY_REVIEW.md).
+
+- Confirmed source registration of both MVC and legacy Web API routing; legacy Web API enables attribute routing and `api/{controller}/{id}`.
+- Confirmed MVC global filter registration shows `HandleErrorAttribute`, not a global authorization filter in that file. Effective auth may still come from controller attributes/other layers and remains open.
+- Repository base class has unrestricted generic query helpers and a raw-string `ExecuteSqlQuery(string sql)`; call-site trace is required before deciding exploitability.
+- Modern minimal API source currently exposes root and static liveness-style health only; no auth, tenant, module entitlement or domain persistence is visible in the inspected `Program.cs`.
+- This adds source evidence only. **Overall weighted estimate remains 42% complete / 58% remaining**; runtime/build/database/security/recovery verification remains 0%. No build, test, HTTP request, DB operation, merge or deployment was performed.
