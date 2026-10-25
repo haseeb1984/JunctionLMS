@@ -15,7 +15,9 @@ The discovery branch currently contains premature, unverified tenant-context/mod
 
 ## 1. Read order — canonical project context
 
-New static review: [Startup, Authorization, Helpers & Repository](FOCUSED_FULL_FILE_REVIEW_STARTUP_AUTHORIZATION_HELPERS_REPOSITORY.md). This covers startup/route configuration, BaseController's fail-open risks, Env's claim/cache/crypto/HTML behavior, modal script injection sink, generic repository unrestricted access/raw SQL boundary, and LayoutController long-lived output cache.
+New static review: [Documents, Uploads, Layout & Notifications](FOCUSED_FULL_FILE_REVIEW_DOCUMENTS_UPLOADS_LAYOUT_NOTIFICATIONS.md) covers public upload directory usage, hidden filename trust, sensitive document grids, notification destinations, raw HTML in the shared layout, GET sign-out, and DI limitations.
+
+New static review:  [Startup, Authorization, Helpers & Repository](FOCUSED_FULL_FILE_REVIEW_STARTUP_AUTHORIZATION_HELPERS_REPOSITORY.md). This covers startup/route configuration, BaseController's fail-open risks, Env's claim/cache/crypto/HTML behavior, modal script injection sink, generic repository unrestricted access/raw SQL boundary, and LayoutController long-lived output cache.
 
 1. [**System Analysis & Rebuild Blueprint — read this first**](SYSTEM_ANALYSIS_AND_REBUILD_BLUEPRINT.md) — consolidated source facts, current scaffold reality, owner-approved decisions, known risks, open questions, completion gates and implementation order. This is the canonical handoff; use the documents below as supporting evidence rather than restarting discovery.
 2. [Repository-Wide Inventory Snapshot](REPOSITORY_WIDE_INVENTORY_SNAPSHOT.md) — latest tree SHA, file counts, source areas and inventory discrepancies.
