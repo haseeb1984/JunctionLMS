@@ -6,16 +6,16 @@
 
 ## Progress percentage (estimate, not certification)
 
-Overall audit completion is currently estimated at **42%** using the explicit weighted model below. This is a project-management estimate, not a vulnerability score or proof of safety.
+Overall audit completion is currently estimated at **44%** using the explicit weighted model below. This is a project-management estimate, not a vulnerability score or proof of safety.
 
 | Workstream | Weight | Estimated completion | Weighted contribution |
 |---|---:|---:|---:|
-| Repository discovery, requirements and static source/schema review | 35% | 85% | 29.75% |
+| Repository discovery, requirements and static source/schema review | 35% | 90% | 31.50% |
 | Action-by-action authorization, tenant, module and business-rule evidence | 35% | 35% | 12.25% |
 | Build, database execution, integration/security and recovery verification | 30% | 0% | 0% |
-| **Total** | **100%** |  | **42%** |
+| **Total** | **100%** |  | **43.75% (rounded to 44%)** |
 
-Current baseline: **42% complete; 58% remains**. This is a weighted planning estimate, not a vulnerability score or assurance claim. Keep this single baseline consistent until documented evidence changes. Runtime verification is 0% because no build, DB migration, app runtime, integration/security or restore test has been executed.
+Current baseline: **44% complete; 56% remains**. This is a weighted planning estimate, not a vulnerability score or assurance claim. Keep this single baseline consistent until documented evidence changes. Runtime verification is 0% because no build, DB migration, app runtime, integration/security or restore test has been executed.
 
 ## Definitions
 
@@ -261,3 +261,11 @@ Key architectural evidence:
 - Finance, attendance, exam and promotion constraints require server-side business validation plus appropriate DB constraints/transactions/idempotency.
 
 This is a 20-file batch, not closure of all 61 mappings. No DB catalog query, migration, build or tests were run. Progress estimate stays 42% until action-level and runtime exit criteria have measurable evidence.
+
+
+## New evidence — all EF6 mapping files reviewed (2026-10-25)
+
+- [Core/finance/operations mappings review](FOCUSED_FULL_FILE_REVIEW_EF6_MAPPINGS_CORE_FINANCE_OPERATIONS.md): first 20 mapping files.
+- [Academic/finance/facilities mappings review](FOCUSED_FULL_FILE_REVIEW_EF6_MAPPINGS_ACADEMIC_FINANCE_FACILITIES.md): remaining 41 mapping files.
+- Combined coverage: all **61/61** files in `SeekerGateway.DataAccess/Maping/` have received focused full-file static inspection. This closes the mapping-file reading inventory, not actual SQL catalog/migration semantics, domain model validation, controller authorization or runtime verification.
+- Static source/schema workstream estimate moved from 85% to 90% based on closure of this inventory; action-level evidence remains 35%, runtime/build/database/recovery verification remains 0%. Weighted total = 35%×90% + 35%×35% + 30%×0% = 43.75%, displayed as 44%.
