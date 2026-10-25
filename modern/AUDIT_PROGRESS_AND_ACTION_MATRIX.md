@@ -196,3 +196,8 @@ Added [Endpoint Surface and Repository Security Review](ENDPOINT_SURFACE_AND_REP
 - Repository base class has unrestricted generic query helpers and a raw-string `ExecuteSqlQuery(string sql)`; call-site trace is required before deciding exploitability.
 - Modern minimal API source currently exposes root and static liveness-style health only; no auth, tenant, module entitlement or domain persistence is visible in the inspected `Program.cs`.
 - This adds source evidence only. **Overall weighted estimate remains 42% complete / 58% remaining**; runtime/build/database/security/recovery verification remains 0%. No build, test, HTTP request, DB operation, merge or deployment was performed.
+
+
+## Project/dependency baseline cross-check — 2026-10-25
+
+The endpoint review now records project-file evidence: the legacy MVC project targets .NET Framework 4.5.1 and references older MVC/Web API/EF6/Identity/OWIN/JQuery packages; the modern API project targets `net10.0` and treats warnings as errors. This strengthens the clean-environment/toolchain and dependency-scan requirements but does not prove a specific package is exploitable. No SDK check, build, or dependency scan was run. Overall weighted audit estimate remains **42%**.
