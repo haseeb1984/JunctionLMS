@@ -17,6 +17,12 @@ Overall audit completion is currently estimated at **44%** using the explicit we
 
 Current baseline: **44% complete; 56% remains**. This is a weighted planning estimate, not a vulnerability score or assurance claim. Keep this single baseline consistent until documented evidence changes. Runtime verification is 0% because no build, DB migration, app runtime, integration/security or restore test has been executed.
 
+## Owner scope clarification and latest source inventory
+
+The owner clarified: inspect **project source-code files only**; do not spend time on `.vs/`, IDE caches, package binaries, generated output, or indiscriminate third-party assets. Latest tree snapshot `3ccdffd580c43ce70f4fa7bc3acc1b3bb345adc8` contains 1,864 blobs, including 219 C# files, 65 legacy MVC controllers, 380 Razor views, 61 domain models and 61 EF mappings. The 821-file `SeekerGateway/Content/` subtree is mostly bundled static/vendor assets and is not equivalent to 821 first-party business-code files.
+
+Added [Modern Frontend & API Scaffold Review](FOCUSED_FULL_FILE_REVIEW_MODERN_FRONTEND_API_SCAFFOLD.md). The React UI is currently a hard-coded demo with local-only state and no API calls. The API `Program.cs` only maps `/` and `/health`; no real business endpoints, authentication scheme or persistence are visible there. Tenant/module middleware artifacts remain unverified and must not be represented as a complete security implementation.
+
 ## Additional full-module batches reviewed
 
 - Email, Hostel, Library & Transport: 12 controllers; report `FULL_MODULE_REVIEW_EMAIL_HOSTEL_LIBRARY_TRANSPORT.md`.
