@@ -202,3 +202,8 @@ This completes the **static text comparison dimensions documented there**, not a
 ## 15. Phase 1 static audit report and controller source pass
 
 New consolidated report: [Phase 1 Static Audit Report](PHASE_1_STATIC_AUDIT_REPORT.md). The 65 legacy controller source files in the controller inventory have now all been located and included in a static source-pattern pass; the inventory checkboxes indicate file-level review only, not action-level security closure. The report distinguishes completed static work from runtime/action-level gates and consolidates priority risks and rebuild requirements. Do not describe the project as fully audited or production-ready until the listed per-action matrix, safe-environment build/tests, disposable database migration/catalog verification, and risk-based security/recovery tests are completed. PR #5 remains unmerged; main and production remain untouched.
+
+
+## 16. Follow-up authorization pipeline findings
+
+The authorization/routing trace now records direct reads of `Global.asax.cs`, `Startup.cs`, `Startup.Auth.cs`, `WebApiConfig.cs`, `FilterConfig.cs` and `AccountController.cs`: global MVC filters register only `HandleErrorAttribute`; OWIN config shown sets cookie authentication type/login path; Web API route registration itself does not add an auth filter; and AccountController does not inherit BaseController, while its inspected login/register POSTs lack visible anti-forgery attributes and signout is GET. These are source facts, not proof of endpoint reachability or runtime bypass. See [Legacy Authorization Routing Trace](LEGACY_AUTHORIZATION_ROUTING_TRACE.md). The complete runtime route table, inherited attribute resolution, Web API controller inventory, and per-action tenant/entitlement tests remain open.
