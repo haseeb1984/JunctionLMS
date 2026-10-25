@@ -17,6 +17,14 @@ Overall audit completion is currently estimated at **44%** using the explicit we
 
 Current baseline: **44% complete; 56% remains**. This is a weighted planning estimate, not a vulnerability score or assurance claim. Keep this single baseline consistent until documented evidence changes. Runtime verification is 0% because no build, DB migration, app runtime, integration/security or restore test has been executed.
 
+## Focused high-risk Razor view review (2026-10-25)
+
+Added [Focused View Review — Authentication, Shared Layout and Data Grids](FOCUSED_VIEW_REVIEW_AUTH_LAYOUT_DATA_GRIDS.md). Read representative authentication, shared layout, documents/assignment, people, settings and financial grid views. Confirmed `Html.Raw` on stored tenant/school branding/footer, GET sign-out link, login/registration forms requiring server-side CSRF/policy verification, DataTables action/cell HTML string construction, financial export controls and file metadata links. This is a representative focused pass, **not** individual closure of all 380 Razor views or all corresponding action/view pairs.
+
+## Scope and coverage caveat
+
+Current tree snapshot has 1,865 blob entries (tree SHA `fc8c6f4c00745f785c2e6c623b958af0c461d61f`). Functional audit excludes `.vs/`, IDE state/cache, package binaries and generated output. The 1,212 extension-filtered source/config/markup candidates are only a broad candidate set that includes vendor assets and generated files; do not report that number as first-party files fully reviewed. A complete source audit still needs a path-level disposition list for first-party code and a specific route/action/download coverage matrix.
+
 ## Owner scope clarification and latest source inventory
 
 The owner clarified: inspect **project source-code files only**; do not spend time on `.vs/`, IDE caches, package binaries, generated output, or indiscriminate third-party assets. Latest tree snapshot `3ccdffd580c43ce70f4fa7bc3acc1b3bb345adc8` contains 1,864 blobs, including 219 C# files, 65 legacy MVC controllers, 380 Razor views, 61 domain models and 61 EF mappings. The 821-file `SeekerGateway/Content/` subtree is mostly bundled static/vendor assets and is not equivalent to 821 first-party business-code files.
