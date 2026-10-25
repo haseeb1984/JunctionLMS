@@ -223,3 +223,14 @@ Added [Action-Level Review: Uploads, Finance and Staff Attendance](ACTION_LEVEL_
 - Finance CRUD patterns need DTOs, server-calculated amounts, scoped/paginated reads, idempotent payment handling, immutable invoice snapshots and explicit reversal/reconciliation workflows.
 - Staff attendance needs a defined business key, status model, tenant/user validation and correction audit.
 - This is source evidence, not runtime verification. Weighted estimate remains **42%**; build/runtime/database/security/recovery verification remains 0%.
+
+## Focused review — MVC authorization, output encoding and API surface (2026-10-25)
+
+Added [Focused Review: MVC Authorization, Output Encoding and API Surface](FOCUSED_REVIEW_MVC_AUTHORIZATION_OUTPUT_ENCODING_API_SURFACE.md).
+
+- MVC global filter registration inspected here adds only error handling; Web API routing is enabled, but branch-local endpoint inventory is still not conclusive.
+- Legacy `BaseController` catches broad exceptions around identity/menu checks; this can permit execution to continue after authorization logic errors and needs default-deny redesign plus isolated tests.
+- Shared layout uses `Html.Raw` for tenant school name/footer; selected DataTables views concatenate database values into HTML strings. These are output-encoding/stored-XSS sinks to remediate and test, not runtime-confirmed exploits.
+- GET sign-out and login POST anti-forgery posture require modernization/verification.
+- Generic repository raw SQL method has no parameter interface; call sites still need conclusive enumeration.
+- No build/tests/HTTP/database operations occurred. Weighted audit estimate remains 42%.
