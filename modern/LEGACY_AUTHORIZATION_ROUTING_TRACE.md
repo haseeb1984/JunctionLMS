@@ -1,0 +1,63 @@
+# Authorization and Routing Trace — Legacy MVC
+
+**Branch:** `work/phase-1-discovery`  
+**Review date:** 2026-10-25  
+**Evidence:** Static source only. No runtime exploitability or tests verified.
+
+## Files inspected
+
+- `SeekerGateway/Controllers/BaseIdentity/BaseController.cs`
+- `SeekerGateway/App_Start/RouteConfig.cs`
+- `SeekerGateway/App_Start/FilterConfig.cs`
+- `SeekerGateway/Global.asax.cs`
+- `SeekerGateway/Web.config`
+
+## Source observations
+
+### Controller initialization and authentication
+
+`BaseController.Initialize` calls `Env.GetUserInfo("name")`; if the result is empty it redirects to `~/Account/login` and calls `Response.End()`. The entire check is wrapped in an empty `catch (Exception)`. If `Env.GetUserInfo` throws before the redirect, this method does not explicitly deny the request in the catch. This is a fail-closed concern, not proof that a particular endpoint is exploitable. `AccountController` is outside this base-controller guard according to the previously reviewed source.
+
+### Action/menu authorization
+
+`OnActionExecuting` reads role/user identifiers, loads a global `AllMenuBar` cache based on all `MenuPermissions`, then compares controller/action URLs and CRUD flags. Its outer authorization logic is enclosed in a broad empty catch. Therefore, exceptions in role parsing, cache loading, menu lookup or permission evaluation may allow execution to continue rather than explicitly deny it. Exact effective behavior needs a controlled runtime test and complete call-path review.
+
+Additional source concerns:
+- Only action names in the hard-coded CRUD list receive specific create/read/update/delete mapping. Other action names are treated as generic actions and require all four CRUD flags to be true, which is not a robust action-policy model.
+- If a matching menu URL is not found, this code does not explicitly deny the request.
+- In the branch where no user/role-specific menu permission is found, AJAX requests are exempted from the redirect check via the `X-Requested-With: XMLHttpRequest` header. Header values are client-controlled; this is not a suitable authorization boundary.
+- A global `AllMenuBar` cache is populated for 60 minutes; menu permission mutations attempt a 2-millisecond expiry. This is an unusual invalidation approach and does not establish immediate, reliable revocation across all cache paths.
+- The inner active-menu UI lookup also suppresses exceptions. UI menu state must never be relied on for authorization.
+
+### Global filters and routes
+
+`FilterConfig` registers only `HandleErrorAttribute` as a global MVC filter; no global `AuthorizeAttribute` appears in that file. The default route is `{controller}/{action}/{id}`. `Global.asax` registers MVC routes, Web API, bundles, Unity and antiforgery claim configuration. This alone does not establish that all endpoints are unauthenticated: controller base classes, attributes, Web API configuration, OWIN middleware and other filters must also be traced.
+
+### Configuration
+
+The inspected `Web.config` contains a hard-coded privileged SQL login, `customErrors mode="Off"`, `debug="true"`, and targets .NET Framework 4.5.1. Do not copy the credential into documentation or commit history. If it may be valid or reused, rotate/revoke it and assess history, forks and distributed copies. Modern deployments must use secret management, least privilege, debug off, safe error handling and supported runtime versions.
+
+## Required modern design
+
+- Central authentication and explicit endpoint policies; default deny.
+- Resource-based authorization in the same service/query path that reads or mutates the resource.
+- Trusted tenant context from authenticated membership, never a request-supplied tenant ID alone.
+- Separate platform roles, tenant roles, module entitlement and action permissions.
+- Explicit action policies, not controller/action string matching or CRUD flag combinations.
+- Fail closed on permission-store/cache/service errors.
+- Reliable permission/session revocation and cache invalidation.
+- UI navigation is presentation only; direct API/URL calls must receive identical server-side enforcement.
+- Web API and MVC endpoints must be inventoried separately.
+- Safe error responses; detailed diagnostics only in protected server logs.
+
+## Verification matrix
+
+1. Unauthenticated requests to every controller/action class, including AJAX and direct URL requests.
+2. Force exceptions in identity lookup, permission cache load and permission lookup; assert deny-by-default.
+3. Call non-CRUD actions with missing menu entries and with a spoofed AJAX header.
+4. Test GET/POST and alternate HTTP verbs against mutation actions.
+5. Revoke permissions and sessions, then test immediately and after cache expiry.
+6. Test both MVC and Web API pipelines and verify every endpoint has an explicit policy.
+7. Test cross-tenant resource IDs independently of menu permissions.
+
+Do not label any of these tests passed until executed and recorded with exact command/environment/evidence.
