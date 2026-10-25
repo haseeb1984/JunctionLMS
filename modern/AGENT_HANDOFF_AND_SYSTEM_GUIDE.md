@@ -233,3 +233,15 @@ The consolidated [System Analysis & Rebuild Blueprint](SYSTEM_ANALYSIS_AND_REBUI
 ## Continued source analysis checkpoint — 2026-10-25
 
 Continue from `SYSTEM_ANALYSIS_AND_REBUILD_BLUEPRINT.md` and `AUDIT_PROGRESS_AND_ACTION_MATRIX.md`. New focused evidence docs: `ACTION_LEVEL_REVIEW_ANNOUNCEMENTS_EVENTS_HOLIDAYS_NEWS_NOTICES.md`, `ACTION_LEVEL_REVIEW_ACADEMIC_STRUCTURE_CLASSES_SECTIONS_SUBJECTS.md`, `FOCUSED_SECURITY_REVIEW_LEGACY_BASECONTROLLER_AUTHORIZATION.md`, and `ACTION_LEVEL_REVIEW_LIBRARY_AND_VISITOR_REGISTER.md`. These are static reviews only. The legacy BaseController source has empty catches around identity/permission checks and a missing-menu AJAX branch without an unauthorized redirect; runtime exploitability remains unverified. Overall weighted audit estimate stays 42%; no build, migration or runtime test was run in this continuation. Do not repeat these reviews; continue with remaining controller groups and full route/endpoint inventory.
+
+
+## Handoff update — endpoint surfaces and repository boundary (2026-10-25)
+
+Read `SeekerGateway/App_Start/WebApiConfig.cs`, `RouteConfig.cs`, `FilterConfig.cs`, `Global.asax.cs`, `SeekerGateway.Repository/Repository/BaseRepository.cs`, and `modern/api/JunctionLms.Api/Program.cs`. Detailed evidence and remaining gates are in [Endpoint Surface and Repository Security Review](ENDPOINT_SURFACE_AND_REPOSITORY_SECURITY_REVIEW.md).
+
+Key confirmed points:
+- Both MVC and legacy Web API routing are registered; Web API supports attribute routes plus conventional `api/{controller}/{id}`.
+- The inspected MVC global filter file registers error handling only; this is not proof that controllers lack auth, but no global auth filter is shown there.
+- Generic repository helpers do not automatically scope by tenant or resource owner; raw-string SQL execution needs call-site tracing.
+- The modern API remains scaffold-only with root and static health endpoints in the inspected Program.cs. Do not represent it as secured or persistence-backed.
+- This is static review only. Audit estimate remains 42%; no tests/build/DB/runtime operations were run.
