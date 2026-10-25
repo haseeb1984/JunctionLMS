@@ -173,3 +173,10 @@ The authorization trace was subsequently extended to include `Env.GetUserInfo` c
 ## 11. Latest login/session review
 
 New source-review record: [Action-Level Review: Login, Registration and Sessions](ACTION_LEVEL_REVIEW_LOGIN_REGISTRATION_SESSIONS.md). It documents the inspected login's plaintext-style password comparison, registration's direct password assignment/fixed role ID, GET sign-out, and OWIN cookie configuration gaps. These are source observations; effective runtime exposure and exact role-link persistence remain unverified. The repository code-search index returned no results for `Env.Encrypt`/`Env.Decrypt` call sites, which is not proof that no call sites exist. Perform a complete local source search when a checkout is available. No tests were run.
+
+
+## 12. Latest upload/file-access and modern API baseline review
+
+New source-review record: [Action-Level Review: Upload Paths, File Access & API Baseline](ACTION_LEVEL_REVIEW_UPLOADS_API_BASELINE.md). The checked-in legacy upload controllers call the external `MicrosoftHelper.MSHelper.StarkFileUploaderCSharp` helper into `~/Uploads`; the helper implementation was not found as checked-in source and is referenced as a DLL, so its validation guarantees remain unknown. Hidden existing-file references, disabled MVC request validation on some actions, shared upload destination, and raw exception responses are recorded as design concerns—not proven runtime exploits.
+
+The modern `JunctionLms.Api/Program.cs` remains a scaffold with development-only CORS/OpenAPI plus health/root endpoints. Authentication, tenant context, persistence, module entitlement and business APIs are not present in that inspected file. Do not mark the modern LMS backend implemented based on the health check. Next: inspect/obtain the helper source or package safely; inventory every file renderer and download route; trace Web API controllers/attributes/base classes; then reconcile SQL DDL, EF mappings and model relationships. No build, tests, uploads, database access or runtime checks were performed.
