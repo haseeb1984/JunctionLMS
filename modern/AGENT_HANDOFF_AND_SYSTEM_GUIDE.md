@@ -160,3 +160,8 @@ Every future agent must:
 New source-review record: [Action-Level Review: Communications, Settings and Facility Masters](ACTION_LEVEL_REVIEW_COMMUNICATIONS_SETTINGS_FACILITY_MASTERS.md).
 
 This review covers email attachments, notices/news, platform and school settings, hostel rooms/types, transport vehicles and library members. It records static observations and rebuild requirements; it does **not** establish runtime exploitability or test results. Continue by tracing route/filter/BaseController enforcement and the shared upload helper, then review remaining reports/downloads/deletion flows and reconcile schema relationships. Keep the status as static discovery until evidence supports a stronger claim.
+
+
+## 10. Latest authorization/routing trace
+
+New source-review record: [Legacy Authorization and Routing Trace](LEGACY_AUTHORIZATION_ROUTING_TRACE.md). The review inspected `BaseController`, MVC global filters, default routing, application startup and selected `Web.config` settings. Broad empty catches around identity/permission checks and AJAX-based exception paths create fail-closed concerns in the inspected code, but effective exposure remains unverified. The next step is controlled authorization testing after a runnable environment exists, alongside tracing Web API/OWIN filters and upload/download endpoints. No tests were run in this review.
