@@ -98,3 +98,32 @@ A second scripted pass compared each column in the 61 shared domain tables betwe
 - identity-column declarations.
 
 This strengthens the result beyond column-name parity, but remains a source-text comparison. It does not validate SQL Server's actual catalog, implicit/default conventions, index definitions, FK endpoint/cascade parity, or whether the migration runs successfully. Precision/scale and every less-common SQL type still need a dedicated normalized semantic comparison; do not infer complete schema parity from this pass.
+
+
+## 7. Third-pass foreign-key, primary-key and index comparison
+
+A normalized scripted comparison was run against the checked-in SQL script and the initial EF6 migration, using each SQL ALTER TABLE foreign-key block and each migration ForeignKey declaration.
+
+| Check | Result |
+|---|---:|
+| SQL FK declarations parsed | 91 |
+| EF migration FK declarations parsed | 91 |
+| SQL FK shapes without a migration counterpart | 0 |
+| Migration FK shapes without a SQL counterpart | 0 |
+| Cascade-delete mismatches for matched FK shapes | 0 |
+| SQL declared primary-key constraints (including metadata table) | 62 |
+| SQL domain tables with a primary key | 61 |
+| EF migration primary-key declarations | 61 |
+| Migration index declarations | 91 |
+| SQL FK columns without a corresponding migration index call | 0 |
+| Explicit standalone SQL CREATE INDEX statements detected | 0 |
+| Explicit unique-index calls in migration | 0 |
+| Explicit CHECK constraints, DEFAULT constraints, triggers or stored procedures detected in the script | 0 |
+
+**Interpretation and limits:** For the 61 domain tables, the parsed SQL FK endpoints and cascade-delete flags match the initial migration; every parsed migration FK has a SQL counterpart. The migration's 91 single-column index calls correspond to FK columns, and the SQL script contains no explicit standalone index declarations. The script's primary keys are present for all 61 domain tables, matching the migration's 61 primary-key declarations. These results are based on source-text parsing, not a SQL Server catalog comparison or migration execution. They do not establish that no indexes, defaults, checks, triggers or procedures exist outside this script, and they do not verify runtime query plans, implicit provider behavior, all numeric precision/scale cases, or operational migration success.
+
+## 8. Updated schema audit status
+
+**Static source-text reconciliation completed for the declared scope:** table/column names, parsed common types, nullability, comparable string lengths, identity declarations, FK endpoints and cascade flags, primary-key presence, and migration FK-index coverage have been compared. The comparisons report no differences in those checked dimensions.
+
+**Not a claim of 100% system correctness:** The database was not created or connected to; the migration was not executed; the application was not built or run; and no integration/security/restore tests were run. Full verification still requires a controlled local checkout and disposable SQL Server instance, followed by migration execution, catalog comparison, build, and risk-based tests. Do not use production data or production credentials for that verification.
