@@ -250,3 +250,10 @@ Key confirmed points:
 ### Project baseline note — 2026-10-25
 
 The endpoint review also cross-checked the project files: legacy `SeekerGateway.csproj` targets .NET Framework 4.5.1 with classic MVC/Web API, EF6 and Identity/OWIN package references; the modern API targets `net10.0`. Treat the former as legacy-only, and verify .NET 10 SDK/runtime and hosting compatibility in the intended environment. Dependency age alone is not a package-specific vulnerability finding. No build, SDK check or dependency scan has been performed.
+
+
+## Latest continuation — email/attendance/exam/repository review (2026-10-25)
+
+Read the repository base/interface and focused action bodies in `EmailMessageController`, `EmailMemberController`, `StudentAttendanceController`, and `ExamMarkController`. See [Action-Level Review: Email, Attendance, Exam, Repository](ACTION_LEVEL_REVIEW_EMAIL_ATTENDANCE_EXAM_REPOSITORY.md) for detailed source findings and modernization controls.
+
+Do not infer confirmed runtime vulnerabilities from these source patterns alone. Inherited authorization, database constraints, and remaining call sites need inspection. The raw SQL helper's call sites have **not** yet been fully enumerated. No build, tests, HTTP requests or DB operations were run; overall estimate remains 42%.
