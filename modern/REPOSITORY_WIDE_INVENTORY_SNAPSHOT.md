@@ -86,6 +86,10 @@ Some older documentation snapshots record **209 C# files** and other different t
 
 Likewise, some docs contain stale tree SHA values or inconsistent weighted percentages. Use `AUDIT_PROGRESS_AND_ACTION_MATRIX.md` as the canonical coverage ledger and keep percentages synchronized with evidence.
 
+## Explicit audit scope correction (owner clarification)
+
+The owner clarified to read **project code files only** and not spend time on Visual Studio state/cache or indiscriminate asset inventory. Exclude `.vs/`, IDE metadata, package binaries and generated/cache output from functional source coverage. `SeekerGateway/Content/` contains substantial bundled third-party libraries, examples, minified files and static assets; inspect relevant application-authored JS/CSS and dependency/license/security manifests, not every vendor language pack/icon. The `MicrosoftHelper.dll` is a compiled dependency whose internal source cannot be reviewed from this repository; document this as an evidence limitation rather than pretending to have audited its implementation.
+
 ## Audit-only status
 
 This inventory does not mean all 1,859 files have been content-reviewed. Priority is executable behavior and trust boundaries: controllers, route/filter/bootstrap code, repository/helper methods, model/mapping/schema, Razor output encoding, JavaScript DOM rendering, uploads/downloads, configuration and dependencies. Binary/vendor assets should be assessed by risk and provenance, not falsely marked as functionally audited.
