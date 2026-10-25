@@ -442,3 +442,17 @@ Static text counts:
 - Parsed migration/script table names align: same 61 domain tables; SQL script additionally includes `__MigrationHistory`.
 
 Key operational cautions: migration rollback drops all domain tables; SQL script selects a fixed database and contains SQL Server-specific syntax and sample data; migration configuration disables automatic migrations and Seed() is empty. These files were not executed and no database catalog was queried. The counts describe checked-in source only, not a live database. Overall weighted audit baseline remains 44% complete / 56% remaining.
+
+
+## DataAccess project/configuration review (2026-10-25)
+
+Added [Focused Full-File Review — DataAccess Project Configuration, Packages & Metadata](FOCUSED_FULL_FILE_REVIEW_DATAACCESS_PROJECT_CONFIG_PACKAGES_METADATA.md). Complete static reads covered `SeekerGateway.DataAccess.csproj`, `packages.config`, `App.config` and the initial migration's embedded `.resx`.
+
+Key findings:
+- Legacy non-SDK MSBuild project targets .NET Framework 4.5.1 and explicitly includes 61 mapping files, EF6 6.2.0 and SQL Server provider references.
+- DataAccess packages.config declares EntityFramework 6.2.0 targeting net451.
+- App.config configures EF6 SQL Server and LocalDB; it does not configure MySQL/PostgreSQL or a portable provider switch.
+- The context's named connection string is supplied by the consuming application's effective config; library App.config itself does not prove production connection configuration.
+- The .resx contains generated compressed target-model metadata and dbo default schema, not an independently executable migration or proof of application.
+
+No build, restore, vulnerability scan, database connection or migration was performed. Overall weighted audit baseline remains 44% complete / 56% remaining.
