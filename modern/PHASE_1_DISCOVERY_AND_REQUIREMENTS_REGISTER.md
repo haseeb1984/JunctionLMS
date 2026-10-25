@@ -479,3 +479,29 @@ Phase 1 discovery is complete only when:
 - School branding/configuration and platform-wide settings are different security scopes. The customer-facing school administrator must never gain platform Super Admin controls by editing generic settings.
 - File metadata is not proof of safe file content or authorization. The modern storage service must enforce tenant/resource authorization on every upload, preview and download, regardless of local disk or cloud provider.
 - These are requirements derived from inspected controller fields and patterns, not claims that every listed workflow exists or is broken in the legacy runtime. Related models, views, routes and inherited policies still require review.
+
+
+## Controller/action audit — family access, exam attendance, notices and configuration
+
+**Evidence reviewed:** GuardianController, VisitorController, ExamAttendanceController, ExamSuggestionController, NoticeController, NewsController, FeesHeadController, and SettingController. Static source review only.
+
+| Domain | Source evidence observed | Modern acceptance requirements |
+|---|---|---|
+| Guardian / family records | Guardian grid projects contact/address, profession, relation, profile/about fields and a Password property | Treat guardian contact and family links as sensitive; remove credentials from all projections; enforce guardian-to-student relationship checks for every student record, document, invoice, attendance and result endpoint |
+| Visitor register | Grid returns visitor identity/contact, origin, intended staff member, reason, remarks and visit date | Limit visibility to authorized office/security staff; define retention and deletion; avoid broad exports; audit access to sensitive visitor logs |
+| Exam attendance | Grid projects student, exam term, subject, present flag and audit fields | Validate the student is eligible for that exam/subject and within the tenant; define duplicate keys, correction authority and reconciliation with published exam results |
+| Exam suggestions | Records contain title, exam term, class, subject, suggestion text and note | Define intended audience and visibility; ensure student-facing content is only published to the correct class/term; sanitize rich text and audit publication/edit history |
+| Notices / news | Notice grid contains title, publish date, role-target field and details; news grid includes title/date/image/text | Distinguish draft, scheduled and published states; enforce audience targeting server-side, tenant ownership, safe rich-text/media handling and publication audit. A role label in a row does not by itself prove correct delivery or access control |
+| Fee heads | Grid contains fee-head name, amount and note | Define fee-head lifecycle, effective dates and whether amount is a default versus a binding charge; preserve historical invoice amounts when fee configuration changes; tenant-scope every fee head |
+| Generic settings | Setting grid exposes key, value and group as ordinary fields | Do not use generic settings as a secret store. Classify keys, allowlist editable values, restrict platform settings to Super Admin, scope school settings to their tenant and audit security-relevant changes |
+
+### Confirmed source-level sensitive-data exposure in this sample
+
+GuardianController.GetGrid explicitly includes Guardian.Password in its projected output. This is a source-level finding, not proof that an unauthenticated user can reach the action; effective exposure depends on routing, inherited authorization, deployment configuration and runtime behavior. The rebuild requirement is unconditional: no API response, grid, export, log or error payload may expose a credential, password hash, reset token or authentication secret.
+
+### Cross-cutting authorization rules to carry into the route matrix
+
+- Guardian access must be relationship-based, not merely “logged in” or “guardian role.” A guardian may access only the student records explicitly linked to that identity and allowed by product policy.
+- Role-targeted notice delivery must check tenant, publication state, audience, and individual/resource permissions on the server; hiding a link is not access control.
+- Generic key/value settings are a potential privilege boundary. Module allocation and platform-wide configuration remain Super Admin responsibilities; school administrators cannot grant modules or change platform security settings.
+- Retention, export and audit requirements apply to visitor logs, family data, student documents, exam records and finance records. Retention periods and local legal requirements remain product decisions to confirm, not assumptions made by this audit.
