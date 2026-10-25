@@ -594,3 +594,17 @@ Key findings:
 - SQL Server provider is configured; no provider-neutral MySQL/PostgreSQL support is established.
 
 No build, restore, advisory scan, HTTP/runtime test or DB operation was performed. Overall weighted audit baseline remains 44% complete / 56% remaining.
+
+
+## Controller route/inheritance surface sweep (2026-10-25)
+
+Added [Controller Surface Sweep — Route and Inheritance Inventory](CONTROLLER_SURFACE_SWEEP_ROUTE_INHERITANCE_INVENTORY.md). The branch tree has 65 C# controller paths. Source sweeps in coherent batches classified common inheritance/routing patterns and checked for direct repository raw-SQL helper calls.
+
+Key observations:
+- Web API route registration exists, but no controller filename in the MVC controller directory contains “Api”; this does not conclusively prove there are no API controller classes elsewhere.
+- `AccountController` and `LayoutController` inherit directly from MVC `Controller`, not `BaseController`; their protection and output behavior require separate review.
+- Controller batches reviewed predominantly use `BaseController` and scaffolded `[HttpPost]` write actions; verb attributes alone do not prove authorization, anti-forgery, tenant scope or validation.
+- No direct `ExecuteSqlQuery(`, `SqlCommand`, `ExecuteSqlCommand` or `FromSql` token was found in the controller files scanned; this does not exclude raw SQL in services/helpers or alternate APIs.
+- Full C# API-type scan, action-by-action matrix and file-serving route inventory remain outstanding.
+
+No build, HTTP/runtime test, database operation or exploit attempt was performed. Overall weighted audit baseline remains 44% complete / 56% remaining.
