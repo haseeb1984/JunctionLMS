@@ -108,3 +108,8 @@ Every action still needs evidence for: route/verb, inherited/global auth, actor/
 - main remains untouched by this audit.
 - No production deployment or live database activity was performed.
 - Keep this report, the schema reconciliation, controller inventory and agent handoff synchronized as new evidence is gathered.
+
+
+## 8. Progress estimate and coverage ledger
+
+The weighted audit progress baseline is **42% complete / 58% remaining**, as defined in [Audit Progress & Action-Level Coverage Matrix](AUDIT_PROGRESS_AND_ACTION_MATRIX.md). This is a planning estimate only, not a security score. All 65 legacy controller files received a file-level source pass; 37 have focused static-review coverage, but no controller is marked action-level closed and runtime/build/database/security/recovery verification remains 0%. See the matrix for weights, scope, and 100% exit criteria.
