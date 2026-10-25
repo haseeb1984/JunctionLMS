@@ -172,3 +172,11 @@ Reviewed public action signatures and source patterns in ClassRoutine, Classes, 
 - Concrete concerns: full-table `ToArray()` grids, student personal data in nested grids, direct ORM entity binding, EF Modified updates, numeric role ID assumptions, related resource lookups by ID, and no visible tenant predicates in these action files. Timetable conflicts and academic relationship invariants need explicit rules.
 - Source static only; inherited authorization and runtime reachability remain open. No action closed and no tests run.
 - Overall weighted estimate remains **42% complete / 58% remaining**; executable verification remains unperformed.
+
+
+## Further source-review continuation — authorization, library and visitor (2026-10-25)
+
+- Added [Focused Security Review — Legacy BaseController Authorization](FOCUSED_SECURITY_REVIEW_LEGACY_BASECONTROLLER_AUTHORIZATION.md). Direct source trace confirms empty catch blocks around login-presence and permission checks, and a missing-menu AJAX branch that does not redirect to unauthorized. This is a high-priority fail-closed design concern; no runtime exploit test has been performed.
+- Added [Library and Visitor Register Action Review](ACTION_LEVEL_REVIEW_LIBRARY_AND_VISITOR_REGISTER.md), covering 35 public action signatures across LibraryBook, LibraryMember and Visitor controllers.
+- New concrete items: library cover uploads accept a hidden client-provided image path, library circulation child-grid authorization/concurrency must be explicit, and visitor grids include personal contact/visit details requiring strict access and retention.
+- All items are static evidence; no action marked closed, no build or runtime tests run. Weighted estimate remains **42% complete / 58% remaining** pending evidence-based recalculation.
