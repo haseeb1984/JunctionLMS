@@ -7,7 +7,7 @@
 **Foundation branch:** `modern/rebuild-foundation`  
 **Reference application:** `SeekerGateway.sln` (purchased legacy code; behavior/reference only)  
 **Modern application:** `modern/`  
-**Last inspected branch tree SHA:** `4e7729b238415c5ec765906eb851057244cf7ce6`  
+**Last inspected branch tree SHA:** `2e9809cdb8a399e5dcf452e6983115209bde77c1`  
 **Status:** Working system analysis; not yet 100% closed. This document is the consolidated map and execution plan, not a claim that every source action/runtime behavior has been verified.
 
 ## 1. Rules every future agent must follow
@@ -20,8 +20,33 @@
 6. Do not invent business rules. Record unresolved choices as questions/decisions for the owner. Do not add arbitrary test-per-line work; test complete workflows and high-risk boundaries.
 7. Do not expose credentials, tokens, connection strings, or secret values in docs, logs, examples, outputs, or commits. A previously found privileged SQL credential is intentionally omitted from this document.
 8. Keep changes reviewable on feature/work branches. No merge/deploy without owner approval.
-9. When reporting progress, give evidence and distinguish repository/documentation progress from implementation and runtime verification. Current weighted audit estimate is 42%, not product completion.
+9. When reporting progress, give evidence and distinguish repository/documentation progress from implementation and runtime verification. Current weighted audit estimate is 44%, not product completion. The owner has explicitly directed that the current phase is analysis/documentation only; do not implement further application code until explicitly authorized.
 10. Update `modern/AUDIT_PROGRESS_AND_ACTION_MATRIX.md` and this blueprint after material work. Update `modern/AGENT_HANDOFF_AND_SYSTEM_GUIDE.md` if the starting instructions or read order change.
+
+## 1A. Current phase boundary — owner clarification
+
+The owner explicitly requires **100% system analysis and Markdown documentation before implementation begins**. The purpose is to hand a future agent a complete picture of the existing system, requirements, gaps, and target design so discovery is not repeated. Until the owner explicitly authorizes implementation:
+- Do not add or modify application feature code.
+- Continue static source review, cross-reference routes/actions/views/models/mappings/SQL/configuration, document evidence and unknowns, and update the canonical handoff and coverage matrix.
+- Do not equate file reads with functional/runtime verification.
+- Record any change made prematurely in the implementation-artifact register below.
+
+### Premature implementation artifacts present on the discovery branch
+
+The following files were added in prior turns before the owner clarified the phase boundary. They are **not verified and must not be treated as approved/complete architecture**. No build or tests were run:
+- `modern/api/JunctionLms.Api/Tenancy/ITenantContext.cs`
+- `modern/api/JunctionLms.Api/Tenancy/TenantContext.cs`
+- `modern/api/JunctionLms.Api/Tenancy/RequireTenantAttribute.cs`
+- `modern/api/JunctionLms.Api/Tenancy/TenantResolutionMiddleware.cs`
+- `modern/api/JunctionLms.Api/Tenancy/TenantServiceCollectionExtensions.cs`
+- `modern/api/JunctionLms.Api/Modules/RequireModuleAttribute.cs`
+- `modern/api/JunctionLms.Api/Modules/ITenantModuleEntitlementStore.cs`
+- `modern/api/JunctionLms.Api/Modules/DenyAllTenantModuleEntitlementStore.cs`
+- `modern/api/JunctionLms.Api/Modules/TenantModuleEntitlementMiddleware.cs`
+- `modern/api/JunctionLms.Api/Modules/ModuleServiceCollectionExtensions.cs`
+- `modern/api/JunctionLms.Api/Program.cs` was modified to register these services/middleware.
+
+Known limitations: no authentication handler/token validation, no persistent platform-managed entitlement store (default is deny-all), no business endpoint or database tenant scoping, and no automated tests/build/runtime validation. These artifacts remain in the working branch; do not silently delete/rewrite history. Owner can decide later whether to retain, revise, or revert them in a separately authorized implementation step.
 
 ## 2. Product decisions confirmed by the owner
 
