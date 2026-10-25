@@ -190,3 +190,10 @@ The SQL script contains 332 sample insert statements across 36 tables. Per owner
 
 
 The schema reconciliation document was extended with a second static pass: across the 61 shared domain tables, the scripted comparison found zero differences for parsed nullability, common mapped SQL base types, explicit string max lengths where comparable, and identity declarations. This remains source-text analysis; exact FK endpoint/cascade parity, index/unique constraints, all precision/scale details, SQL catalog state and migration execution are not yet verified.
+
+
+## 14. Latest SQL/EF6 semantic constraint reconciliation
+
+The schema reconciliation record now includes a third static pass comparing SQL foreign-key endpoints and cascade-delete behavior against the initial EF6 migration, plus primary-key and foreign-key-index coverage. The parser found 91 SQL FKs and 91 migration FKs, no unmatched endpoint shapes, no cascade mismatches, primary keys for all 61 domain tables, and no SQL FK column missing its migration index call. No standalone CREATE INDEX, explicit unique-index call, CHECK/DEFAULT constraint, trigger or stored procedure was detected in the inspected script. See [Static Schema Reconciliation](SCHEMA_RECONCILIATION_SQL_EF6.md) for scope and caveats.
+
+This completes the **static text comparison dimensions documented there**, not a 100% runtime/system audit. No database connection/catalog inspection, migration execution, build, application runtime, security tests, end-to-end tests, backup/restore drills or production checks were performed. A true completion gate requires a local checkout, supported SDK/runtime and disposable database; run migrations and catalog comparison, build the modern app, then execute risk-based automated tests for tenant isolation, module entitlements, identity/authorization, finance/payment idempotency, uploads/downloads, and backup/restore. Do not access production or migrate the legacy sample rows. Do not merge PR #5 or deploy without explicit owner approval.
