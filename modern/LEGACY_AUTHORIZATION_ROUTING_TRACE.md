@@ -61,3 +61,14 @@ The inspected `Web.config` contains a hard-coded privileged SQL login, `customEr
 7. Test cross-tenant resource IDs independently of menu permissions.
 
 Do not label any of these tests passed until executed and recorded with exact command/environment/evidence.
+
+
+## Additional identity-helper and Web API observations
+
+Reviewed `SeekerGateway/Utility/Env.cs`, `SeekerGateway/App_Start/WebApiConfig.cs`, and `SeekerGateway/Startup.cs`.
+
+- `Env.GetUserInfo` reads the current principal's claims: name from `ClaimTypes.Name`, user ID from `ClaimTypes.Sid`, and role ID from `ClaimTypes.Role`. It uses `SingleOrDefault()`; duplicate matching claims can throw, and callers must not treat missing/malformed claims as authorized. Combined with the empty catches in `BaseController`, claim parsing errors need explicit fail-closed handling.
+- `Env.Encrypt`/`Decrypt` use DES with a fixed literal key/IV derived from the same hard-coded bytes. This is not suitable for password storage or modern secret protection. The call sites and data stored using this helper still need inventory; do not assume it is used for passwords without evidence. Passwords require adaptive one-way hashing; secrets require managed keys and authenticated encryption where appropriate.
+- The inspected `WebApiConfig` registers attribute routes and a conventional `api/{controller}/{id}` route, but does not register an authorization filter in that method. `Startup.Configuration` calls `ConfigureAuth(app)`; that partial method and all Web API controllers/attributes must be traced before drawing conclusions about effective API protection.
+
+Add verification for duplicate/missing claims, claim tampering/session invalidation, every Web API controller, and inventory of all `Env.Encrypt`/`Env.Decrypt` call sites. These are static findings only; no runtime tests were performed.
