@@ -367,3 +367,8 @@ See `ENDPOINT_SURFACE_AND_REPOSITORY_SECURITY_REVIEW.md` for source-specific fin
 ### Email, attendance, exam marks and repository review — 2026-10-25
 
 See `ACTION_LEVEL_REVIEW_EMAIL_ATTENDANCE_EXAM_REPOSITORY.md`. Modern application services must apply trusted tenant/resource scope, narrow DTO mapping, bounded queries, validation of linked academic records, explicit attendance/mark business keys, and auditable status changes. The generic legacy repository is SQL Server-specific and exposes unrestricted query helpers plus raw-string SQL execution; all call sites remain to be classified. Email content/recipients require relationship-based authorization and safe rich-text handling. These are source-derived design requirements; runtime behavior remains unverified.
+
+
+### Uploads, finance and staff attendance review — 2026-10-25
+
+See `ACTION_LEVEL_REVIEW_UPLOADS_FINANCE_STAFF_ATTENDANCE.md`. Modern file storage must use opaque server-generated IDs and private storage with relationship-based download authorization; finance must use server-calculated values, immutable issued-invoice snapshots, idempotent payment posting and auditable reversals; attendance must define unique business keys, statuses and corrections. Helper implementation, complete download route inventory and end-to-end financial behavior remain open.
