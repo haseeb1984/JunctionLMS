@@ -284,3 +284,18 @@ Evidence-based conclusions:
 - Menu metadata, certificate templates, school footer and stored file URLs are untrusted content/resource references, not safe HTML or authorization.
 
 This is 20 model files, not all 62 model files or a closed controller audit. No build, test, HTTP, database or migration work was performed. The weighted overall estimate remains **44% complete / 56% remaining**: static discovery/schema 90% of 35%; action-level evidence 35% of 35%; executable verification 0% of 30%. Historical entries above retain their original as-of snapshots; this is the latest baseline.
+
+
+## Full-file review — domain models batch 2 (2026-10-25)
+
+Added [Focused Full-File Review — Domain Models Batch 2](FOCUSED_FULL_FILE_REVIEW_DOMAIN_MODELS_BATCH_2.md). Sixteen complete model files were reviewed: exam term/schedule/marks/grades/attendance/suggestions, fee heads, events, holidays, hostel/rooms/members and reference lookups.
+
+Key evidence-based requirements:
+- ExamMark contains student, term, class, subject, section, marks and grade links; the class itself does not enforce those linked records are consistent or that marks follow configured bounds.
+- ExamGrade mark ranges require ordering/non-overlap rules; ExamSchedule requires time and room-conflict validation.
+- Event and Holiday need tenant/calendar/audience scope and valid date ranges.
+- HostelMember has optional UserId and StudentId while requiring a room; the target needs an exactly-one-principal rule, capacity checks, effective dates and transactional occupancy.
+- FeesHead changes must not silently alter historical issued invoices; use effective dating and invoice snapshots.
+- Lookup models require an explicit decision about platform-global versus tenant-configurable ownership.
+
+This is a further 16-file batch, not closure of all model classes or related controllers. No build, test, HTTP, database or migration work was performed. Weighted audit baseline remains **44% complete / 56% remaining**; runtime verification remains 0%. Historical status entries retain their original as-of snapshots.
