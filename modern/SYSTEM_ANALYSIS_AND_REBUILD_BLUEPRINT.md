@@ -372,3 +372,14 @@ See `ACTION_LEVEL_REVIEW_EMAIL_ATTENDANCE_EXAM_REPOSITORY.md`. Modern applicatio
 ### Uploads, finance and staff attendance review — 2026-10-25
 
 See `ACTION_LEVEL_REVIEW_UPLOADS_FINANCE_STAFF_ATTENDANCE.md`. Modern file storage must use opaque server-generated IDs and private storage with relationship-based download authorization; finance must use server-calculated values, immutable issued-invoice snapshots, idempotent payment posting and auditable reversals; attendance must define unique business keys, statuses and corrections. Helper implementation, complete download route inventory and end-to-end financial behavior remain open.
+
+## Focused review — MVC authorization, output encoding and API surface (2026-10-25)
+
+Added [Focused Review: MVC Authorization, Output Encoding and API Surface](FOCUSED_REVIEW_MVC_AUTHORIZATION_OUTPUT_ENCODING_API_SURFACE.md).
+
+- MVC global filter registration inspected here adds only error handling; Web API routing is enabled, but branch-local endpoint inventory is still not conclusive.
+- Legacy `BaseController` catches broad exceptions around identity/menu checks; this can permit execution to continue after authorization logic errors and needs default-deny redesign plus isolated tests.
+- Shared layout uses `Html.Raw` for tenant school name/footer; selected DataTables views concatenate database values into HTML strings. These are output-encoding/stored-XSS sinks to remediate and test, not runtime-confirmed exploits.
+- GET sign-out and login POST anti-forgery posture require modernization/verification.
+- Generic repository raw SQL method has no parameter interface; call sites still need conclusive enumeration.
+- No build/tests/HTTP/database operations occurred. Weighted audit estimate remains 42%.
