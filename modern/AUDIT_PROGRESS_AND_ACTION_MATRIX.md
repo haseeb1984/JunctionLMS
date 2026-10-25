@@ -201,3 +201,14 @@ Added [Endpoint Surface and Repository Security Review](ENDPOINT_SURFACE_AND_REP
 ## Project/dependency baseline cross-check — 2026-10-25
 
 The endpoint review now records project-file evidence: the legacy MVC project targets .NET Framework 4.5.1 and references older MVC/Web API/EF6/Identity/OWIN/JQuery packages; the modern API project targets `net10.0` and treats warnings as errors. This strengthens the clean-environment/toolchain and dependency-scan requirements but does not prove a specific package is exploitable. No SDK check, build, or dependency scan was run. Overall weighted audit estimate remains **42%**.
+
+
+## Focused review — email, attendance, exam marks and repository boundaries (2026-10-25)
+
+Added [Action-Level Review: Email, Attendance, Exam, Repository](ACTION_LEVEL_REVIEW_EMAIL_ATTENDANCE_EXAM_REPOSITORY.md).
+
+- Repository: generic reads do not enforce tenant/ownership/pagination; `Edit` marks whole entities Modified; raw SQL helper is SQL Server-specific and lacks a parameterized interface at this boundary. All call sites still need classification.
+- Email: broad message grid includes full body; recipient grid materializes all recipient rows; child grids rely on parent IDs; exception details are returned in some write paths; full delivery workflow is not established.
+- Student attendance: full-table grid and entity binding; business key/status semantics and relationship validation need explicit rules.
+- Exam marks: full-table grid and entity binding; linked-record consistency, marks range, publication/correction and duplicate prevention need server-side enforcement.
+- This expands static evidence, not runtime closure. Weighted estimate stays **42% complete / 58% remaining**. Runtime/build/database/security/recovery verification remains 0%.
