@@ -347,6 +347,7 @@ Avoid updates that merely say “continued,” add a list of signatures without 
 - [Action review: uploads and API baseline](ACTION_LEVEL_REVIEW_UPLOADS_API_BASELINE.md)
 - [Focused high-risk action inventory](FOCUSED_ACTION_INVENTORY_HIGH_RISK_CONTROLLERS.md)
 - [Action review: authorization, academic and communications](ACTION_LEVEL_REVIEW_AUTHZ_ACADEMIC_COMMUNICATIONS.md)
+- [Action review: events, holidays, news and notices](ACTION_LEVEL_REVIEW_ANNOUNCEMENTS_EVENTS_HOLIDAYS_NEWS_NOTICES.md)
 - [Client deployment runbook](CLIENT_DEPLOYMENT_RUNBOOK.md)
 
 ## Change log
