@@ -154,3 +154,9 @@ Every future agent must:
 - keep this guide as the canonical handoff index and preserve links to detailed evidence rather than duplicating conflicting versions.
 
 **Last recorded discovery state:** 2026-10-25. Re-check current branch/commit and actual file existence before relying on any status in this guide.
+
+## 9. Latest action-review update — communications, settings and facility masters
+
+New source-review record: [Action-Level Review: Communications, Settings and Facility Masters](ACTION_LEVEL_REVIEW_COMMUNICATIONS_SETTINGS_FACILITY_MASTERS.md).
+
+This review covers email attachments, notices/news, platform and school settings, hostel rooms/types, transport vehicles and library members. It records static observations and rebuild requirements; it does **not** establish runtime exploitability or test results. Continue by tracing route/filter/BaseController enforcement and the shared upload helper, then review remaining reports/downloads/deletion flows and reconcile schema relationships. Keep the status as static discovery until evidence supports a stronger claim.
