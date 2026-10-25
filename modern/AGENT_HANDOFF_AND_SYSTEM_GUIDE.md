@@ -273,3 +273,15 @@ Added [Focused Review: MVC Authorization, Output Encoding and API Surface](FOCUS
 - GET sign-out and login POST anti-forgery posture require modernization/verification.
 - Generic repository raw SQL method has no parameter interface; call sites still need conclusive enumeration.
 - No build/tests/HTTP/database operations occurred. Weighted audit estimate remains 42%.
+
+
+## Focused review — identity claims, role grids and permission cache (2026-10-25)
+
+Added [Focused Review: Identity, Role and Permission Cache](FOCUSED_REVIEW_IDENTITY_ROLE_PERMISSION_CACHE.md).
+
+- Legacy role administration grids project `Password` from user, guardian and student records. This confirms a sensitive-field response projection in source, not unauthenticated exposure; effective authorization needs isolated verification.
+- Identity helpers use `SingleOrDefault()` for claims and callers parse claim values; duplicate/malformed claims can throw. Base controller swallows broad exceptions around identity and menu permission checks, a fail-closed redesign requirement.
+- Navigation helper concatenates database-backed menu icon/text/URL into a hand-built `MvcHtmlString`, another output-encoding sink.
+- Per-user menu permission cache lasts 50 minutes, alongside a separate global cache; permission invalidation requires a consistent server-side policy, not UI-only checks.
+- Legacy DES utility uses a fixed key/IV constant; all call sites remain to be enumerated.
+- No build, tests, HTTP requests or database operations. Weighted estimate remains 42%; action-level and runtime gates remain open.
