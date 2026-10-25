@@ -608,3 +608,20 @@ Key observations:
 - Full C# API-type scan, action-by-action matrix and file-serving route inventory remain outstanding.
 
 No build, HTTP/runtime test, database operation or exploit attempt was performed. Overall weighted audit baseline remains 44% complete / 56% remaining.
+
+
+## Complete module review — Accounting & Finance (2026-10-25)
+
+Added [Full Module Review — Accounting & Finance](FULL_MODULE_REVIEW_ACCOUNTING_FINANCE.md). All six controllers in `SeekerGateway/Controllers/Accounting/` were read in full as one module: Expense, FeesHead, Income, Invoice, LedgerHead and SalaryPayment.
+
+Key cross-module findings:
+- List grids commonly materialize full tables with `ToArray()`, without visible paging or tenant predicates.
+- Detail/edit/delete paths use `Find(id)`; controller actions do not visibly enforce tenant/resource ownership.
+- Writes bind ORM entities directly; Edit/MultiViewIndex often mark the full entity Modified.
+- Many write actions have anti-forgery attributes, but also `ValidateInput(false)`; actions return raw exception messages.
+- Financial deletes are direct EF removals; no controller-level reversal/void/immutable audit workflow is visible.
+- Invoice controller accepts entity fields including subtotal/discount/status/due/total; server-side reconciliation/payment ledger is not established by this controller.
+- Payroll controller accepts salary components/totals and does not visibly recalculate gross/net or enforce period uniqueness.
+- LedgerHead child grids filter by parent ID but do not visibly enforce tenant ownership or tree cycle rules.
+
+This report is a complete controller-file review, not a runtime/security certification. No build, tests, HTTP requests or DB operations were performed. Overall weighted audit baseline remains 44% complete / 56% remaining.
