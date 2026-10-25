@@ -87,3 +87,14 @@ The rebuild should use reviewed, versioned seed data for platform-owned referenc
 **Not verified:** database execution, migration success, type/nullability/default/index/cascade parity, all entity relationships, SQL runtime behavior, provider compatibility or application correctness.
 
 **Next:** perform exact per-table semantic comparison and trace high-risk relationship rules through controller/service code. Preserve the fresh-database rebuild decision and keep the legacy SQL as reference evidence only.
+
+
+## 6. Second-pass column-definition comparison
+
+A second scripted pass compared each column in the 61 shared domain tables between SQL DDL and the initial EF migration. The comparison found **zero differences** for:
+- column nullability;
+- the mapped SQL base types covered by the parser (`int`, `nvarchar`, `datetime`, `bit`, `decimal` and related common types);
+- explicit string max lengths where present in both declarations;
+- identity-column declarations.
+
+This strengthens the result beyond column-name parity, but remains a source-text comparison. It does not validate SQL Server's actual catalog, implicit/default conventions, index definitions, FK endpoint/cascade parity, or whether the migration runs successfully. Precision/scale and every less-common SQL type still need a dedicated normalized semantic comparison; do not infer complete schema parity from this pass.
