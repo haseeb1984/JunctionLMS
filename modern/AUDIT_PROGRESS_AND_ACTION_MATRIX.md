@@ -17,6 +17,13 @@ Overall audit completion is currently estimated at **44%** using the explicit we
 
 Current baseline: **44% complete; 56% remains**. This is a weighted planning estimate, not a vulnerability score or assurance claim. Keep this single baseline consistent until documented evidence changes. Runtime verification is 0% because no build, DB migration, app runtime, integration/security or restore test has been executed.
 
+## Additional full-module batches reviewed
+
+- Email, Hostel, Library & Transport: 12 controllers; report `FULL_MODULE_REVIEW_EMAIL_HOSTEL_LIBRARY_TRANSPORT.md`.
+- Masters, Settings & Dashboard: 14 controllers; report `FULL_MODULE_REVIEW_MASTERS_SETTINGS_DASHBOARD.md`.
+
+Key confirmed source patterns: whole-table materialization in grids, direct `Find(id)`, full entity modification, caller-supplied parent IDs in child grids, unscoped settings/dashboard aggregates, and legacy magic role threshold. These are static concerns; exploitability/runtime behavior not tested.
+
 ## Latest reviewed source batch — files and uploads
 
 Added static review of document/attachment/assignment upload flows, notification routes, student/guardian/user related grids, shared layout, bundles and DI setup. Report: `FOCUSED_FULL_FILE_REVIEW_DOCUMENTS_UPLOADS_LAYOUT_NOTIFICATIONS.md`. Major evidence-backed risks: upload helper source is only in a compiled DLL; hidden posted filenames are accepted; upload destinations use `~/Uploads`; sensitive grids lack visible tenant/owner filters; layout uses `Html.Raw` for stored school name/footer; sign-out is GET. No runtime validation performed.
