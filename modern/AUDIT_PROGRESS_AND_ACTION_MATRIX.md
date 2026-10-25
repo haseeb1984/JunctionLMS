@@ -588,3 +588,23 @@ Key findings:
 - Common issues: unbounded grids, direct EF entity binding, full-entity Modified writes, physical deletes, raw exception text.
 
 No build, tests, HTTP/runtime checks or DB operations were performed. Keep overall weighted audit estimate at 44% until the full evidence rubric is recalculated; controller/report counts alone must not be substituted for weighted audit completion.
+
+
+## Progress-accounting correction — 2026-10-25
+
+The prior **44%** headline was repeatedly carried forward without recalculating newly completed static-review coverage. That made the reported progress look stuck and is not a useful representation of the owner's requested work. The old weighted figure mixed static analysis with build/runtime/DB verification, even though the owner explicitly excluded test/build/DB execution from this phase. Do not reuse 44% as the static-audit completion figure.
+
+### Separate completion tracks from this point forward
+
+- **Static analysis/documentation track (in scope):** judge only by first-party source/config files and routes/actions actually inspected, with an explicit reviewed/partial/not-reviewed ledger. A file pass is not action-level closure. Report a percentage only after deduplicating covered paths/actions against the current branch tree and updating the denominator.
+- **Runtime/build/database verification track (out of scope by owner instruction):** leave marked **Not performed / intentionally excluded**, not as unfinished work that blocks completion of the requested static audit. Do not run tests, builds, migrations, DB operations or deployment unless separately authorized.
+- **Production readiness:** cannot be inferred from a completed static audit; retain explicit limitations and unverified assumptions.
+
+### Immediate next closure work
+
+1. Deduplicate the existing module reports against all 65 legacy controller source paths; report the number of unique files with full-file review evidence, not the sum of report counts.
+2. For each controller, record its public action names and relevant HTTP/route attributes, inherited authorization source, tenant/resource predicate evidence, module gate evidence, data mutation/export/upload side effects, and status. Use **Partial** or **Not reviewed** where source evidence is missing; never treat a finding list as proof every action was checked.
+3. Inspect branch-local Web API/minimal endpoints, repository raw-SQL call sites and first-party views/download handlers that are not covered by the existing reports.
+4. Reconcile this ledger and the canonical handoff guide once the path/action table is actually complete. Do not claim 100% until every in-scope first-party path has a disposition and every discovered action/endpoint has a recorded status.
+
+This correction changes the progress-reporting method; it does not claim new audit coverage by itself.
