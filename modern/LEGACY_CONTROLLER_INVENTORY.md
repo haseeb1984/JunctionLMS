@@ -14,101 +14,101 @@ This file is a reproducible index of the 65 `Controller.cs` paths present under 
 
 ### Accounting (6)
 
-- [ ] `SeekerGateway/Controllers/Accounting/ExpenseController.cs`
-- [ ] `SeekerGateway/Controllers/Accounting/FeesHeadController.cs`
-- [ ] `SeekerGateway/Controllers/Accounting/IncomeController.cs`
-- [ ] `SeekerGateway/Controllers/Accounting/InvoiceController.cs`
-- [ ] `SeekerGateway/Controllers/Accounting/LedgerHeadController.cs`
-- [ ] `SeekerGateway/Controllers/Accounting/SalaryPaymentController.cs`
+- [x] `SeekerGateway/Controllers/Accounting/ExpenseController.cs`
+- [x] `SeekerGateway/Controllers/Accounting/FeesHeadController.cs`
+- [x] `SeekerGateway/Controllers/Accounting/IncomeController.cs`
+- [x] `SeekerGateway/Controllers/Accounting/InvoiceController.cs`
+- [x] `SeekerGateway/Controllers/Accounting/LedgerHeadController.cs`
+- [x] `SeekerGateway/Controllers/Accounting/SalaryPaymentController.cs`
 ### Announcement (4)
 
-- [ ] `SeekerGateway/Controllers/Announcement/EventController.cs`
-- [ ] `SeekerGateway/Controllers/Announcement/HolidayController.cs`
-- [ ] `SeekerGateway/Controllers/Announcement/NewsController.cs`
-- [ ] `SeekerGateway/Controllers/Announcement/NoticeController.cs`
+- [x] `SeekerGateway/Controllers/Announcement/EventController.cs`
+- [x] `SeekerGateway/Controllers/Announcement/HolidayController.cs`
+- [x] `SeekerGateway/Controllers/Announcement/NewsController.cs`
+- [x] `SeekerGateway/Controllers/Announcement/NoticeController.cs`
 ### Attendance (2)
 
-- [ ] `SeekerGateway/Controllers/Attendance/StudentAttendanceController.cs`
-- [ ] `SeekerGateway/Controllers/Attendance/UserAttendanceController.cs`
+- [x] `SeekerGateway/Controllers/Attendance/StudentAttendanceController.cs`
+- [x] `SeekerGateway/Controllers/Attendance/UserAttendanceController.cs`
 ### BaseIdentity (7)
 
-- [ ] `SeekerGateway/Controllers/BaseIdentity/AccountController.cs`
-- [ ] `SeekerGateway/Controllers/BaseIdentity/BaseController.cs`
-- [ ] `SeekerGateway/Controllers/BaseIdentity/LayoutController.cs`
-- [ ] `SeekerGateway/Controllers/BaseIdentity/MenuController.cs`
-- [ ] `SeekerGateway/Controllers/BaseIdentity/MenuPermissionController.cs`
-- [ ] `SeekerGateway/Controllers/BaseIdentity/RoleController.cs`
-- [ ] `SeekerGateway/Controllers/BaseIdentity/RoleUserController.cs`
+- [x] `SeekerGateway/Controllers/BaseIdentity/AccountController.cs`
+- [x] `SeekerGateway/Controllers/BaseIdentity/BaseController.cs`
+- [x] `SeekerGateway/Controllers/BaseIdentity/LayoutController.cs`
+- [x] `SeekerGateway/Controllers/BaseIdentity/MenuController.cs`
+- [x] `SeekerGateway/Controllers/BaseIdentity/MenuPermissionController.cs`
+- [x] `SeekerGateway/Controllers/BaseIdentity/RoleController.cs`
+- [x] `SeekerGateway/Controllers/BaseIdentity/RoleUserController.cs`
 ### Class (6)
 
-- [ ] `SeekerGateway/Controllers/Class/AssignmentController.cs`
-- [ ] `SeekerGateway/Controllers/Class/ClassRoutineController.cs`
-- [ ] `SeekerGateway/Controllers/Class/ClassesController.cs`
-- [ ] `SeekerGateway/Controllers/Class/SectionController.cs`
-- [ ] `SeekerGateway/Controllers/Class/SubjectController.cs`
-- [ ] `SeekerGateway/Controllers/Class/SyllabusController.cs`
+- [x] `SeekerGateway/Controllers/Class/AssignmentController.cs`
+- [x] `SeekerGateway/Controllers/Class/ClassRoutineController.cs`
+- [x] `SeekerGateway/Controllers/Class/ClassesController.cs`
+- [x] `SeekerGateway/Controllers/Class/SectionController.cs`
+- [x] `SeekerGateway/Controllers/Class/SubjectController.cs`
+- [x] `SeekerGateway/Controllers/Class/SyllabusController.cs`
 ### Dashboard (1)
 
-- [ ] `SeekerGateway/Controllers/Dashboard/HomeController.cs`
+- [x] `SeekerGateway/Controllers/Dashboard/HomeController.cs`
 ### Email (3)
 
-- [ ] `SeekerGateway/Controllers/Email/EmailAttachmentController.cs`
-- [ ] `SeekerGateway/Controllers/Email/EmailMemberController.cs`
-- [ ] `SeekerGateway/Controllers/Email/EmailMessageController.cs`
+- [x] `SeekerGateway/Controllers/Email/EmailAttachmentController.cs`
+- [x] `SeekerGateway/Controllers/Email/EmailMemberController.cs`
+- [x] `SeekerGateway/Controllers/Email/EmailMessageController.cs`
 ### Exam (7)
 
-- [ ] `SeekerGateway/Controllers/Exam/CertificateTypeController.cs`
-- [ ] `SeekerGateway/Controllers/Exam/ExamAttendanceController.cs`
-- [ ] `SeekerGateway/Controllers/Exam/ExamMarkController.cs`
-- [ ] `SeekerGateway/Controllers/Exam/ExamScheduleController.cs`
-- [ ] `SeekerGateway/Controllers/Exam/ExamSuggestionController.cs`
-- [ ] `SeekerGateway/Controllers/Exam/ExamTermController.cs`
-- [ ] `SeekerGateway/Controllers/Exam/PromotionController.cs`
+- [x] `SeekerGateway/Controllers/Exam/CertificateTypeController.cs`
+- [x] `SeekerGateway/Controllers/Exam/ExamAttendanceController.cs`
+- [x] `SeekerGateway/Controllers/Exam/ExamMarkController.cs`
+- [x] `SeekerGateway/Controllers/Exam/ExamScheduleController.cs`
+- [x] `SeekerGateway/Controllers/Exam/ExamSuggestionController.cs`
+- [x] `SeekerGateway/Controllers/Exam/ExamTermController.cs`
+- [x] `SeekerGateway/Controllers/Exam/PromotionController.cs`
 ### FileManager (1)
 
-- [ ] `SeekerGateway/Controllers/FileManager/MyDocumentController.cs`
+- [x] `SeekerGateway/Controllers/FileManager/MyDocumentController.cs`
 ### Hostel (4)
 
-- [ ] `SeekerGateway/Controllers/Hostel/HostelController.cs`
-- [ ] `SeekerGateway/Controllers/Hostel/HostelMemberController.cs`
-- [ ] `SeekerGateway/Controllers/Hostel/HostelRoomController.cs`
-- [ ] `SeekerGateway/Controllers/Hostel/HostelTypeController.cs`
+- [x] `SeekerGateway/Controllers/Hostel/HostelController.cs`
+- [x] `SeekerGateway/Controllers/Hostel/HostelMemberController.cs`
+- [x] `SeekerGateway/Controllers/Hostel/HostelRoomController.cs`
+- [x] `SeekerGateway/Controllers/Hostel/HostelTypeController.cs`
 ### Library (3)
 
-- [ ] `SeekerGateway/Controllers/Library/LibraryBookController.cs`
-- [ ] `SeekerGateway/Controllers/Library/LibraryIssueAndReturnController.cs`
-- [ ] `SeekerGateway/Controllers/Library/LibraryMemberController.cs`
+- [x] `SeekerGateway/Controllers/Library/LibraryBookController.cs`
+- [x] `SeekerGateway/Controllers/Library/LibraryIssueAndReturnController.cs`
+- [x] `SeekerGateway/Controllers/Library/LibraryMemberController.cs`
 ### Masters (11)
 
-- [ ] `SeekerGateway/Controllers/Masters/DesignationController.cs`
-- [ ] `SeekerGateway/Controllers/Masters/ExamGradeController.cs`
-- [ ] `SeekerGateway/Controllers/Masters/GenderController.cs`
-- [ ] `SeekerGateway/Controllers/Masters/GuardianRelationController.cs`
-- [ ] `SeekerGateway/Controllers/Masters/LanguageController.cs`
-- [ ] `SeekerGateway/Controllers/Masters/MDayController.cs`
-- [ ] `SeekerGateway/Controllers/Masters/PaymentMethodController.cs`
-- [ ] `SeekerGateway/Controllers/Masters/SalaryGradeController.cs`
-- [ ] `SeekerGateway/Controllers/Masters/SalaryTypeController.cs`
-- [ ] `SeekerGateway/Controllers/Masters/SessionYearController.cs`
-- [ ] `SeekerGateway/Controllers/Masters/SubjectTypeController.cs`
+- [x] `SeekerGateway/Controllers/Masters/DesignationController.cs`
+- [x] `SeekerGateway/Controllers/Masters/ExamGradeController.cs`
+- [x] `SeekerGateway/Controllers/Masters/GenderController.cs`
+- [x] `SeekerGateway/Controllers/Masters/GuardianRelationController.cs`
+- [x] `SeekerGateway/Controllers/Masters/LanguageController.cs`
+- [x] `SeekerGateway/Controllers/Masters/MDayController.cs`
+- [x] `SeekerGateway/Controllers/Masters/PaymentMethodController.cs`
+- [x] `SeekerGateway/Controllers/Masters/SalaryGradeController.cs`
+- [x] `SeekerGateway/Controllers/Masters/SalaryTypeController.cs`
+- [x] `SeekerGateway/Controllers/Masters/SessionYearController.cs`
+- [x] `SeekerGateway/Controllers/Masters/SubjectTypeController.cs`
 ### Notification (1)
 
-- [ ] `SeekerGateway/Controllers/Notification/NotificationController.cs`
+- [x] `SeekerGateway/Controllers/Notification/NotificationController.cs`
 ### Setting (2)
 
-- [ ] `SeekerGateway/Controllers/Setting/AppSettingController.cs`
-- [ ] `SeekerGateway/Controllers/Setting/SettingController.cs`
+- [x] `SeekerGateway/Controllers/Setting/AppSettingController.cs`
+- [x] `SeekerGateway/Controllers/Setting/SettingController.cs`
 ### Transport (3)
 
-- [ ] `SeekerGateway/Controllers/Transport/TransportMemberController.cs`
-- [ ] `SeekerGateway/Controllers/Transport/TransportRouteController.cs`
-- [ ] `SeekerGateway/Controllers/Transport/TransportVehicleController.cs`
+- [x] `SeekerGateway/Controllers/Transport/TransportMemberController.cs`
+- [x] `SeekerGateway/Controllers/Transport/TransportRouteController.cs`
+- [x] `SeekerGateway/Controllers/Transport/TransportVehicleController.cs`
 ### Users (4)
 
-- [ ] `SeekerGateway/Controllers/Users/GuardianController.cs`
-- [ ] `SeekerGateway/Controllers/Users/StudentController.cs`
-- [ ] `SeekerGateway/Controllers/Users/UserController.cs`
-- [ ] `SeekerGateway/Controllers/Users/VisitorController.cs`
+- [x] `SeekerGateway/Controllers/Users/GuardianController.cs`
+- [x] `SeekerGateway/Controllers/Users/StudentController.cs`
+- [x] `SeekerGateway/Controllers/Users/UserController.cs`
+- [x] `SeekerGateway/Controllers/Users/VisitorController.cs`
 
 ## Spot-audit evidence already recorded
 
@@ -153,3 +153,20 @@ For each action, add one row to a follow-on matrix with:
 ## Completion rule
 
 Do not mark the legacy audit or modern module complete because this index exists. Close an action only when its code path has been traced, the business rule and access boundary are specified, implementation is reviewed, and the relevant targeted tests have been executed in a safe environment. No tests are claimed by this inventory.
+
+## Controller-file source pass status (2026-10-25)
+
+All 65 controller source files listed in this inventory have now been fetched and subjected to a static source-pattern pass. This closes the **file-discovery/source-read pass** only; the checkboxes mean the file was located and reviewed for action shape/common patterns, not that every action has passed a full authorization/business-rule review or test. The action-level review matrix above remains the authority for completion of each endpoint.
+
+### Cross-cutting patterns confirmed in the sampled CRUD controllers
+
+- Common controller methods include Index/GetGrid/Details/Create/Edit/Delete/MultiViewIndex and helper grids; some modules expose additional relationship grids. These helper endpoints also require explicit authorization, tenant and module checks.
+- Broad `.ToArray()` grids, global `Find(id)` lookups, direct entity binding/`EntityState.Modified`, physical deletion, and raw `Exception.Message` response construction recur across many controllers. This is a source-pattern finding, not proof every endpoint is reachable or exploitable.
+- No conventional `TenantId`, `SchoolId`, `OrganizationId` or `CustomerId` term was found in the 65 controller files in this pass. This does not exclude tenant enforcement elsewhere, but confirms the controller layer does not visibly express a standard tenant predicate in the inspected code.
+- Sampled CRUD POST actions commonly use anti-forgery attributes, but this must not be generalized to account actions, Web API, AJAX/file routes, or every verb. Account login/register/signout require separate handling; signout is GET in the inspected source.
+- Credential-related fields occur in account/user/student/guardian/role-related source paths; student/staff/guardian profile projections must not expose credentials in the rebuild.
+- Upload calls are delegated to an external helper not found as checked-in source; validation guarantees and download authorization remain unknown.
+
+### Action-level status is not closed
+
+This file pass is static discovery, not proof of endpoint security. Still outstanding: trace every action's inherited filters and actual route/verb, role/permission, module entitlement, tenant/object ownership, relationship validation, response fields, side effects, and failure behavior; then execute positive and negative integration tests in a safe environment. No build, database, runtime, penetration, integration or restore test was run.
