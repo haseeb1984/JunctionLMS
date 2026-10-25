@@ -136,3 +136,19 @@ A separate [Focused Action Inventory — High-Risk Legacy MVC Controllers](FOCUS
 ## Continuation update — 2026-10-25 (second focused review)
 
 Added [Action-Level Review — Authorization Administration, Academic Operations & Communications](ACTION_LEVEL_REVIEW_AUTHZ_ACADEMIC_COMMUNICATIONS.md): 12 additional controllers, 142 public action-like signatures catalogued, with prioritized design requirements and negative-test cases. This extends source inventory and risk analysis but does not close the action-level workstream: every action remains open for full call-path, tenant/resource policy, module entitlement and test evidence. The weighted estimate remains **42% complete** pending exit-criteria evidence; no build or runtime tests were run.
+
+
+## Canonical handoff consolidation — 2026-10-25
+
+Added `modern/SYSTEM_ANALYSIS_AND_REBUILD_BLUEPRINT.md` and linked it as the first-read document in `modern/AGENT_HANDOFF_AND_SYSTEM_GUIDE.md`.
+
+This work consolidates existing evidence and verified scaffold facts; it **does not close additional controller actions or change the weighted audit estimate**. Overall remains 42% complete / 58% remaining under the existing model. Runtime/build/database/security/recovery verification remains 0% verified.
+
+Newly stated explicitly in the canonical blueprint:
+- The legacy Web API route is registered at `api/{controller}/{id}` in addition to MVC routing; API controller types/action selectors and endpoint surfaces must be inventoried by source type and route, not filenames alone.
+- The modern API currently contains only root, health and development OpenAPI scaffolding; identity, tenant context, persistence, module entitlement and domain workflows are not implemented there yet.
+- The modern React dashboard uses hard-coded demo data and in-memory student creation; this is not persistent functionality.
+- The license text has visible attribution/derivative distribution terms requiring written rights clarification before white-labeling or redistribution.
+- Full action-level source analysis and all executable verification gates remain open.
+
+No build, test, database migration, runtime security test, backup/restore drill, merge to `main`, or production deployment was performed as part of this documentation update.
