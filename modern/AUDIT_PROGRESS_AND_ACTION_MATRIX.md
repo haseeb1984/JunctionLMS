@@ -1,0 +1,128 @@
+# Junction LMS — Audit Progress & Action-Level Coverage Matrix
+
+**As of:** 2026-10-25  
+**Branch:** `work/phase-1-discovery`  
+**Purpose:** A truthful coverage ledger; source-file review is not the same as action-level verification.
+
+## Progress percentage (estimate, not certification)
+
+Overall audit completion is currently estimated at **45%** using the explicit weighted model below. This is a project-management estimate, not a vulnerability score or proof of safety.
+
+| Workstream | Weight | Estimated completion | Weighted contribution |
+|---|---:|---:|---:|
+| Repository discovery, requirements and static source/schema review | 35% | 85% | 29.75% |
+| Action-by-action authorization, tenant, module and business-rule evidence | 35% | 35% | 12.25% |
+| Build, database execution, integration/security and recovery verification | 30% | 0% | 0% |
+| **Total** | **100%** |  | **42%** |
+
+Rounded estimate: **about 40–45% complete; about 55–60% remains**. The table's weighted arithmetic is 42%; 45% is the upper end of a qualitative estimate for completed documentation/source discovery. For consistent tracking, use **42%** as the baseline until evidence changes. Runtime verification is 0% because no build, DB migration, app runtime, integration/security or restore test has been executed.
+
+## Definitions
+
+- **File pass complete:** source file was located/read and common patterns were reviewed. This does not mean every method is secured.
+- **Focused static review:** controller is covered in a focused action-level document or direct source trace, but may still have actions with incomplete route/auth/tenant/business-rule evidence.
+- **Action-level closed:** not assigned to any controller yet. It requires every route/action to have actor, verb, inherited/global auth, tenant predicate, module entitlement, resource ownership, DTO allowlist, side effects, failure behavior and tests recorded.
+- **Runtime verified:** not assigned. Requires safe environment, actual build/migration/runtime/test evidence.
+
+## MVC controller file inventory
+
+**Controller source files discovered:** 65. No separate legacy file named `*ApiController.cs` was found under the legacy Controllers tree; Web API route configuration still exists, so confirm API controller types and non-Controller endpoint surfaces from the full project tree before declaring endpoint inventory complete.
+
+| Controller source file | File pass | Focused static review | Action-level status |
+|---|---|---|---|
+| `SeekerGateway/Controllers/Accounting/ExpenseController.cs` | Complete | Partial / documented | Open — route/action evidence and tests pending |
+| `SeekerGateway/Controllers/Accounting/FeesHeadController.cs` | Complete | Partial / documented | Open — route/action evidence and tests pending |
+| `SeekerGateway/Controllers/Accounting/IncomeController.cs` | Complete | Partial / documented | Open — route/action evidence and tests pending |
+| `SeekerGateway/Controllers/Accounting/InvoiceController.cs` | Complete | Partial / documented | Open — route/action evidence and tests pending |
+| `SeekerGateway/Controllers/Accounting/LedgerHeadController.cs` | Complete | Partial / documented | Open — route/action evidence and tests pending |
+| `SeekerGateway/Controllers/Accounting/SalaryPaymentController.cs` | Complete | Partial / documented | Open — route/action evidence and tests pending |
+| `SeekerGateway/Controllers/Announcement/EventController.cs` | Complete | Partial / documented | Open — route/action evidence and tests pending |
+| `SeekerGateway/Controllers/Announcement/HolidayController.cs` | Complete | Partial / documented | Open — route/action evidence and tests pending |
+| `SeekerGateway/Controllers/Announcement/NewsController.cs` | Complete | Partial / documented | Open — route/action evidence and tests pending |
+| `SeekerGateway/Controllers/Announcement/NoticeController.cs` | Complete | Partial / documented | Open — route/action evidence and tests pending |
+| `SeekerGateway/Controllers/Attendance/StudentAttendanceController.cs` | Complete | Pattern pass only | Open — route/action evidence and tests pending |
+| `SeekerGateway/Controllers/Attendance/UserAttendanceController.cs` | Complete | Pattern pass only | Open — route/action evidence and tests pending |
+| `SeekerGateway/Controllers/BaseIdentity/AccountController.cs` | Complete | Partial / documented | Open — route/action evidence and tests pending |
+| `SeekerGateway/Controllers/BaseIdentity/BaseController.cs` | Complete | Partial / documented | Open — route/action evidence and tests pending |
+| `SeekerGateway/Controllers/BaseIdentity/LayoutController.cs` | Complete | Pattern pass only | Open — route/action evidence and tests pending |
+| `SeekerGateway/Controllers/BaseIdentity/MenuController.cs` | Complete | Pattern pass only | Open — route/action evidence and tests pending |
+| `SeekerGateway/Controllers/BaseIdentity/MenuPermissionController.cs` | Complete | Partial / documented | Open — route/action evidence and tests pending |
+| `SeekerGateway/Controllers/BaseIdentity/RoleController.cs` | Complete | Partial / documented | Open — route/action evidence and tests pending |
+| `SeekerGateway/Controllers/BaseIdentity/RoleUserController.cs` | Complete | Partial / documented | Open — route/action evidence and tests pending |
+| `SeekerGateway/Controllers/Class/AssignmentController.cs` | Complete | Partial / documented | Open — route/action evidence and tests pending |
+| `SeekerGateway/Controllers/Class/ClassRoutineController.cs` | Complete | Pattern pass only | Open — route/action evidence and tests pending |
+| `SeekerGateway/Controllers/Class/ClassesController.cs` | Complete | Pattern pass only | Open — route/action evidence and tests pending |
+| `SeekerGateway/Controllers/Class/SectionController.cs` | Complete | Pattern pass only | Open — route/action evidence and tests pending |
+| `SeekerGateway/Controllers/Class/SubjectController.cs` | Complete | Pattern pass only | Open — route/action evidence and tests pending |
+| `SeekerGateway/Controllers/Class/SyllabusController.cs` | Complete | Pattern pass only | Open — route/action evidence and tests pending |
+| `SeekerGateway/Controllers/Dashboard/HomeController.cs` | Complete | Pattern pass only | Open — route/action evidence and tests pending |
+| `SeekerGateway/Controllers/Email/EmailAttachmentController.cs` | Complete | Partial / documented | Open — route/action evidence and tests pending |
+| `SeekerGateway/Controllers/Email/EmailMemberController.cs` | Complete | Partial / documented | Open — route/action evidence and tests pending |
+| `SeekerGateway/Controllers/Email/EmailMessageController.cs` | Complete | Partial / documented | Open — route/action evidence and tests pending |
+| `SeekerGateway/Controllers/Exam/CertificateTypeController.cs` | Complete | Pattern pass only | Open — route/action evidence and tests pending |
+| `SeekerGateway/Controllers/Exam/ExamAttendanceController.cs` | Complete | Pattern pass only | Open — route/action evidence and tests pending |
+| `SeekerGateway/Controllers/Exam/ExamMarkController.cs` | Complete | Pattern pass only | Open — route/action evidence and tests pending |
+| `SeekerGateway/Controllers/Exam/ExamScheduleController.cs` | Complete | Pattern pass only | Open — route/action evidence and tests pending |
+| `SeekerGateway/Controllers/Exam/ExamSuggestionController.cs` | Complete | Pattern pass only | Open — route/action evidence and tests pending |
+| `SeekerGateway/Controllers/Exam/ExamTermController.cs` | Complete | Pattern pass only | Open — route/action evidence and tests pending |
+| `SeekerGateway/Controllers/Exam/PromotionController.cs` | Complete | Pattern pass only | Open — route/action evidence and tests pending |
+| `SeekerGateway/Controllers/FileManager/MyDocumentController.cs` | Complete | Partial / documented | Open — route/action evidence and tests pending |
+| `SeekerGateway/Controllers/Hostel/HostelController.cs` | Complete | Partial / documented | Open — route/action evidence and tests pending |
+| `SeekerGateway/Controllers/Hostel/HostelMemberController.cs` | Complete | Partial / documented | Open — route/action evidence and tests pending |
+| `SeekerGateway/Controllers/Hostel/HostelRoomController.cs` | Complete | Partial / documented | Open — route/action evidence and tests pending |
+| `SeekerGateway/Controllers/Hostel/HostelTypeController.cs` | Complete | Partial / documented | Open — route/action evidence and tests pending |
+| `SeekerGateway/Controllers/Library/LibraryBookController.cs` | Complete | Partial / documented | Open — route/action evidence and tests pending |
+| `SeekerGateway/Controllers/Library/LibraryIssueAndReturnController.cs` | Complete | Partial / documented | Open — route/action evidence and tests pending |
+| `SeekerGateway/Controllers/Library/LibraryMemberController.cs` | Complete | Partial / documented | Open — route/action evidence and tests pending |
+| `SeekerGateway/Controllers/Masters/DesignationController.cs` | Complete | Pattern pass only | Open — route/action evidence and tests pending |
+| `SeekerGateway/Controllers/Masters/ExamGradeController.cs` | Complete | Pattern pass only | Open — route/action evidence and tests pending |
+| `SeekerGateway/Controllers/Masters/GenderController.cs` | Complete | Pattern pass only | Open — route/action evidence and tests pending |
+| `SeekerGateway/Controllers/Masters/GuardianRelationController.cs` | Complete | Pattern pass only | Open — route/action evidence and tests pending |
+| `SeekerGateway/Controllers/Masters/LanguageController.cs` | Complete | Pattern pass only | Open — route/action evidence and tests pending |
+| `SeekerGateway/Controllers/Masters/MDayController.cs` | Complete | Pattern pass only | Open — route/action evidence and tests pending |
+| `SeekerGateway/Controllers/Masters/PaymentMethodController.cs` | Complete | Pattern pass only | Open — route/action evidence and tests pending |
+| `SeekerGateway/Controllers/Masters/SalaryGradeController.cs` | Complete | Pattern pass only | Open — route/action evidence and tests pending |
+| `SeekerGateway/Controllers/Masters/SalaryTypeController.cs` | Complete | Pattern pass only | Open — route/action evidence and tests pending |
+| `SeekerGateway/Controllers/Masters/SessionYearController.cs` | Complete | Pattern pass only | Open — route/action evidence and tests pending |
+| `SeekerGateway/Controllers/Masters/SubjectTypeController.cs` | Complete | Pattern pass only | Open — route/action evidence and tests pending |
+| `SeekerGateway/Controllers/Notification/NotificationController.cs` | Complete | Partial / documented | Open — route/action evidence and tests pending |
+| `SeekerGateway/Controllers/Setting/AppSettingController.cs` | Complete | Partial / documented | Open — route/action evidence and tests pending |
+| `SeekerGateway/Controllers/Setting/SettingController.cs` | Complete | Partial / documented | Open — route/action evidence and tests pending |
+| `SeekerGateway/Controllers/Transport/TransportMemberController.cs` | Complete | Partial / documented | Open — route/action evidence and tests pending |
+| `SeekerGateway/Controllers/Transport/TransportRouteController.cs` | Complete | Partial / documented | Open — route/action evidence and tests pending |
+| `SeekerGateway/Controllers/Transport/TransportVehicleController.cs` | Complete | Partial / documented | Open — route/action evidence and tests pending |
+| `SeekerGateway/Controllers/Users/GuardianController.cs` | Complete | Partial / documented | Open — route/action evidence and tests pending |
+| `SeekerGateway/Controllers/Users/StudentController.cs` | Complete | Partial / documented | Open — route/action evidence and tests pending |
+| `SeekerGateway/Controllers/Users/UserController.cs` | Complete | Partial / documented | Open — route/action evidence and tests pending |
+| `SeekerGateway/Controllers/Users/VisitorController.cs` | Complete | Partial / documented | Open — route/action evidence and tests pending |
+
+## Cross-cutting areas
+
+| Area | Static status | Remaining evidence |
+|---|---|---|
+| Legacy SQL vs EF6 schema | Static text comparison completed for documented dimensions | Disposable SQL Server migration/catalog check; unsupported/less-common type/default/index semantics |
+| MVC authorization pipeline | Focused source trace documented | Runtime route table, inherited attributes, direct URL/verb tests, fail-closed exception tests |
+| Web API | Route registration inspected | Enumerate API controller classes/actions and effective auth policies |
+| Identity/password/session | High-risk source findings documented | Safe login/recovery/role/session/CSRF tests and all credential call-site tracing |
+| Tenant isolation | Legacy schema/controller evidence indicates no standard tenant key/predicate | Modern architecture proof and cross-tenant negative tests for every resource and async path |
+| Module entitlement | Product requirement documented | Server-side policy implementation and disabled-module negative tests across APIs/jobs/files/exports |
+| Uploads/downloads | Shared external helper dependency identified | Helper guarantee review, file validation, storage ACL and unauthorized-download tests |
+| Finance/payroll | Focused static reviews documented | Transaction semantics, idempotency, reversal, concurrency and accounting invariant tests |
+| Build/runtime | Not run | Supported toolchain/dependency audit, clean build and runtime smoke tests |
+| Backup/restore | Runbook requirements documented | Actual backup and restore drill, file consistency and recovery measurements |
+
+## Exit criteria for 100% audit closure
+
+1. Inventory all MVC and Web API routes/actions including inherited/global filters and verbs; produce a machine-readable action matrix.
+2. For every action, record role/actor, module entitlement, trusted tenant context, object/relationship ownership, input DTO allowlist, sensitive output fields, side effects, fail-closed behavior and evidence.
+3. Review all model binding, repository/query methods, background tasks, exports, uploads/downloads and integrations—not only controller methods.
+4. Build in a clean supported environment; run migrations against a disposable DB and compare the live catalog with intended schema.
+5. Run risk-based automated tests for authentication, tenant isolation, module disabling, permissions, CSRF, over-posting, uploads, academic rules, finance idempotency/reversal, and concurrent updates.
+6. Execute and record backup/restore drill, deployment configuration review, secret scan/history response, and dependency/license review.
+7. Keep all results tied to commit SHA, command, environment and pass/fail output. No checklist item is closed by assumption.
+
+## Safety / boundaries
+
+- No production DB access/writes, production deployment or merge to `main`.
+- Legacy SQL sample inserts are dummy data and are not a migration source.
+- Static source patterns do not alone establish exploitability or absence of protections elsewhere.
