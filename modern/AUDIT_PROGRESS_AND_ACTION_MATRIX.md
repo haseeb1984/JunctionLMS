@@ -152,3 +152,13 @@ Newly stated explicitly in the canonical blueprint:
 - Full action-level source analysis and all executable verification gates remain open.
 
 No build, test, database migration, runtime security test, backup/restore drill, merge to `main`, or production deployment was performed as part of this documentation update.
+
+
+## Additional focused source review — announcements (2026-10-25)
+
+Reviewed the full public action bodies in `EventController`, `HolidayController`, `NewsController`, and `NoticeController`. Added [Action-Level Review — Announcements](ACTION_LEVEL_REVIEW_ANNOUNCEMENTS_EVENTS_HOLIDAYS_NEWS_NOTICES.md).
+
+- 4 controllers / 44 public action signatures (11 per controller, counting overloads) reviewed at method-body level in this pass.
+- Concrete findings documented: unpaged full-table grids, full news body in grid, broad entity binding and EF Modified updates, `ValidateInput(false)`, legacy upload plus client-controlled hidden image path, exception message returned to client, no visible tenant predicate in these action bodies, and publication/audience rules not demonstrated by CRUD methods.
+- This is static review only. Effective inherited authorization, view encoding, reachability, runtime behavior and exploitability remain open. No controller marked closed.
+- This adds evidence but does not change the weighted estimate: **42% complete / 58% remaining**. No build, test, migration or runtime verification was performed.
