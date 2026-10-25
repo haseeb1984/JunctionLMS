@@ -641,3 +641,18 @@ Key findings:
 - Student image updates accept a client-provided hidden filename when no upload is supplied; file ownership cannot rely on that field.
 
 No build, tests, HTTP/runtime auth tests or DB operations were performed. Overall weighted audit baseline remains 44% complete / 56% remaining.
+
+
+## Complete module review — Announcements & Calendar (2026-10-25)
+
+Added [Full Module Review — Announcements & Calendar](FULL_MODULE_REVIEW_ANNOUNCEMENTS_CALENDAR.md). Read all four controllers in full as one module: Event, Holiday, News and Notice.
+
+Key findings:
+- All four grids materialize the full table; explicit tenant scope and pagination are not visible in the action body.
+- Event/News image handling accepts a client-supplied hidden filename when no new upload is supplied.
+- Event/News/Notice accept free text, and write actions use `ValidateInput(false)`; safe rendering/sanitization is not established by the controller.
+- Direct entity binding and full-entity updates create over-posting risk; raw exception messages are returned.
+- Publication lifecycle, audience enforcement, schedule/expiry, delivery receipts and content revision/audit rules are not established by these controllers.
+- Holiday/event date validation and tenant/session/optional campus scope require explicit domain rules.
+
+No build, tests, HTTP/runtime verification or DB operations were performed. Overall weighted audit baseline remains 44% complete / 56% remaining.
