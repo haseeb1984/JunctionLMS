@@ -17,6 +17,10 @@ Overall audit completion is currently estimated at **44%** using the explicit we
 
 Current baseline: **44% complete; 56% remains**. This is a weighted planning estimate, not a vulnerability score or assurance claim. Keep this single baseline consistent until documented evidence changes. Runtime verification is 0% because no build, DB migration, app runtime, integration/security or restore test has been executed.
 
+## Latest reviewed source batch
+
+Completed static full-file review of 12 files: `Env.cs`, `ModalDialogExtensions.cs`, `BaseRepository.cs`, `IBaseRepository.cs`, `RouteConfig.cs`, `WebApiConfig.cs`, `FilterConfig.cs`, `Startup.Auth.cs`, `Startup.cs`, `Global.asax.cs`, `BaseController.cs`, and `LayoutController.cs`. Findings recorded in `FOCUSED_FULL_FILE_REVIEW_STARTUP_AUTHORIZATION_HELPERS_REPOSITORY.md`. High-priority items include empty catch blocks around authorization, cache invalidation/tenant-awareness, fixed DES crypto, raw HTML/script construction, and raw SQL API boundary. Call-site/runtime exploitability remains unverified.
+
 ## Owner clarification — audit/documentation only
 
 The owner has clarified that the current phase is **analysis and documentation only**. Do not implement application features or continue code changes until the owner explicitly authorizes the implementation phase. The objective is a complete, evidence-backed Markdown handoff so a future agent does not repeat discovery.
