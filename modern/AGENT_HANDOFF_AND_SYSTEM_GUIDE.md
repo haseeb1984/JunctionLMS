@@ -165,3 +165,6 @@ This review covers email attachments, notices/news, platform and school settings
 ## 10. Latest authorization/routing trace
 
 New source-review record: [Legacy Authorization and Routing Trace](LEGACY_AUTHORIZATION_ROUTING_TRACE.md). The review inspected `BaseController`, MVC global filters, default routing, application startup and selected `Web.config` settings. Broad empty catches around identity/permission checks and AJAX-based exception paths create fail-closed concerns in the inspected code, but effective exposure remains unverified. The next step is controlled authorization testing after a runnable environment exists, alongside tracing Web API/OWIN filters and upload/download endpoints. No tests were run in this review.
+
+
+The authorization trace was subsequently extended to include `Env.GetUserInfo` claim parsing, fixed-key DES `Encrypt/Decrypt` helpers, Web API route registration, and OWIN startup. Call sites for the DES helper and the full `ConfigureAuth`/Web API pipeline remain to be inventoried; no runtime conclusion has been made.
