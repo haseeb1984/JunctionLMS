@@ -672,3 +672,20 @@ Key findings:
 - POST anti-forgery attributes are present, but do not replace authorization, tenant checks or safe DTO binding.
 
 No build, tests, HTTP/runtime verification or DB operations were performed. Overall weighted audit baseline remains 44% complete / 56% remaining.
+
+
+## Complete module review — Academic Structure, Timetable & Assignments (2026-10-25)
+
+Added [Full Module Review — Academic Structure, Timetable & Assignments](FULL_MODULE_REVIEW_ACADEMIC_STRUCTURE_TIMETABLE_ASSIGNMENTS.md). Complete-file review covered Classes, Section, Subject, ClassRoutine, Syllabus and Assignment controllers together.
+
+Key findings:
+- ClassesController contains numerous child grids for students, subjects, sections, routines, syllabus, assignments, exam records and promotions; child grids filter by supplied class ID but do not visibly authorize the parent/resource tenant in the action.
+- StudentGetGrid includes the legacy Password field; never reproduce credential material in modern DTOs.
+- Teacher filtering uses magic `RoleId == 3`; use named roles/policies.
+- Timetable conflict checks (teacher, room, class/section, time overlap) are not established by CRUD actions.
+- Syllabus/Assignment file handling accepts a client-supplied hidden filename if no new file is uploaded; private storage and authorized download required.
+- Assignment controller manages metadata/file only; student submissions, resubmission, feedback/grading and submission audit are not established.
+- Direct entity binding, whole-entity Modified updates, physical deletes, unbounded grids and raw exception text recur across these controllers.
+- Class fee fields are not a substitute for student-specific fee assessment/invoices/ledger.
+
+No build, tests, HTTP/runtime verification, file upload tests or DB operations were performed. Overall weighted audit baseline remains 44% complete / 56% remaining.
