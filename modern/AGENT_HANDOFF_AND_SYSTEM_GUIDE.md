@@ -217,3 +217,8 @@ Added [Audit Progress & Action-Level Coverage Matrix](AUDIT_PROGRESS_AND_ACTION_
 ## 18. Focused action inventory — 2026-10-25
 
 Added [Focused Action Inventory — High-Risk Legacy MVC Controllers](FOCUSED_ACTION_INVENTORY_HIGH_RISK_CONTROLLERS.md). It records 155 public action-like signatures across 12 controllers (invoice, income, expense, salary payment, student, guardian, staff/user, student attendance, exam marks, assignment, personal documents, menu permissions), nearby HTTP/anti-forgery attributes, direct `[Authorize]` presence, and conventional tenant-key token scan. This is an inventory and static triage only: all listed actions remain open for full body/query/route/authorization/ownership/side-effect review. The document notes that standard CRUD POSTs in this batch generally show anti-forgery attributes, so do not generalize the distinct AccountController finding. No tests were run.
+
+
+## 19. Second focused action review — 2026-10-25
+
+Added [Action-Level Review — Authorization Administration, Academic Operations & Communications](ACTION_LEVEL_REVIEW_AUTHZ_ACADEMIC_COMMUNICATIONS.md). It covers 12 additional controllers and 142 public action-like signatures: role/menu administration, role-user assignments, promotions, library issue/return, email messages/attachments, notifications, transport/hostel memberships, exam schedules and staff attendance. Priorities include privileged role assignment, cross-tenant relationship checks, cache revocation, transactional academic promotions, circulation concurrency, private attachment access, typed notification targets and scheduling conflicts. All conclusions remain static triage; no runtime/database tests were run and no action is marked closed.
