@@ -1,7 +1,7 @@
 # Repository-Wide Inventory Snapshot — Junction LMS
 
 **Branch:** `work/phase-1-discovery`  
-**Tree SHA observed:** `55bfd27e8caabf31fe5b11f38765fb42569be630`  
+**Tree SHA observed:** `3ccdffd580c43ce70f4fa7bc3acc1b3bb345adc8`  
 **Method:** Git tree metadata inventory; this is not a content audit of every listed file.
 
 ## Purpose
