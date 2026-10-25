@@ -245,3 +245,8 @@ Key confirmed points:
 - Generic repository helpers do not automatically scope by tenant or resource owner; raw-string SQL execution needs call-site tracing.
 - The modern API remains scaffold-only with root and static health endpoints in the inspected Program.cs. Do not represent it as secured or persistence-backed.
 - This is static review only. Audit estimate remains 42%; no tests/build/DB/runtime operations were run.
+
+
+### Project baseline note — 2026-10-25
+
+The endpoint review also cross-checked the project files: legacy `SeekerGateway.csproj` targets .NET Framework 4.5.1 with classic MVC/Web API, EF6 and Identity/OWIN package references; the modern API targets `net10.0`. Treat the former as legacy-only, and verify .NET 10 SDK/runtime and hosting compatibility in the intended environment. Dependency age alone is not a package-specific vulnerability finding. No build, SDK check or dependency scan has been performed.
