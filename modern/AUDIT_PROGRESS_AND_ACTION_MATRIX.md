@@ -342,3 +342,18 @@ Important confirmed mapping details:
 - Mapping-level constraints include several text max lengths; business invariants such as grading ranges, schedule conflicts, fee snapshots and date validity remain unproven by these mapping files.
 
 This is 12/61 mapping files in the current mapping review sequence. No build, tests, HTTP requests, DB access, migrations, catalog queries, merge or deployment were performed. Weighted audit baseline remains **44% complete / 56% remaining**.
+
+
+## Full-file EF6 mapping review — batch 2 (2026-10-25)
+
+Added [Focused Full-File Review — EF6 Mappings Batch 2: Finance, Identity, Library & Hostel](FOCUSED_FULL_FILE_REVIEW_EF6_MAPPINGS_BATCH_2_FINANCE_IDENTITY_LIBRARY.md). Twelve more complete mapping files were read and cross-checked: Expense, Gender, Guardian, GuardianRelation, HostelRoom, HostelType, Income, Invoice, Language, LedgerHead, LibraryBook and LibraryIssueAndReturn.
+
+Key observations:
+- Expense/Income require ledger-head and payment-method references; Income also requires a session. These FKs do not establish tenant/accounting-period alignment, idempotency, settlement or reversals.
+- Invoice requires Student, PaymentMethod is optional, and the mapping does not by itself provide immutable invoice/payment ledger semantics.
+- Guardian requires GuardianRelation and Role; legacy Guardian.Password is mapped with max length 100. Modern credentials must be centralized, and role assignment must be server-controlled.
+- LibraryBook.Price is mapped as a bounded string; target design should use typed monetary values and distinguish catalogue from physical copies when circulation requires it.
+- HostelRoom requires Hostel but mapping does not encode room-number uniqueness or occupancy/capacity rules.
+- LedgerHead has a self-referencing parent; prevent cycles and unsafe mutation/deletion of posted-account references.
+
+Mapping review progress: **24/61** files across batches 1–2. No build, tests, HTTP requests, database access, migrations or catalog queries were performed. Weighted audit baseline remains **44% complete / 56% remaining**.
