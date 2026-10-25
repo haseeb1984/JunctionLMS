@@ -162,3 +162,13 @@ Reviewed the full public action bodies in `EventController`, `HolidayController`
 - Concrete findings documented: unpaged full-table grids, full news body in grid, broad entity binding and EF Modified updates, `ValidateInput(false)`, legacy upload plus client-controlled hidden image path, exception message returned to client, no visible tenant predicate in these action bodies, and publication/audience rules not demonstrated by CRUD methods.
 - This is static review only. Effective inherited authorization, view encoding, reachability, runtime behavior and exploitability remain open. No controller marked closed.
 - This adds evidence but does not change the weighted estimate: **42% complete / 58% remaining**. No build, test, migration or runtime verification was performed.
+
+
+## Additional focused source review — academic structure (2026-10-25)
+
+Reviewed public action signatures and source patterns in ClassRoutine, Classes, Section and Subject controllers. Added [Academic Structure Action-Level Review](ACTION_LEVEL_REVIEW_ACADEMIC_STRUCTURE_CLASSES_SECTIONS_SUBJECTS.md).
+
+- 4 controllers / 65 public signatures inventoried; 26 grid/list helpers across those controllers.
+- Concrete concerns: full-table `ToArray()` grids, student personal data in nested grids, direct ORM entity binding, EF Modified updates, numeric role ID assumptions, related resource lookups by ID, and no visible tenant predicates in these action files. Timetable conflicts and academic relationship invariants need explicit rules.
+- Source static only; inherited authorization and runtime reachability remain open. No action closed and no tests run.
+- Overall weighted estimate remains **42% complete / 58% remaining**; executable verification remains unperformed.
