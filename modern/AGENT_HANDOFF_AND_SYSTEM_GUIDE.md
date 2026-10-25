@@ -1,0 +1,156 @@
+# Junction LMS — Agent Handoff & System Guide
+
+**Purpose:** Single starting point for any future engineer or AI agent. Read this file first, then the linked evidence documents before touching code. It records what is known, what is only suspected, what is decided, and what must happen next so discovery is not restarted from zero.
+
+**Repository:** `haseeb1984/JunctionLMS`  
+**Current discovery branch:** `work/phase-1-discovery`  
+**Foundation branch:** `modern/rebuild-foundation`  
+**Current work is documentation/source discovery only.** Do not merge to `main`, deploy production, connect to production systems, migrate live data, or make production database changes without explicit owner approval.
+
+## 1. Read order — canonical project context
+
+1. [Master System Flow & Functionality Map](MASTER_SYSTEM_FLOW_FUNCTIONALITY_MAP.md) — end-to-end product lifecycle, domains, workflows, target controls and evidence status.
+2. [Phase 1 Discovery & Requirements Register](PHASE_1_DISCOVERY_AND_REQUIREMENTS_REGISTER.md) — discovery findings, requirements and unresolved questions.
+3. [Legacy Controller Inventory](LEGACY_CONTROLLER_INVENTORY.md) — actual inventory of 65 legacy controller files and action-review checklist.
+4. [Identity & Authorization Audit](IDENTITY_AUTHORIZATION_AUDIT.md) — legacy identity, roles, permission concerns and rebuild requirements.
+5. [Tenancy & Data Isolation Audit](TENANCY_AND_DATA_ISOLATION_AUDIT.md) — tenant-boundary requirements and evidence gaps.
+6. [Action-Level Access Review: Identity & People](ACTION_LEVEL_ACCESS_REVIEW_IDENTITY_AND_PEOPLE.md) — source review of account, role, student, guardian and staff actions.
+7. [Action-Level Review: Finance, Documents & Uploads](ACTION_LEVEL_REVIEW_FINANCE_DOCUMENTS_UPLOADS.md) — source review of invoices, assignments, documents and attachments.
+8. [Client Deployment Runbook](CLIENT_DEPLOYMENT_RUNBOOK.md) — environment prerequisites and fresh-install/deployment procedure.
+
+The master map and this guide are indexes, not proof that a feature works. When a document link or status is uncertain, verify the actual file on the current branch. Do not assume a document exists merely because it was proposed in chat.
+
+## 2. Product and architecture decisions already made
+
+- Product name: **Junction LMS**, powered by Junction Systems; website: https://juncsys.com.
+- Strategy: **modern rebuild**, not a legacy framework upgrade. Treat purchased legacy source as a behavior/reference inventory, not the architecture to preserve.
+- Frontend: **React + TypeScript**.
+- Backend: **ASP.NET Core**. .NET 10 is a candidate baseline but must be confirmed against installed SDK, supported hosting and deployment requirements before being locked.
+- Multi-tenancy is core, never an optional module. Tenant identity, tenant-scoped authorization, data isolation and tenant context propagation are required from the start.
+- Branch/Campus Management is an optional advanced feature; do not confuse it with the mandatory tenant boundary.
+- Plug-and-play modules: **only platform Super Admin** chooses module allocation for each customer during configuration. Customer/School Admin cannot enable modules or grant themselves platform privileges. Entitlement must be enforced server-side for APIs, jobs, exports, files and integrations—not only navigation.
+- Distinguish platform-wide module availability, per-tenant allocation/entitlement, runtime module state, and the user's permission to perform actions. Enabling a module cannot activate functionality that has not been implemented and verified.
+- Purchased database/seed records are dummy/sample data. The rebuild starts with a fresh database; no legacy passwords or sample records need migration.
+- SQL Server appears in the legacy source, but modern provider support must be explicitly declared. MySQL/PostgreSQL should be advertised only after provider-specific migrations and integration tests pass. MongoDB is deferred unless a real requirement justifies it.
+- Intended hosting profiles include local/on-prem PC or server, VPS/web hosting, and Azure/cloud. Each profile must be verified independently; do not claim universal hosting compatibility prematurely.
+- File storage should use an abstraction supporting an appropriate local/persistent volume or Azure Blob adapter. Private files must use authorized download endpoints.
+- Keep **school/student fee collection** separate from **Junction SaaS subscription billing**.
+- Modern authentication credentials must be separate from student/staff/guardian profiles. Use framework-supported identity and adaptive password hashing; never store or return plaintext passwords.
+- Do not commit secrets. Use environment variables or a suitable secret manager, least-privilege credentials and rotation procedures.
+- Backups must cover database and files consistently, include off-site copies where required, alerts, retention, restore verification and documented RPO/RTO. A backup on the same server alone is not disaster recovery.
+- Target WCAG 2.2 AA and an appropriately scoped OWASP ASVS security verification baseline. These are targets, not current compliance claims.
+- Verify licensing and written rights before removing legacy attribution, white-labelling or redistributing modified source.
+
+## 3. Legacy system — known source facts
+
+The reference projects include `SeekerGateway.sln`, `SeekerGateway`, `SeekerGateway.Models`, `SeekerGateway.DataAccess` and `SeekerGateway.Repository`. Static inspection identified ASP.NET MVC 5 / .NET Framework 4.5.1, EF 6.2, ASP.NET Identity 1.0, OWIN 3.0.1, older Newtonsoft.Json, Bootstrap and jQuery dependencies. These are legacy facts, not recommended versions for the rebuild.
+
+Inventory counts previously recorded: 65 controller files, 380 Razor views, 61 EF DbSet declarations, 61 explicit mappings, 62 SQL CREATE TABLE declarations including EF migration history, and 91 detected foreign-key constraint additions. Counts are first-pass static scans, not a completed schema parity audit.
+
+Domain source references cover identity/roles, students/guardians/staff, classes/sections/subjects, attendance, assignments, exams/marks/schedules/promotion, invoices/fee heads/income/expenses/payroll, notices/news/notifications, email/attachments, documents, library, transport and hostel. A controller/entity/view is evidence of source presence only; it does not prove an end-to-end working feature.
+
+### Confirmed source-level security/design concerns
+
+These are static-source findings; effective runtime exploitability has not been tested:
+- Legacy `Web.config` contains a hard-coded privileged SQL credential. The secret is intentionally not copied into documentation. If valid or reused, rotate/revoke it and inspect repository history, forks and distributed copies; changing a file does not erase Git history.
+- Legacy account code compares and stores password strings directly; student/staff/guardian grid projections include password fields. The rebuild must not migrate these credentials or expose passwords, hashes, reset tokens or secrets in APIs.
+- The legacy context/schema review did not establish a tenant-aware persistence boundary; no conventional tenant/school/organization/customer ID columns were found in the inspected SQL script. This does not prove no check exists in any other layer. Treat legacy multi-tenant safety as unproven.
+- `User.RoleId` and a `RoleUser` join table are both present; canonical role semantics are unresolved. Choose one explicit modern role-assignment model.
+- Menu permissions and CRUD flags do not constitute API/resource authorization. Base-controller auth/menu code suppresses exceptions in inspected paths, so fail-closed behavior is unproven.
+- Sampled actions use broad entity binding, unbounded `ToArray()` queries and/or raw exception text in responses. Use DTO allowlists, tenant-scoped query services, pagination, safe errors and explicit relationship checks.
+- Upload controllers use a shared `~/Uploads` helper. Its content validation, generated filenames, size limits, malware scanning and download authorization have not been verified.
+- Invoice/status fields do not establish a transaction ledger, idempotent payments, refunds/reversals or reconciliation.
+- Assignment metadata/upload does not establish complete learner submission, resubmission, feedback, grading and progress workflows.
+- Sampled attendance, exams, timetable and promotion actions do not establish duplicate prevention, grading rules, conflict checks, eligibility or transactional bulk processing.
+- Email/message/attachment records do not prove actual provider delivery, recipient authorization, retries or delivery receipts. Notification URLs/resource IDs are not authorization.
+- Legacy debug/error configuration is unsafe as a modern production baseline.
+
+Do not restate any of the above as a proven live exploit or as proof that all other layers lack controls. Trace routes, filters, services and data paths before deciding effective exposure.
+
+## 4. Required modern security and tenant model
+
+Every request must establish a trusted actor and, where applicable, trusted tenant context from authenticated claims/session and server-side tenant membership—not from a client-supplied tenant ID alone. Every tenant-owned read, write, search, report, export, background job, cache entry, file and audit event must preserve that tenant boundary.
+
+For each action, document and enforce:
+- authentication and account/session state;
+- platform role versus tenant role;
+- tenant membership and object ownership/relationship;
+- module entitlement and action permission;
+- allowed request fields and server-side validation;
+- tenant-scoped related-record checks (student/guardian/class/section/session/invoice/document/transport/hostel);
+- response-field allowlist and sensitive-data handling;
+- audit event and safe error behavior.
+
+Guardian access must be limited to linked students and permitted data categories. Knowing an identifier or stored URL is never authorization. Platform Super Admin is the only actor who provisions tenants and allocates modules. Tenant administrators operate only within their own tenant. Fail closed when authorization stores/services fail. Privileged changes, financial actions and access-policy changes need audit history and cache/session invalidation.
+
+## 5. Functional scope map
+
+The product lifecycle is: install/configure environment → first-start health/configuration checks → platform Super Admin provisions tenant and allocates modules → tenant admin configures school and academic setup → users are provisioned → daily school operations → reports/audit → monitoring/backups → restore drills → staged upgrades/releases.
+
+Functional areas to assess and implement according to approved release scope:
+1. Platform administration, tenant lifecycle, module entitlements and audit.
+2. Identity, accounts, roles, permissions, recovery and session lifecycle.
+3. School profile, academic sessions/terms, classes, sections, subjects, rooms and grading setup.
+4. Admissions, student records, guardian links, staff profiles and lifecycle changes.
+5. Attendance, corrections, summaries and timetable conflict management.
+6. Teaching content, assignments, submissions/resubmissions, feedback and progress.
+7. Exams, schedules, marks, moderation, result publication/locking, report cards and promotion.
+8. School fees, invoices, partial payments, receipts, discounts, refunds/reversals and reconciliation.
+9. Income/expenses/payroll only after calculation, approval, period-lock and accounting rules are decided.
+10. Notices/events/news, notification delivery, email/SMS integrations and secure documents.
+11. Optional library, transport, hostel and advanced campus/branch functionality.
+12. Search, pagination, reports/exports, imports, data correction and audit review.
+13. Database/storage adapters, deployment profiles, monitoring, backup/restore and upgrade recovery.
+
+For each workflow capture actor/permission, preconditions, UI/API, validations, persistence changes, file/external side effects, notifications, audit events, failure/retry behavior, reporting impact and acceptance evidence. Do not infer complete workflow coverage from legacy screens.
+
+## 6. Action-level audit status and next work
+
+The current audit is **static source discovery, incomplete; no build or runtime tests claimed**. Existing focused documents cover identity/people and finance/documents/uploads. The controller inventory lists all 65 controller files and prioritizes the remaining action review. Academic actions were inspected in source (student attendance, exam marks, exam schedules, promotion, class routine), but the proposed standalone academic-review document was blocked and must not be described as committed unless checked and confirmed.
+
+Academic requirements surfaced:
+- attendance status, duplicate prevention, corrections and audit history;
+- exam mark limits, eligibility, grading, moderation/publication and locking;
+- timetable teacher/class/room conflicts;
+- promotion eligibility, destination roll uniqueness and transactional bulk behavior;
+- tenant/guardian relationship authorization on every related record.
+
+Continue in this order:
+1. Inspect the actual tree and verify which docs currently exist on this branch.
+2. Complete action-by-action review of remaining accounting/fees/payroll, masters/settings, announcements/events/holidays, hostel, transport, library, notifications/email, reports/exports, delete actions and upload/download endpoints.
+3. Trace global filters, controller inheritance, route configuration, authorization checks, shared upload helpers, repository/service calls and background jobs before concluding whether an action is exposed or safe.
+4. Reconcile SQL schema, EF entities/maps, primary/foreign keys, nullability, indexes/unique constraints and seed dependencies. No database connection or writes are authorized by this audit.
+5. Convert findings into a route → actor/role → module entitlement → tenant/resource scope → input DTO → response fields → side effects → negative tests matrix.
+6. Resolve product-owner decisions before coding: tenant storage model (shared DB with tenant keys vs database per tenant), initial database/hosting profiles, first-release module/persona scope, academic grading/promotion rules, fee/refund/payroll rules, integrations, retention, RPO/RTO, and license/white-label rights.
+7. Only after discovery and architecture gates, implement the complete module slice with persistence, authorization, meaningful module/E2E tests and documentation; do not test every line or create redundant tests.
+8. Run only relevant, justified tests; record exact command, environment, result and evidence. Never state build/test success without executing it.
+
+Critical future negative tests: anonymous access; direct URL/API call without permission; cross-tenant CRUD/search/export/file access; guardian accessing an unlinked student; tenant admin trying to allocate a module or grant platform role; disabled module invoked through API/job/export/file; authorization-store outage; stale permission/session after revocation; upload spoofing; duplicate payment/retry; and database+file restore consistency.
+
+## 7. Product decisions still open
+
+Record a decision and rationale before locking:
+- shared database with tenant keys vs database per tenant;
+- supported initial DB provider(s) and each deployment profile;
+- initial release personas/modules and whether student/guardian self-service or mobile apps are in scope;
+- grading, attendance correction, exam publication, promotion, fees, discounts/refunds, payroll and financial period rules;
+- identity verification and notification/payment/document integrations;
+- retention/deletion/export requirements and applicable customer jurisdictions;
+- RPO/RTO, backup retention and recovery ownership;
+- legal rights to remove attribution, white-label and redistribute.
+
+## 8. Evidence vocabulary and agent rules
+
+Use only these status labels: **Legacy source found**, **Planned**, **Modern demo**, **Implemented—unverified**, **Verified with evidence**, **Decision required**, **Out of scope**, **Not assessed**, **Exception accepted**. A menu item, controller, entity, table or UI mock is never enough to mark a feature complete.
+
+Every future agent must:
+- read this guide and linked documents first; inspect only the unresolved areas rather than restarting the full audit;
+- verify the current branch, working tree and document contents before editing;
+- update this guide, master map, requirements register, relevant domain audit, deployment runbook and change/release log when decisions or findings change;
+- record source path + symbol, exact scope, confidence, unanswered questions and required evidence;
+- distinguish source observation from runtime verification; do not hallucinate missing features or claim tests that were not run;
+- avoid production data, secrets, unnecessary tests and unrelated changes;
+- never merge to `main` or deploy production without explicit owner approval;
+- keep this guide as the canonical handoff index and preserve links to detailed evidence rather than duplicating conflicting versions.
+
+**Last recorded discovery state:** 2026-10-25. Re-check current branch/commit and actual file existence before relying on any status in this guide.
