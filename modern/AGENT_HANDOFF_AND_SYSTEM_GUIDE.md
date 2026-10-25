@@ -16,14 +16,15 @@ The discovery branch currently contains premature, unverified tenant-context/mod
 ## 1. Read order — canonical project context
 
 1. [**System Analysis & Rebuild Blueprint — read this first**](SYSTEM_ANALYSIS_AND_REBUILD_BLUEPRINT.md) — consolidated source facts, current scaffold reality, owner-approved decisions, known risks, open questions, completion gates and implementation order. This is the canonical handoff; use the documents below as supporting evidence rather than restarting discovery.
-2. [Master System Flow & Functionality Map](MASTER_SYSTEM_FLOW_FUNCTIONALITY_MAP.md) — end-to-end product lifecycle, domains, workflows, target controls and evidence status.
-3. [Phase 1 Discovery & Requirements Register](PHASE_1_DISCOVERY_AND_REQUIREMENTS_REGISTER.md) — discovery findings, requirements and unresolved questions.
-4. [Legacy Controller Inventory](LEGACY_CONTROLLER_INVENTORY.md) — actual inventory of 65 legacy controller files and action-review checklist.
-5. [Identity & Authorization Audit](IDENTITY_AUTHORIZATION_AUDIT.md) — legacy identity, roles, permission concerns and rebuild requirements.
-6. [Tenancy & Data Isolation Audit](TENANCY_AND_DATA_ISOLATION_AUDIT.md) — tenant-boundary requirements and evidence gaps.
-7. [Action-Level Access Review: Identity & People](ACTION_LEVEL_ACCESS_REVIEW_IDENTITY_AND_PEOPLE.md) — source review of account, role, student, guardian and staff actions.
-8. [Action-Level Review: Finance, Documents & Uploads](ACTION_LEVEL_REVIEW_FINANCE_DOCUMENTS_UPLOADS.md) — source review of invoices, assignments, documents and attachments.
-9. [Client Deployment Runbook](CLIENT_DEPLOYMENT_RUNBOOK.md) — environment prerequisites and fresh-install/deployment procedure.
+2. [Repository-Wide Inventory Snapshot](REPOSITORY_WIDE_INVENTORY_SNAPSHOT.md) — latest tree SHA, file counts, source areas and inventory discrepancies.
+3. [Master System Flow & Functionality Map](MASTER_SYSTEM_FLOW_FUNCTIONALITY_MAP.md) — end-to-end product lifecycle, domains, workflows, target controls and evidence status.
+4. [Phase 1 Discovery & Requirements Register](PHASE_1_DISCOVERY_AND_REQUIREMENTS_REGISTER.md) — discovery findings, requirements and unresolved questions.
+5. [Legacy Controller Inventory](LEGACY_CONTROLLER_INVENTORY.md) — actual inventory of 65 legacy controller files and action-review checklist.
+6. [Identity & Authorization Audit](IDENTITY_AUTHORIZATION_AUDIT.md) — legacy identity, roles, permission concerns and rebuild requirements.
+7. [Tenancy & Data Isolation Audit](TENANCY_AND_DATA_ISOLATION_AUDIT.md) — tenant-boundary requirements and evidence gaps.
+8. [Action-Level Access Review: Identity & People](ACTION_LEVEL_ACCESS_REVIEW_IDENTITY_AND_PEOPLE.md) — source review of account, role, student, guardian and staff actions.
+9. [Action-Level Review: Finance, Documents & Uploads](ACTION_LEVEL_REVIEW_FINANCE_DOCUMENTS_UPLOADS.md) — source review of invoices, assignments, documents and attachments.
+10. [Client Deployment Runbook](CLIENT_DEPLOYMENT_RUNBOOK.md) — environment prerequisites and fresh-install/deployment procedure.
 
 The master map and this guide are indexes, not proof that a feature works. When a document link or status is uncertain, verify the actual file on the current branch. Do not assume a document exists merely because it was proposed in chat.
 
