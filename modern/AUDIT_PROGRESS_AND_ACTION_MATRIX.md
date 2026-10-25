@@ -131,3 +131,8 @@ Current baseline: **42% complete; 58% remains**. This is a weighted planning est
 ## Latest continuation update (2026-10-25)
 
 A separate [Focused Action Inventory — High-Risk Legacy MVC Controllers](FOCUSED_ACTION_INVENTORY_HIGH_RISK_CONTROLLERS.md) now lists **155 public action-like signatures across 12 controllers** and records nearby HTTP/anti-forgery attributes plus limited static class-level scans. This improves endpoint inventory visibility, but does not close action-level review: route inheritance, effective policies, query ownership, module entitlement, DTO allowlists and negative-test evidence remain open. The weighted overall estimate stays **42%** until workstream completion criteria are evidenced; do not raise the percentage merely because more signatures were enumerated.
+
+
+## Continuation update — 2026-10-25 (second focused review)
+
+Added [Action-Level Review — Authorization Administration, Academic Operations & Communications](ACTION_LEVEL_REVIEW_AUTHZ_ACADEMIC_COMMUNICATIONS.md): 12 additional controllers, 142 public action-like signatures catalogued, with prioritized design requirements and negative-test cases. This extends source inventory and risk analysis but does not close the action-level workstream: every action remains open for full call-path, tenant/resource policy, module entitlement and test evidence. The weighted estimate remains **42% complete** pending exit-criteria evidence; no build or runtime tests were run.
