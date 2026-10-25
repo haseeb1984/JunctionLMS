@@ -126,3 +126,8 @@ Current baseline: **42% complete; 58% remains**. This is a weighted planning est
 - No production DB access/writes, production deployment or merge to `main`.
 - Legacy SQL sample inserts are dummy data and are not a migration source.
 - Static source patterns do not alone establish exploitability or absence of protections elsewhere.
+
+
+## Latest continuation update (2026-10-25)
+
+A separate [Focused Action Inventory — High-Risk Legacy MVC Controllers](FOCUSED_ACTION_INVENTORY_HIGH_RISK_CONTROLLERS.md) now lists **155 public action-like signatures across 12 controllers** and records nearby HTTP/anti-forgery attributes plus limited static class-level scans. This improves endpoint inventory visibility, but does not close action-level review: route inheritance, effective policies, query ownership, module entitlement, DTO allowlists and negative-test evidence remain open. The weighted overall estimate stays **42%** until workstream completion criteria are evidenced; do not raise the percentage merely because more signatures were enumerated.
