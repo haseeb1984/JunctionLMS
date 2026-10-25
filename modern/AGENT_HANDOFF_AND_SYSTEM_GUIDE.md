@@ -257,3 +257,8 @@ The endpoint review also cross-checked the project files: legacy `SeekerGateway.
 Read the repository base/interface and focused action bodies in `EmailMessageController`, `EmailMemberController`, `StudentAttendanceController`, and `ExamMarkController`. See [Action-Level Review: Email, Attendance, Exam, Repository](ACTION_LEVEL_REVIEW_EMAIL_ATTENDANCE_EXAM_REPOSITORY.md) for detailed source findings and modernization controls.
 
 Do not infer confirmed runtime vulnerabilities from these source patterns alone. Inherited authorization, database constraints, and remaining call sites need inspection. The raw SQL helper's call sites have **not** yet been fully enumerated. No build, tests, HTTP requests or DB operations were run; overall estimate remains 42%.
+
+
+## Latest continuation — uploads, finance and staff attendance
+
+Added [Action-Level Review: Uploads, Finance and Staff Attendance](ACTION_LEVEL_REVIEW_UPLOADS_FINANCE_STAFF_ATTENDANCE.md). It records the inspected legacy upload patterns, hidden file-reference risk, full-table document/attachment grids, financial CRUD design gaps requiring verification, and staff attendance business-rule requirements. The upload helper implementation and all file-serving/download routes are still open; do not infer exploitability from source patterns alone. No build/tests/HTTP/database operations were performed. Audit estimate remains 42%.
