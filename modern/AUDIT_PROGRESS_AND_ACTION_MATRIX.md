@@ -428,3 +428,17 @@ Key findings:
 - Legacy repository project targets .NET Framework 4.5.1 and EF6/SQL Server.
 
 No build, tests, HTTP/runtime trace, database operation or exploit attempt was performed. Weighted overall audit baseline remains 44% complete / 56% remaining.
+
+
+## MVC/Web API bootstrap and effective configuration review (2026-10-25)
+
+Added [Focused Full-File Review — MVC/Web API Bootstrap and Web.config](FOCUSED_FULL_FILE_REVIEW_MVC_WEBAPI_BOOTSTRAP_AND_WEB_CONFIG.md). Complete reads covered MVC/Web API route registration, OWIN startup/auth, Global.asax, web project/package manifest and Web.config.
+
+Key findings:
+- Both MVC conventional routes and Web API conventional/attribute routes exist; MVC filename inventory alone cannot prove the API endpoint surface is complete.
+- OWIN cookie auth is configured, but startup itself does not establish global API authorization or trusted tenant-resolution policy. MVC global filters previously inspected include HandleError rather than global authorization; per-endpoint protection remains to be inventoried.
+- Web.config has source-controlled privileged SQL credentials (secret intentionally omitted here), debug enabled, customErrors off and Full trust. Rotate/review any live or reused credentials; remove secrets from code/history and harden production configuration.
+- Project targets .NET Framework 4.5.1 and uses legacy MVC/Web API/Identity/OWIN/EF packages. The csproj has two Newtonsoft.Json reference HintPaths (6.0.4 and 5.0.6), while packages.config declares 6.0.4; actual resolution requires build verification.
+- SQL Server provider is configured; no provider-neutral MySQL/PostgreSQL support is established.
+
+No build, restore, advisory scan, HTTP/runtime test or DB operation was performed. Overall weighted audit baseline remains 44% complete / 56% remaining.
