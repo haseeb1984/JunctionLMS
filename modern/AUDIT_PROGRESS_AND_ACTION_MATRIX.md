@@ -537,3 +537,19 @@ Key findings:
 - Class fee fields are not a substitute for student-specific fee assessment/invoices/ledger.
 
 No build, tests, HTTP/runtime verification, file upload tests or DB operations were performed. Overall weighted audit baseline remains 44% complete / 56% remaining.
+
+
+## Complete module review — Examinations, Results & Promotion (2026-10-25)
+
+Added [Full Module Review — Examinations, Results & Promotion](FULL_MODULE_REVIEW_EXAMINATIONS_RESULTS_PROMOTION.md). Complete-file review covered CertificateType, ExamAttendance, ExamMark, ExamSchedule, ExamSuggestion, ExamTerm and Promotion controllers.
+
+Key findings:
+- ExamTerm child grids filter by supplied term ID but do not visibly validate tenant/resource ownership.
+- ExamSchedule CRUD does not visibly enforce time range, room/class/subject consistency or collision prevention.
+- ExamMark accepts entity fields for maximum/obtained mark and grade; range validation, server-side grade calculation, versioned grading policy, finalization lock and correction audit are not established by the controller.
+- ExamAttendance uses Boolean IsPresent; duplicate prevention and correction audit are not established.
+- Promotion does not visibly verify source student/session/class, exam-mark consistency, destination class/section or unique destination roll number, nor does the controller show an atomic enrollment update.
+- CertificateType accepts rich text and a client-controlled hidden background filename; safe rendering and upload validation require view/helper review.
+- Common issues: unbounded grids, direct EF entity binding, full-entity Modified writes, physical deletes, raw exception text.
+
+No build, tests, HTTP/runtime checks or DB operations were performed. Keep overall weighted audit estimate at 44% until the full evidence rubric is recalculated; controller/report counts alone must not be substituted for weighted audit completion.
