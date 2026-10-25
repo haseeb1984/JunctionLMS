@@ -269,3 +269,18 @@ This is a 20-file batch, not closure of all 61 mappings. No DB catalog query, mi
 - [Academic/finance/facilities mappings review](FOCUSED_FULL_FILE_REVIEW_EF6_MAPPINGS_ACADEMIC_FINANCE_FACILITIES.md): remaining 41 mapping files.
 - Combined coverage: all **61/61** files in `SeekerGateway.DataAccess/Maping/` have received focused full-file static inspection. This closes the mapping-file reading inventory, not actual SQL catalog/migration semantics, domain model validation, controller authorization or runtime verification.
 - Static source/schema workstream estimate moved from 85% to 90% based on closure of this inventory; action-level evidence remains 35%, runtime/build/database/recovery verification remains 0%. Weighted total = 35%×90% + 35%×35% + 30%×0% = 43.75%, displayed as 44%.
+
+
+## Full-file review — domain models batch 1 (2026-10-25)
+
+Added [Focused Full-File Review — Domain Models Batch 1](FOCUSED_FULL_FILE_REVIEW_DOMAIN_MODELS_BATCH_1.md). Twenty complete model files were read: identity/people, roles/menu permissions, tenant school settings, classes/routines/assignments/certificate templates, invoice/income/expense/payroll, student attendance and email recipients/attachments.
+
+Evidence-based conclusions:
+- Legacy User, Student and Guardian model classes contain Password fields; modern identity credentials must be centralized and excluded from profile DTOs.
+- User has RoleId and a RoleUser collection; RoleUser is a separate user-role join, so target authorization needs one canonical role assignment model.
+- AppSetting has school-level configuration but no TenantId property in this class; modern tenant-owned configuration needs explicit tenant association.
+- Attendance uses nullable IsPresent without a richer status/business key in this model; academic and finance invariants need explicit domain validation, constraints and transactional handling.
+- Invoice and payroll model properties do not by themselves establish immutable transaction history, idempotency, reconciliation or audited reversals.
+- Menu metadata, certificate templates, school footer and stored file URLs are untrusted content/resource references, not safe HTML or authorization.
+
+This is 20 model files, not all 62 model files or a closed controller audit. No build, test, HTTP, database or migration work was performed. The weighted overall estimate remains **44% complete / 56% remaining**: static discovery/schema 90% of 35%; action-level evidence 35% of 35%; executable verification 0% of 30%. Historical entries above retain their original as-of snapshots; this is the latest baseline.
