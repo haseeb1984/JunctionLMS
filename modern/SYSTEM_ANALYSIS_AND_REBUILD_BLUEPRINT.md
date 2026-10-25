@@ -566,3 +566,17 @@ Key findings:
 - The .resx contains generated compressed target-model metadata and dbo default schema, not an independently executable migration or proof of application.
 
 No build, restore, vulnerability scan, database connection or migration was performed. Overall weighted audit baseline remains 44% complete / 56% remaining.
+
+
+## Legacy repository abstraction full-file review (2026-10-25)
+
+Added [Focused Full-File Review — Legacy Repository Abstraction](FOCUSED_FULL_FILE_REVIEW_LEGACY_REPOSITORY_ABSTRACTION.md). Complete reads covered BaseRepository, IBaseRepository, project/config/package files, AssemblyInfo and repository notes.
+
+Key findings:
+- Repository notes say this generic repository is optional/not currently used; confirm audited-branch call sites before assuming it is a live universal access path.
+- GetAll/GetAllCustom/GetAllIncluding/GetById provide no built-in tenant/resource authorization scope.
+- Edit(T entity) marks the full entity Modified, which is risky when combined with direct client entity binding.
+- ExecuteSqlQuery(string sql) uses SQL Server SqlCommand with no parameter API at this boundary; injection depends on upstream call sites, which still require tracing. Connection/command cleanup is not exception-safe.
+- Legacy repository project targets .NET Framework 4.5.1 and EF6/SQL Server.
+
+No build, tests, HTTP/runtime trace, database operation or exploit attempt was performed. Weighted overall audit baseline remains 44% complete / 56% remaining.
