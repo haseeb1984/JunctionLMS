@@ -15,7 +15,7 @@ The discovery branch currently contains premature, unverified tenant-context/mod
 
 ## 1. Read order — canonical project context
 
-Owner scope correction: audit first-party project source/configuration and actual code paths only. Skip `.vs/`, IDE cache/state, package binaries, generated output and bulk third-party assets unless directly relevant to a code path. See `REPOSITORY_WIDE_INVENTORY_SNAPSHOT.md` for the corrected inventory and source/vendor distinction. Read `FOCUSED_FULL_FILE_REVIEW_MODERN_FRONTEND_API_SCAFFOLD.md` for the current React demo and API scaffold status.
+Owner scope correction: audit first-party project source/configuration and actual code paths only. Skip `.vs/`, IDE cache/state, package binaries, generated output and bulk third-party assets unless directly relevant to a code path. See `REPOSITORY_WIDE_INVENTORY_SNAPSHOT.md` for the corrected inventory and source/vendor distinction. Read `FOCUSED_FULL_FILE_REVIEW_MODERN_FRONTEND_API_SCAFFOLD.md` for the current React demo and API scaffold status, and `FOCUSED_VIEW_REVIEW_AUTH_LAYOUT_DATA_GRIDS.md` for high-risk Razor layout/auth/data-grid observations. and actual code paths only. Skip `.vs/`, IDE cache/state, package binaries, generated output and bulk third-party assets unless directly relevant to a code path. See `REPOSITORY_WIDE_INVENTORY_SNAPSHOT.md` for the corrected inventory and source/vendor distinction. Read `FOCUSED_FULL_FILE_REVIEW_MODERN_FRONTEND_API_SCAFFOLD.md` for the current React demo and API scaffold status.
 
 New static review: [Masters, Settings & Dashboard](FULL_MODULE_REVIEW_MASTERS_SETTINGS_DASHBOARD.md) documents tenant-global configuration risks, generic settings exposure, salary/grade/session invariants, and unscoped dashboard aggregates.
 
