@@ -168,3 +168,8 @@ New source-review record: [Legacy Authorization and Routing Trace](LEGACY_AUTHOR
 
 
 The authorization trace was subsequently extended to include `Env.GetUserInfo` claim parsing, fixed-key DES `Encrypt/Decrypt` helpers, Web API route registration, and OWIN startup. Call sites for the DES helper and the full `ConfigureAuth`/Web API pipeline remain to be inventoried; no runtime conclusion has been made.
+
+
+## 11. Latest login/session review
+
+New source-review record: [Action-Level Review: Login, Registration and Sessions](ACTION_LEVEL_REVIEW_LOGIN_REGISTRATION_SESSIONS.md). It documents the inspected login's plaintext-style password comparison, registration's direct password assignment/fixed role ID, GET sign-out, and OWIN cookie configuration gaps. These are source observations; effective runtime exposure and exact role-link persistence remain unverified. The repository code-search index returned no results for `Env.Encrypt`/`Env.Decrypt` call sites, which is not proof that no call sites exist. Perform a complete local source search when a checkout is available. No tests were run.
