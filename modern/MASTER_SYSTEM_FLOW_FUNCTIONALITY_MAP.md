@@ -362,3 +362,37 @@ Targeted EF6 mapping reads show credentials embedded in both `User` and `Student
 The legacy `MenuPermission` mapping permits optional menu/user links while requiring a role and cascading on role deletion. Effective permission precedence and nullable-record behavior need explicit definition and negative tests. The `Invoice` mapping links a student and optional payment method and stores status/fee-head text; it does not by itself establish a payment ledger, idempotent settlement, tenant ownership or immutable financial audit history.
 
 No runtime tests or live database operations were performed. Modern design gate: tenant-scoped resource access, one role model, identity-only credentials, explicit invoice/payment states and audited/idempotent settlement.
+
+## Controller/domain spot-audit — second and third passes (static source only)
+
+This section records additional source-level findings from targeted controller reads. It is not an exhaustive route inventory, and no endpoint was exercised. Where inherited authorization, filters, service-layer checks or runtime routing have not been traced, the finding is explicitly limited to the inspected action/source.
+
+### People, attendance, exams and communications
+
+- **Guardian records:** the inspected guardian grid projection includes a `Password` property. Do not expose credentials or hashes from any modern list/detail endpoint. Guardian access must be relationship-scoped to the linked student and permitted data categories; knowing a student or guardian ID is not authorization.
+- **Visitor records:** the grid includes visitor identity/contact/origin, person to meet, reason and visit date. Define least-privilege visibility, retention and access auditing for reception/security and management roles.
+- **Exam attendance:** the grid links student, term and subject with a present flag. Define valid assessment eligibility, tenant/class enrolment checks, duplicate prevention, correction/locking and audit semantics.
+- **Exam suggestions:** title, term, class, subject, suggestion and note fields are present. Specify intended audience, draft/published state, content sanitization and visibility rules.
+- **Notices and news:** source records include publish dates, role targeting/details and image/text fields. A record alone does not establish scheduling, delivery, read tracking or secure media handling. Define publication state, audience resolution, tenant scope, safe rich-text/media handling and delivery evidence.
+- **Notifications:** the inspected notification grid contains a table name, table ID, details and process URL. Treat these as untrusted references, not authorization. Use typed resource identifiers, re-authorize access when opened, avoid sensitive payloads in notification text, and record delivery/read/failure only where actually implemented.
+- **Assignments:** source confirms assignment metadata and an upload path, but the sampled source does not establish a complete student submission, resubmission, feedback, grading and progress workflow. Treat those as requirements to implement/verify rather than claiming they already exist.
+
+### Finance, configuration and documents
+
+- **Fee heads:** a name, amount and note are present. Decide whether amounts are defaults or binding charges, how effective dates work, and how issued invoices preserve historical charge/discount snapshots.
+- **Payroll and salary payments:** source exposes salary grade, base pay, allowances, deductions, gross/net, overtime, bonus, penalty, month and payment method, with an expense-ledger relationship. Calculations, period locking, approvals, settlement/reversal and accounting treatment require explicit rules and server-side recomputation.
+- **Expenses:** records include ledger head, payment method, amount, date, running year and note. Enforce tenant-scoped valid references, period/closing rules, approval thresholds and audited correction/reversal rather than silently editing posted transactions.
+- **Promotion:** source links student, source/destination session and class, destination section/roll and an exam remark. Define eligibility, destination roll uniqueness, atomic bulk processing, failure recovery and an immutable promotion history.
+- **Exam schedules:** term/class/subject/date/time/room fields are present. Validate start/end order, duration, room and teacher/resource conflicts, enrolment/tenant scope and concurrent schedule edits.
+- **My documents:** source includes optional user/student links, title, file name/extension/size. Enforce owner/tenant checks on upload, metadata, download and delete; validate content rather than trusting extensions; use storage abstraction, safe generated storage keys, size limits, scanning policy and retention controls.
+- **School settings:** the inspected app-setting source includes school name/contact, currency/language, logo, academic year/location and social links. Separate tenant-editable school configuration from platform-only configuration and secrets. Generic settings tables must never serve as a secret vault.
+- **Library/transport/email path discovery:** some initially guessed controller paths did not resolve. That is a path-discovery limitation, not evidence that those capabilities are absent. Their actual filenames and relevant action implementations remain to be located before any completeness statement.
+
+### Cross-cutting implementation constraints
+
+1. Build the remaining route/action inventory from the actual repository tree and trace inherited base-controller filters, attributes, service checks and route configuration before assigning endpoint exposure status.
+2. For every route, record HTTP verb/route, authentication requirement, platform-vs-tenant actor, module entitlement, resource-level permission, tenant predicate, request DTO, response fields, side effects and negative test evidence.
+3. Avoid entity binding for write endpoints and broad unbounded grid queries. Use allow-listed DTOs, server-side relationship validation, pagination, sorting/filter allowlists and tenant-scoped query services.
+4. A module entitlement check must cover direct API calls, scheduled/background work, exports, files and integrations. Hiding a navigation item is not a control.
+5. Treat stored notification URLs, uploaded filenames, file extensions, role IDs and client-supplied tenant IDs as untrusted input. Authorize the target resource on every access.
+6. No build, endpoint test, database connection, migration, deployment or live-data operation was performed for these observations. The audit status remains **static source review; behavior unverified**.
