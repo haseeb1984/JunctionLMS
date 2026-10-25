@@ -505,3 +505,16 @@ GuardianController.GetGrid explicitly includes Guardian.Password in its projecte
 - Role-targeted notice delivery must check tenant, publication state, audience, and individual/resource permissions on the server; hiding a link is not access control.
 - Generic key/value settings are a potential privilege boundary. Module allocation and platform-wide configuration remain Super Admin responsibilities; school administrators cannot grant modules or change platform security settings.
 - Retention, export and audit requirements apply to visitor logs, family data, student documents, exam records and finance records. Retention periods and local legal requirements remain product decisions to confirm, not assumptions made by this audit.
+
+
+## Optional operations and communications — evidence status refinement
+
+**Evidence reviewed:** HostelController, NotificationController and related previously inventoried model/controller directories. Static source review only; controller path/name mismatches in this repository mean some controller files were not found at the expected paths, so no claims are made about their action implementations without matching source evidence.
+
+- Hostel controller exposes a grid for hostel name/type, address and contact details. This confirms a hostel master-data surface, not a complete accommodation workflow. Room occupancy, capacity enforcement, student allocation, move-out, fees, safeguarding and tenant ownership require model/view/action review.
+- Notification controller exposes notification records with table name, table ID, details and a process URL. A stored notification row does not prove delivery, authorization or safe deep-link behavior. Modern notifications should reference typed domain events/resources, enforce authorization again when opened, avoid exposing sensitive details in payloads, and track delivery/read/failure state only where the product requires it.
+- The legacy project has email-related controller/model areas, but expected controller paths for message/attachment files did not resolve in this branch. Their actual endpoints and delivery behavior remain unverified; do not infer email delivery, attachment security or notification-provider support from folder names.
+- Library, transport and hostel module names indicate potential domain areas, but inventory alone is not evidence of end-to-end workflows. Each optional module needs explicit entitlements, data model, authorized actions, failure behavior and acceptance journeys before being marked complete.
+- Optional modules must be safe when disabled: API calls, background work, navigation, exports, files and integrations must all respect the tenant entitlement. Hiding a menu entry is insufficient. Re-enabling a module must restore only implemented, configured functionality and must not bypass authorization or data migration checks.
+
+**Evidence limitation:** Static reads of individual controllers are partial samples. The complete route table, all HTTP verbs, global filters, inherited controller behavior, views, file download routes, background jobs and runtime authorization still need a systematic pass. Findings should be marked confirmed, suspected or not verified rather than presented as runtime conclusions.
