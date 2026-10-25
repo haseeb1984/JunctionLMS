@@ -399,3 +399,17 @@ Key observations:
 - LedgerHead has a self-referencing parent; prevent cycles and unsafe mutation/deletion of posted-account references.
 
 Mapping review progress: **24/61** files across batches 1–2. No build, tests, HTTP requests, database access, migrations or catalog queries were performed. Weighted audit baseline remains **44% complete / 56% remaining**.
+
+
+## Full-file EF6 mapping review — batch 3 (2026-10-25)
+
+Added [Focused Full-File Review — EF6 Mappings Batch 3: Permissions, Documents, Promotion](FOCUSED_FULL_FILE_REVIEW_EF6_MAPPINGS_BATCH_3_PERMISSIONS_DOCUMENTS_PROMOTION.md). Twelve complete mapping files reviewed: LibraryMember, MDay, Menu, MenuPermission, MyDocument, News, Notice, Notification, PaymentMethod, Promotion, Role and RoleUser.
+
+Important findings:
+- LibraryMember and MyDocument each have optional User and Student FKs but no invariant in the mapping requiring exactly one owner; confirm SQL constraints and enforce the intended owner rule in the modern model.
+- MenuPermission requires Role and cascades on role deletion; RoleUser cascades on role and user deletion. Menu metadata is not complete authorization enforcement. Legacy direct role fields plus RoleUser join still need canonical semantics.
+- Notification stores table-name/resource-like and URL fields; a stored URL is not access authorization. Modern design should use typed references and authorize when opened.
+- Promotion has required student/session/class/section/exam-mark relationships, but these FKs alone do not guarantee cross-record consistency or unique destination roll numbers.
+- News/Notice mappings do not themselves establish tenant audience, publication workflow or recipient-level authorization.
+
+Mapping review progress: **36/61** across batches 1–3. No build, tests, HTTP calls, database operations or migrations have been run. Weighted audit baseline remains **44% complete / 56% remaining**.
