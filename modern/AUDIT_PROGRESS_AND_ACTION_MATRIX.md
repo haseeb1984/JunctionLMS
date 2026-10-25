@@ -180,3 +180,8 @@ Reviewed public action signatures and source patterns in ClassRoutine, Classes, 
 - Added [Library and Visitor Register Action Review](ACTION_LEVEL_REVIEW_LIBRARY_AND_VISITOR_REGISTER.md), covering 35 public action signatures across LibraryBook, LibraryMember and Visitor controllers.
 - New concrete items: library cover uploads accept a hidden client-provided image path, library circulation child-grid authorization/concurrency must be explicit, and visitor grids include personal contact/visit details requiring strict access and retention.
 - All items are static evidence; no action marked closed, no build or runtime tests run. Weighted estimate remains **42% complete / 58% remaining** pending evidence-based recalculation.
+
+
+## Additional source review — transport and hostel (2026-10-25)
+
+Added `ACTION_REVIEW_TRANSPORT_HOSTEL.md` after reviewing four controller files: TransportRoute (12 signatures), TransportVehicle (11), Hostel (12), HostelMember (11), total 46 signatures. Static concerns include broad entity binding, EF Modified updates, full-table grids, exception-text responses, and unproven tenant scoping/relationship authorization. Business rules such as capacity, occupancy and expiry alerts are recorded as owner decisions rather than invented requirements. Runtime tests remain unrun; no actions closed. Overall estimate remains 42% complete / 58% remaining.
