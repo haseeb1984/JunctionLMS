@@ -9,14 +9,15 @@
 
 ## 1. Read order — canonical project context
 
-1. [Master System Flow & Functionality Map](MASTER_SYSTEM_FLOW_FUNCTIONALITY_MAP.md) — end-to-end product lifecycle, domains, workflows, target controls and evidence status.
-2. [Phase 1 Discovery & Requirements Register](PHASE_1_DISCOVERY_AND_REQUIREMENTS_REGISTER.md) — discovery findings, requirements and unresolved questions.
-3. [Legacy Controller Inventory](LEGACY_CONTROLLER_INVENTORY.md) — actual inventory of 65 legacy controller files and action-review checklist.
-4. [Identity & Authorization Audit](IDENTITY_AUTHORIZATION_AUDIT.md) — legacy identity, roles, permission concerns and rebuild requirements.
-5. [Tenancy & Data Isolation Audit](TENANCY_AND_DATA_ISOLATION_AUDIT.md) — tenant-boundary requirements and evidence gaps.
-6. [Action-Level Access Review: Identity & People](ACTION_LEVEL_ACCESS_REVIEW_IDENTITY_AND_PEOPLE.md) — source review of account, role, student, guardian and staff actions.
-7. [Action-Level Review: Finance, Documents & Uploads](ACTION_LEVEL_REVIEW_FINANCE_DOCUMENTS_UPLOADS.md) — source review of invoices, assignments, documents and attachments.
-8. [Client Deployment Runbook](CLIENT_DEPLOYMENT_RUNBOOK.md) — environment prerequisites and fresh-install/deployment procedure.
+1. [**System Analysis & Rebuild Blueprint — read this first**](SYSTEM_ANALYSIS_AND_REBUILD_BLUEPRINT.md) — consolidated source facts, current scaffold reality, owner-approved decisions, known risks, open questions, completion gates and implementation order. This is the canonical handoff; use the documents below as supporting evidence rather than restarting discovery.
+2. [Master System Flow & Functionality Map](MASTER_SYSTEM_FLOW_FUNCTIONALITY_MAP.md) — end-to-end product lifecycle, domains, workflows, target controls and evidence status.
+3. [Phase 1 Discovery & Requirements Register](PHASE_1_DISCOVERY_AND_REQUIREMENTS_REGISTER.md) — discovery findings, requirements and unresolved questions.
+4. [Legacy Controller Inventory](LEGACY_CONTROLLER_INVENTORY.md) — actual inventory of 65 legacy controller files and action-review checklist.
+5. [Identity & Authorization Audit](IDENTITY_AUTHORIZATION_AUDIT.md) — legacy identity, roles, permission concerns and rebuild requirements.
+6. [Tenancy & Data Isolation Audit](TENANCY_AND_DATA_ISOLATION_AUDIT.md) — tenant-boundary requirements and evidence gaps.
+7. [Action-Level Access Review: Identity & People](ACTION_LEVEL_ACCESS_REVIEW_IDENTITY_AND_PEOPLE.md) — source review of account, role, student, guardian and staff actions.
+8. [Action-Level Review: Finance, Documents & Uploads](ACTION_LEVEL_REVIEW_FINANCE_DOCUMENTS_UPLOADS.md) — source review of invoices, assignments, documents and attachments.
+9. [Client Deployment Runbook](CLIENT_DEPLOYMENT_RUNBOOK.md) — environment prerequisites and fresh-install/deployment procedure.
 
 The master map and this guide are indexes, not proof that a feature works. When a document link or status is uncertain, verify the actual file on the current branch. Do not assume a document exists merely because it was proposed in chat.
 
@@ -222,3 +223,8 @@ Added [Focused Action Inventory — High-Risk Legacy MVC Controllers](FOCUSED_AC
 ## 19. Second focused action review — 2026-10-25
 
 Added [Action-Level Review — Authorization Administration, Academic Operations & Communications](ACTION_LEVEL_REVIEW_AUTHZ_ACADEMIC_COMMUNICATIONS.md). It covers 12 additional controllers and 142 public action-like signatures: role/menu administration, role-user assignments, promotions, library issue/return, email messages/attachments, notifications, transport/hostel memberships, exam schedules and staff attendance. Priorities include privileged role assignment, cross-tenant relationship checks, cache revocation, transactional academic promotions, circulation concurrency, private attachment access, typed notification targets and scheduling conflicts. All conclusions remain static triage; no runtime/database tests were run and no action is marked closed.
+
+
+## Canonical analysis handoff update (2026-10-25)
+
+The consolidated [System Analysis & Rebuild Blueprint](SYSTEM_ANALYSIS_AND_REBUILD_BLUEPRINT.md) is now the first-read document for all future agents. It records actual legacy and modern scaffold state, owner-approved decisions, source-level risks, module/tenant architecture, provider and hosting constraints, open business decisions, test gates and the ordered implementation plan. It explicitly states that analysis is not yet 100% complete and that the modern API is still a scaffold and the UI still demo/in-memory. Do not report the blueprint's creation as completion of source review or runtime verification.
