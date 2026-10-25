@@ -299,3 +299,19 @@ Key evidence-based requirements:
 - Lookup models require an explicit decision about platform-global versus tenant-configurable ownership.
 
 This is a further 16-file batch, not closure of all model classes or related controllers. No build, test, HTTP, database or migration work was performed. Weighted audit baseline remains **44% complete / 56% remaining**; runtime verification remains 0%. Historical status entries retain their original as-of snapshots.
+
+
+## Full-file review — domain models batch 3 (2026-10-25)
+
+Added [Focused Full-File Review — Domain Models Batch 3](FOCUSED_FULL_FILE_REVIEW_DOMAIN_MODELS_BATCH_3.md). Twenty-two complete model files were reviewed in this batch (Income/Invoice were re-read for cross-check and are not new-file count): library book/member/circulation, documents, notifications, news/notices, ledger/payment methods/payroll grades, academic session/subject/section/syllabus/promotion, generic settings and transport.
+
+Key cross-file requirements:
+- Library title/catalogue and physical copies must be distinguished if copy-level circulation is required; issue/return must be transactional and prevent concurrent duplicate issue.
+- Document and notification URL fields are references, not authorization. Use private storage, typed resource IDs and relationship/tenant-aware checks.
+- News/notice need tenant-scoped audience and explicit publication lifecycle, with safe HTML handling.
+- Session uniqueness, class/section/subject consistency, exam-mark relationships and student promotion require transactional business validation.
+- Payroll and finance values need typed numeric fields, server-side calculations and immutable snapshots/reversals.
+- Transport route vehicle assignment should be relational, not a free-form string; membership needs exactly-one-principal and capacity/eligibility rules.
+- Generic key/value settings are not a secret store and need separation between platform and tenant configuration.
+
+No build, tests, HTTP requests, database access, migrations or catalog queries were performed. Weighted baseline remains **44% complete / 56% remaining**; action-level and runtime verification gates remain open.
