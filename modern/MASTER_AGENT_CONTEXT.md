@@ -139,3 +139,7 @@ Additional focused review files and action-level notes are available in `modern/
 ## 10. Current status caveat
 
 This context is a consolidated navigation and decision document based on prior repository inventory/review notes. It is not a claim that the modern rebuild is complete, that every legacy line has been re-read in this turn, or that any tests/runtime checks have passed. Use the dated/current reports and source control history to resolve discrepancies.
+
+## Mandatory continuation task
+
+The previous agent did not personally read every repository file. The next agent must follow [`REMAINING_FILE_BY_FILE_REVIEW_INSTRUCTIONS.md`](REMAINING_FILE_BY_FILE_REVIEW_INSTRUCTIONS.md) and review the remaining repository files **one complete file at a time**, maintaining a resumable per-file checklist. Do not claim full coverage until every in-scope file is reviewed or explicitly excluded with a reason.
