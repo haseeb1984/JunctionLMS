@@ -228,3 +228,8 @@ Added [Action-Level Review — Authorization Administration, Academic Operations
 ## Canonical analysis handoff update (2026-10-25)
 
 The consolidated [System Analysis & Rebuild Blueprint](SYSTEM_ANALYSIS_AND_REBUILD_BLUEPRINT.md) is now the first-read document for all future agents. It records actual legacy and modern scaffold state, owner-approved decisions, source-level risks, module/tenant architecture, provider and hosting constraints, open business decisions, test gates and the ordered implementation plan. It explicitly states that analysis is not yet 100% complete and that the modern API is still a scaffold and the UI still demo/in-memory. Do not report the blueprint's creation as completion of source review or runtime verification.
+
+
+## Continued source analysis checkpoint — 2026-10-25
+
+Continue from `SYSTEM_ANALYSIS_AND_REBUILD_BLUEPRINT.md` and `AUDIT_PROGRESS_AND_ACTION_MATRIX.md`. New focused evidence docs: `ACTION_LEVEL_REVIEW_ANNOUNCEMENTS_EVENTS_HOLIDAYS_NEWS_NOTICES.md`, `ACTION_LEVEL_REVIEW_ACADEMIC_STRUCTURE_CLASSES_SECTIONS_SUBJECTS.md`, `FOCUSED_SECURITY_REVIEW_LEGACY_BASECONTROLLER_AUTHORIZATION.md`, and `ACTION_LEVEL_REVIEW_LIBRARY_AND_VISITOR_REGISTER.md`. These are static reviews only. The legacy BaseController source has empty catches around identity/permission checks and a missing-menu AJAX branch without an unauthorized redirect; runtime exploitability remains unverified. Overall weighted audit estimate stays 42%; no build, migration or runtime test was run in this continuation. Do not repeat these reviews; continue with remaining controller groups and full route/endpoint inventory.
