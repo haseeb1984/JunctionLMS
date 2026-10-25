@@ -212,3 +212,14 @@ Added [Action-Level Review: Email, Attendance, Exam, Repository](ACTION_LEVEL_RE
 - Student attendance: full-table grid and entity binding; business key/status semantics and relationship validation need explicit rules.
 - Exam marks: full-table grid and entity binding; linked-record consistency, marks range, publication/correction and duplicate prevention need server-side enforcement.
 - This expands static evidence, not runtime closure. Weighted estimate stays **42% complete / 58% remaining**. Runtime/build/database/security/recovery verification remains 0%.
+
+
+## Focused review — uploads, finance, staff attendance (2026-10-25)
+
+Added [Action-Level Review: Uploads, Finance and Staff Attendance](ACTION_LEVEL_REVIEW_UPLOADS_FINANCE_STAFF_ATTENDANCE.md).
+
+- File/document controllers use a legacy upload helper targeting `~/Uploads`; hidden form values can supply the stored filename when no new upload is submitted. Helper implementation and all file-serving routes remain open.
+- Document and email attachment grids materialize all rows; parent resource and tenant authorization must be enforced separately from file identifiers/URLs.
+- Finance CRUD patterns need DTOs, server-calculated amounts, scoped/paginated reads, idempotent payment handling, immutable invoice snapshots and explicit reversal/reconciliation workflows.
+- Staff attendance needs a defined business key, status model, tenant/user validation and correction audit.
+- This is source evidence, not runtime verification. Weighted estimate remains **42%**; build/runtime/database/security/recovery verification remains 0%.
