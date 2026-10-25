@@ -17,6 +17,12 @@ Overall audit completion is currently estimated at **44%** using the explicit we
 
 Current baseline: **44% complete; 56% remains**. This is a weighted planning estimate, not a vulnerability score or assurance claim. Keep this single baseline consistent until documented evidence changes. Runtime verification is 0% because no build, DB migration, app runtime, integration/security or restore test has been executed.
 
+## Owner clarification — audit/documentation only
+
+The owner has clarified that the current phase is **analysis and documentation only**. Do not implement application features or continue code changes until the owner explicitly authorizes the implementation phase. The objective is a complete, evidence-backed Markdown handoff so a future agent does not repeat discovery.
+
+During the previous turn, tenant-context and module-entitlement source files were added under `modern/api/JunctionLms.Api/Tenancy/` and `Modules/`, and `Program.cs` was changed. These changes were made prematurely relative to the clarified phase. Treat them as **unverified, unapproved implementation artifacts**, not owner-approved architecture and not evidence of working authentication, tenant isolation, or module allocation. Document their paths and limitations; do not extend them or silently present them as production-ready. No build or tests were run.
+
 ## Definitions
 
 - **File pass complete:** source file was located/read and common patterns were reviewed. This does not mean every method is secured.
