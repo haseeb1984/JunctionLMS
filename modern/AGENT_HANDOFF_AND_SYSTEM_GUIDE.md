@@ -285,3 +285,18 @@ Added [Focused Review: Identity, Role and Permission Cache](FOCUSED_REVIEW_IDENT
 - Per-user menu permission cache lasts 50 minutes, alongside a separate global cache; permission invalidation requires a consistent server-side policy, not UI-only checks.
 - Legacy DES utility uses a fixed key/IV constant; all call sites remain to be enumerated.
 - No build, tests, HTTP requests or database operations. Weighted estimate remains 42%; action-level and runtime gates remain open.
+
+
+## Full-file batch reviewed — EF6 core/finance/operations mappings (2026-10-25)
+
+Added [Focused Full-File Review — EF6 Mappings: Core, Finance and Operations](FOCUSED_FULL_FILE_REVIEW_EF6_MAPPINGS_CORE_FINANCE_OPERATIONS.md). This batch reviewed 20 complete mapping files: User, Student, Guardian, Role, RoleUser, MenuPermission, Invoice, SalaryPayment, MyDocument, EmailAttachment, Setting, student/staff attendance, exam marks/schedule, promotion, library circulation, transport/hostel memberships and notifications.
+
+Key architectural evidence:
+- Credentials are represented directly on User/Student/Guardian profiles in legacy mappings; rebuild must centralize credentials in identity and never expose them in profile DTOs.
+- User has direct RoleId while RoleUser separately maps user-role assignments; choose one canonical authorization model after confirming semantics.
+- No explicit tenant FK is visible in these 20 mapping constructors. This is not proof that the whole legacy system has no indirect scoping, but modern tenant ownership must be explicit.
+- Cascades can remove attendance, exam, email, membership and salary-payment history; deletion/retention rules must be designed per entity.
+- Optional principal links for documents/transport/hostel require ownership invariants; stored file URLs and notification process URLs are not authorization.
+- Finance, attendance, exam and promotion constraints require server-side business validation plus appropriate DB constraints/transactions/idempotency.
+
+This is a 20-file batch, not closure of all 61 mappings. No DB catalog query, migration, build or tests were run. Progress estimate stays 42% until action-level and runtime exit criteria have measurable evidence.
