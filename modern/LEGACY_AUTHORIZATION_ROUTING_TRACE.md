@@ -72,3 +72,18 @@ Reviewed `SeekerGateway/Utility/Env.cs`, `SeekerGateway/App_Start/WebApiConfig.c
 - The inspected `WebApiConfig` registers attribute routes and a conventional `api/{controller}/{id}` route, but does not register an authorization filter in that method. `Startup.Configuration` calls `ConfigureAuth(app)`; that partial method and all Web API controllers/attributes must be traced before drawing conclusions about effective API protection.
 
 Add verification for duplicate/missing claims, claim tampering/session invalidation, every Web API controller, and inventory of all `Env.Encrypt`/`Env.Decrypt` call sites. These are static findings only; no runtime tests were performed.
+
+
+## 2026-10-25 follow-up: startup pipeline and account-controller exception
+
+Direct source reads reconfirmed the following:
+
+- `Global.asax.cs` registers `WebApiConfig`, `FilterConfig`, `RouteConfig`, bundles, antiforgery claim type and Unity. `FilterConfig` registers only `HandleErrorAttribute`; this is not an authorization filter.
+- `Startup.cs` invokes `ConfigureAuth(app)`. `Startup.Auth.cs` configures an application cookie and external sign-in cookie, but the shown options specify only authentication type and login path. Do not infer the full effective hosting security from these lines alone.
+- `WebApiConfig` registers attribute and conventional routes, without a visible authorization filter in that method. The actual set of Web API controllers and any controller/action attributes must still be inventoried as a separate route set.
+- `AccountController` directly inherits MVC `Controller`, not `BaseController`; therefore the `BaseController.Initialize` and menu-check code cannot be assumed to protect its actions. Its inspected login/register POSTs do not show `ValidateAntiForgeryToken`; login compares a stored password field directly, registration assigns the submitted password and fixed role ID, and signout is a GET action. These are direct source observations. Effective exposure, view token behavior, and host middleware still require route/runtime verification.
+- `BaseController.OnActionExecuting` has a broad outer catch that suppresses exceptions, and the missing-menu branch permits an AJAX-request branch to continue. `X-Requested-With` is client-controlled. This is a fail-closed design defect indicator, not a claim of a confirmed exploit. Test direct requests with spoofed headers and injected permission-store/claim failures in a safe environment.
+
+### Action-level route/auth evidence still open
+
+No source-only method-count script can prove effective authorization. To close this, generate a route table from MVC action descriptors and Web API configuration, include inherited class/base attributes and HTTP verbs, then pair every action with required actor, module entitlement, tenant predicate, resource ownership, side effects and positive/negative test evidence. No runtime route enumeration or test has been run in this audit.
