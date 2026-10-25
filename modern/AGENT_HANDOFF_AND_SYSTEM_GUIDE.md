@@ -262,3 +262,14 @@ Do not infer confirmed runtime vulnerabilities from these source patterns alone.
 ## Latest continuation — uploads, finance and staff attendance
 
 Added [Action-Level Review: Uploads, Finance and Staff Attendance](ACTION_LEVEL_REVIEW_UPLOADS_FINANCE_STAFF_ATTENDANCE.md). It records the inspected legacy upload patterns, hidden file-reference risk, full-table document/attachment grids, financial CRUD design gaps requiring verification, and staff attendance business-rule requirements. The upload helper implementation and all file-serving/download routes are still open; do not infer exploitability from source patterns alone. No build/tests/HTTP/database operations were performed. Audit estimate remains 42%.
+
+## Focused review — MVC authorization, output encoding and API surface (2026-10-25)
+
+Added [Focused Review: MVC Authorization, Output Encoding and API Surface](FOCUSED_REVIEW_MVC_AUTHORIZATION_OUTPUT_ENCODING_API_SURFACE.md).
+
+- MVC global filter registration inspected here adds only error handling; Web API routing is enabled, but branch-local endpoint inventory is still not conclusive.
+- Legacy `BaseController` catches broad exceptions around identity/menu checks; this can permit execution to continue after authorization logic errors and needs default-deny redesign plus isolated tests.
+- Shared layout uses `Html.Raw` for tenant school name/footer; selected DataTables views concatenate database values into HTML strings. These are output-encoding/stored-XSS sinks to remediate and test, not runtime-confirmed exploits.
+- GET sign-out and login POST anti-forgery posture require modernization/verification.
+- Generic repository raw SQL method has no parameter interface; call sites still need conclusive enumeration.
+- No build/tests/HTTP/database operations occurred. Weighted audit estimate remains 42%.
