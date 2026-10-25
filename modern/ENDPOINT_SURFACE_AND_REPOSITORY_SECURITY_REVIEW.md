@@ -56,3 +56,20 @@
 ## Verification status
 
 **Static source review only.** No build, tests, HTTP requests, DB reads/writes, migrations, merge to `main`, or deployment were performed.
+
+
+## Additional project and dependency baseline
+
+### Legacy web project
+
+- `SeekerGateway/SeekerGateway.csproj` targets **.NET Framework 4.5.1** and uses the classic non-SDK web-project format.
+- The project references ASP.NET MVC 5.2.3, Web API 5.0.0, Entity Framework 6.2.0, ASP.NET Identity 1.0.0, OWIN 3.0.1 and Newtonsoft.Json 6.0.4; `packages.config` also lists jQuery 1.10.2 and Bootstrap 3.0.0.
+- This is an old dependency/runtime baseline and should be treated as legacy-only reference material, not a suitable starting point for the new production runtime. The exact security exposure of each package has not been established in this pass; run a current dependency/security scan as a separate verification gate.
+- Building the classic project may require compatible Windows/MSBuild/Visual Studio web targets and the old package restore path. A build result must not be inferred from the project file alone.
+
+### Modern API project
+
+- `modern/api/JunctionLms.Api/JunctionLms.Api.csproj` targets `net10.0`, enables nullable reference types and implicit usings, treats warnings as errors, and references `Microsoft.AspNetCore.OpenApi` 10.0.0.
+- `appsettings.json` contains logging levels and `AllowedHosts` limited to localhost and 127.0.0.1. This is scaffold configuration, not proof of a production host/domain configuration.
+- Whether .NET 10 is available and supported in the intended build/hosting environments remains an owner/environment verification item. No SDK check or build was run.
+
