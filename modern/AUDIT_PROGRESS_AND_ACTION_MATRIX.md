@@ -328,3 +328,17 @@ Added [Focused Full-File Review — Domain Models Batch 4](FOCUSED_FULL_FILE_REV
 - [Batch 4 — final three model files](FOCUSED_FULL_FILE_REVIEW_DOMAIN_MODELS_BATCH_4.md)
 
 This closes the model-class *file-reading* inventory only. It does not establish runtime safety, close controller actions, prove all database constraints or complete route/tenant/module authorization evidence. No build, tests, HTTP requests, database operations, migrations, merge or deployment were performed. Weighted audit baseline remains **44% complete / 56% remaining**.
+
+
+## Full-file EF6 mapping review — batch 1 (2026-10-25)
+
+Added [Focused Full-File Review — EF6 Mappings Batch 1: Exams, Messaging, Fees, Events & Hostel](FOCUSED_FULL_FILE_REVIEW_EF6_MAPPINGS_BATCH_1_EXAMS_MESSAGING_HOSTEL.md). Twelve complete mapping files were reviewed and compared with model-class observations.
+
+Important confirmed mapping details:
+- ExamAttendance, ExamMark, ExamSchedule and ExamSuggestion all have required ExamTerm relationships configured with cascade delete enabled; this can affect historical exam child records if a term is deleted, subject to deployed schema/runtime behavior.
+- ExamMark requires Student, Term, Class, Subject, Section and Grade relationships, but those FKs do not establish that the linked records are mutually consistent or tenant/session aligned.
+- HostelMember requires HostelRoom with cascade delete enabled and has optional User and Student relationships; the mapping does not declare an exactly-one-principal or occupancy-capacity invariant.
+- Event targets a Role relationship; this alone does not establish tenant-aware audience scope.
+- Mapping-level constraints include several text max lengths; business invariants such as grading ranges, schedule conflicts, fee snapshots and date validity remain unproven by these mapping files.
+
+This is 12/61 mapping files in the current mapping review sequence. No build, tests, HTTP requests, DB access, migrations, catalog queries, merge or deployment were performed. Weighted audit baseline remains **44% complete / 56% remaining**.
