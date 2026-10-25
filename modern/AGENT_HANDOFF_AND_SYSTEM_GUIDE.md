@@ -300,3 +300,14 @@ Key architectural evidence:
 - Finance, attendance, exam and promotion constraints require server-side business validation plus appropriate DB constraints/transactions/idempotency.
 
 This is a 20-file batch, not closure of all 61 mappings. No DB catalog query, migration, build or tests were run. Progress estimate stays 42% until action-level and runtime exit criteria have measurable evidence.
+
+
+## Latest full-file batch — EF6 mapping inventory completed (2026-10-25)
+
+All 61 files under `SeekerGateway.DataAccess/Maping/` have now received focused full-file static inspection across two reports:
+- [Core, finance and operations mappings](FOCUSED_FULL_FILE_REVIEW_EF6_MAPPINGS_CORE_FINANCE_OPERATIONS.md)
+- [Academic, finance and facilities mappings](FOCUSED_FULL_FILE_REVIEW_EF6_MAPPINGS_ACADEMIC_FINANCE_FACILITIES.md)
+
+Key cross-cutting design issues: credential fields embedded in profiles; duplicate role representation (User.RoleId and RoleUser); no explicit universal tenant FK visible in these mapping constructors; potentially destructive cascade paths; optional principal relationships needing ownership invariants; academic cross-entity validity not enforced by mapping alone; and finance maps not proving accounting integrity. These are static observations; validate SQL constraints, controller behavior and actual catalog before treating any apparent missing constraint as confirmed absence.
+
+Updated weighted audit estimate: **44%** (static discovery/schema 90% of its 35% weight; action-level 35% of its 35% weight; runtime/build/database/recovery 0% of its 30% weight). No build, DB operations, migrations, HTTP/runtime tests, merge or deployment have been performed.
