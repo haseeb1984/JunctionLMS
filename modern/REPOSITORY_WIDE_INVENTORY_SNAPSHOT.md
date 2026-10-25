@@ -10,7 +10,9 @@ Provide future agents a concrete map of the repository without requiring a fresh
 
 ## Repository size and file types
 
-Observed Git tree: **1,859 blob/file entries**.
+Latest observed Git tree: **1,864 blob/file entries**. Of these, 219 are C# files, 65 are legacy MVC controller files, 380 are Razor views, 61 are EF6 mapping files, 61 are domain model files, and 4 are migration/configuration entries. The tree includes 821 files under `SeekerGateway/Content/`, much of it vendor libraries/static assets; these are not all first-party application logic and should not be audited line-by-line as if they were business code.
+
+A filename-extension filter finds 1,468 potential source/config/markup files before excluding vendor/minified/sample content. This is a broad candidate count, **not** a claim that 1,468 first-party files require full content review.
 
 | Extension / category | Count |
 |---|---:|
