@@ -5,4 +5,7 @@ namespace JunctionLms.Api.Tenancy;
 /// Authentication must be configured by the host before protected endpoints are exposed.
 /// </summary>
 [AttributeUsage(AttributeTargets.Class | AttributeTargets.Method, Inherited = true)]
-public sealed class RequireTenantAttribute : Attribute;
+public sealed class RequireTenantAttribute : Attribute
+{
+}
+
