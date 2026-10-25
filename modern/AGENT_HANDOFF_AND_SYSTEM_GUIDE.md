@@ -515,3 +515,19 @@ Key cross-module findings:
 - LedgerHead child grids filter by parent ID but do not visibly enforce tenant ownership or tree cycle rules.
 
 This report is a complete controller-file review, not a runtime/security certification. No build, tests, HTTP requests or DB operations were performed. Overall weighted audit baseline remains 44% complete / 56% remaining.
+
+
+## Complete module review — Identity, People & Access Control (2026-10-25)
+
+Added [Full Module Review — Identity, People & Access Control](FULL_MODULE_REVIEW_IDENTITY_PEOPLE_ACCESS_CONTROL.md). Complete-file review covered nine controllers together: Student, Guardian, User, Visitor, Account, Role, RoleUser, MenuPermission and Menu.
+
+Key findings:
+- Student/User/Guardian grid projections include legacy Password fields; Account login directly compares submitted password with stored value and registration assigns submitted password to user.Password. This plaintext-password pattern must not be reused.
+- AccountController directly inherits MVC Controller, outside BaseController; route exposure/runtime behavior is not proven and needs independent verification.
+- User role assignment appears to have two mechanisms (direct RoleId and RoleUser join); effective precedence remains unresolved.
+- Student and other profile controllers use direct entity binding and full-entity Modified state, and list/detail paths do not visibly enforce tenant/resource ownership in the action body.
+- Student linked grids expose related attendance, exam, promotion, library, transport, hostel, document and invoice data by supplied StudentId; filtering by ID is not authorization.
+- Menu CRUD flags are not a complete endpoint authorization policy; modern system requires default-deny endpoint and resource policies, trusted tenant context and relationship-based guardian access.
+- Student image updates accept a client-provided hidden filename when no upload is supplied; file ownership cannot rely on that field.
+
+No build, tests, HTTP/runtime auth tests or DB operations were performed. Overall weighted audit baseline remains 44% complete / 56% remaining.
