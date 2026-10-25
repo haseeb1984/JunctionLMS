@@ -7,6 +7,12 @@
 **Foundation branch:** `modern/rebuild-foundation`  
 **Current work is documentation/source discovery only.** Do not merge to `main`, deploy production, connect to production systems, migrate live data, or make production database changes without explicit owner approval.
 
+## 0. Current owner instruction — mandatory phase boundary
+
+The current phase is **analysis and documentation only**. Do not implement application code until the owner explicitly authorizes the implementation phase. The goal is a 100% evidence-backed Markdown handoff so a future agent can understand the legacy system, owner requirements, current scaffold, known risks, unresolved business rules, and implementation roadmap without repeating discovery.
+
+The discovery branch currently contains premature, unverified tenant-context/module-entitlement implementation files from earlier turns. They are documented in `SYSTEM_ANALYSIS_AND_REBUILD_BLUEPRINT.md`; do not treat them as verified or owner-approved architecture. No build/tests were run.
+
 ## 1. Read order — canonical project context
 
 1. [**System Analysis & Rebuild Blueprint — read this first**](SYSTEM_ANALYSIS_AND_REBUILD_BLUEPRINT.md) — consolidated source facts, current scaffold reality, owner-approved decisions, known risks, open questions, completion gates and implementation order. This is the canonical handoff; use the documents below as supporting evidence rather than restarting discovery.
