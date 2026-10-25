@@ -504,3 +504,19 @@ Key findings:
 - Holiday/event date validation and tenant/session/optional campus scope require explicit domain rules.
 
 No build, tests, HTTP/runtime verification or DB operations were performed. Overall weighted audit baseline remains 44% complete / 56% remaining.
+
+
+## Complete module review — Attendance (2026-10-25)
+
+Added [Full Module Review — Attendance](FULL_MODULE_REVIEW_ATTENDANCE.md). Both attendance controllers were reviewed in full together: StudentAttendance and UserAttendance.
+
+Key findings:
+- Both GetGrid actions materialize the complete table; explicit tenant scope and paging are not visible in the action body.
+- Create binds full entities with submitted StudentId/UserId; Edit/MultiViewIndex mark the whole entity Modified.
+- Details/Edit/Delete use Find(id) with no visible resource ownership predicate in these actions.
+- Delete physically removes attendance rows; no correction reason or immutable before/after audit is implemented in these controllers.
+- Boolean IsPresent is insufficient for richer policy states without defined semantics; date/session/shift and unique business key rules require explicit modeling.
+- No controller-level duplicate/idempotent bulk marking, concurrency handling or correction approval flow is established.
+- POST anti-forgery attributes are present, but do not replace authorization, tenant checks or safe DTO binding.
+
+No build, tests, HTTP/runtime verification or DB operations were performed. Overall weighted audit baseline remains 44% complete / 56% remaining.
