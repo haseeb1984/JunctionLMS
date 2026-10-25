@@ -595,3 +595,9 @@ Key findings:
 - Common issues: unbounded grids, direct EF entity binding, full-entity Modified writes, physical deletes, raw exception text.
 
 No build, tests, HTTP/runtime checks or DB operations were performed. Keep overall weighted audit estimate at 44% until the full evidence rubric is recalculated; controller/report counts alone must not be substituted for weighted audit completion.
+
+## 10. Modern API implementation progress (source-only; verification pending)
+
+- [Tenant context implementation log](MODERN_API_TENANT_CONTEXT_IMPLEMENTATION_LOG.md): scoped tenant context, trusted `tenant_id` claim resolution, and fail-closed behavior for endpoints marked with `[RequireTenant]`.
+- [Module entitlement implementation log](MODULE_ENTITLEMENT_IMPLEMENTATION_LOG.md): endpoint metadata and fail-closed module entitlement middleware. Current entitlement store denies all modules until a platform-controlled persistent store is implemented.
+- These are foundation commits, not a completed authentication system. No authentication handler/token validation, tenant-scoped business persistence, module entitlement database, build, or automated test verification is claimed. Do not expose protected endpoints as functional until these gaps are closed.
