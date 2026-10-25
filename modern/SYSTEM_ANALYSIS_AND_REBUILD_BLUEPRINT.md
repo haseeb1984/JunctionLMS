@@ -348,6 +348,7 @@ Avoid updates that merely say “continued,” add a list of signatures without 
 - [Focused high-risk action inventory](FOCUSED_ACTION_INVENTORY_HIGH_RISK_CONTROLLERS.md)
 - [Action review: authorization, academic and communications](ACTION_LEVEL_REVIEW_AUTHZ_ACADEMIC_COMMUNICATIONS.md)
 - [Action review: events, holidays, news and notices](ACTION_LEVEL_REVIEW_ANNOUNCEMENTS_EVENTS_HOLIDAYS_NEWS_NOTICES.md)
+- [Action review: academic structure classes, sections, subjects and routines](ACTION_LEVEL_REVIEW_ACADEMIC_STRUCTURE_CLASSES_SECTIONS_SUBJECTS.md)
 - [Client deployment runbook](CLIENT_DEPLOYMENT_RUNBOOK.md)
 
 ## Change log
