@@ -357,3 +357,8 @@ Avoid updates that merely say “continued,” add a list of signatures without 
 ## Change log
 
 - 2026-10-25: Consolidated owner-approved product decisions, repository inventory, modern scaffold reality, legacy static findings, target architecture, verification gates, open decisions, execution order and evidence links into a single canonical agent handoff. This is a living document; update it only when new source evidence, verified implementation, or owner decisions justify the change.
+
+
+### Endpoint surface and repository boundary update — 2026-10-25
+
+See `ENDPOINT_SURFACE_AND_REPOSITORY_SECURITY_REVIEW.md` for source-specific findings. Both MVC and legacy Web API routing are registered; the Web API has attribute routes plus `api/{controller}/{id}`. The MVC global filter file inspected registers `HandleErrorAttribute`, not a global authorization filter. Generic repository helpers do not inherently apply tenant/resource filters, and `ExecuteSqlQuery(string sql)` needs call-site classification. The modern API's inspected Program.cs maps only root and static health endpoints and has no visible auth/tenant/module/persistence registration. These are static findings; route execution, full API controller absence/presence, build and runtime behavior remain unverified. The audit estimate remains 42%.
