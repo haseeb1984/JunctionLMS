@@ -6,7 +6,7 @@
 
 ## Progress percentage (estimate, not certification)
 
-Overall audit completion is currently estimated at **45%** using the explicit weighted model below. This is a project-management estimate, not a vulnerability score or proof of safety.
+Overall audit completion is currently estimated at **42%** using the explicit weighted model below. This is a project-management estimate, not a vulnerability score or proof of safety.
 
 | Workstream | Weight | Estimated completion | Weighted contribution |
 |---|---:|---:|---:|
@@ -15,7 +15,7 @@ Overall audit completion is currently estimated at **45%** using the explicit we
 | Build, database execution, integration/security and recovery verification | 30% | 0% | 0% |
 | **Total** | **100%** |  | **42%** |
 
-Rounded estimate: **about 40–45% complete; about 55–60% remains**. The table's weighted arithmetic is 42%; 45% is the upper end of a qualitative estimate for completed documentation/source discovery. For consistent tracking, use **42%** as the baseline until evidence changes. Runtime verification is 0% because no build, DB migration, app runtime, integration/security or restore test has been executed.
+Current baseline: **42% complete; 58% remains**. This is a weighted planning estimate, not a vulnerability score or assurance claim. Keep this single baseline consistent until documented evidence changes. Runtime verification is 0% because no build, DB migration, app runtime, integration/security or restore test has been executed.
 
 ## Definitions
 
