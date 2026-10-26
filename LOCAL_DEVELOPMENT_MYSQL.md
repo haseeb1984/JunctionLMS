@@ -8,7 +8,7 @@ This guide applies to the purchased legacy `SeekerGateway.sln` solution. It does
 
 - The solution contains four classic .NET Framework projects: `SeekerGateway`, `SeekerGateway.Models`, `SeekerGateway.DataAccess`, and `SeekerGateway.Repository`.
 - The web application uses the classic ASP.NET MVC/Web API project format, imports Visual Studio WebApplication MSBuild targets, and is configured for IIS Express.
-- The data-access project contains an EF6 Code First initial migration originally generated for SQL Server. Its migration and designer namespaces have now been aligned with `SeekerGateway.DataAccess.Migrations`, matching the migration configuration namespace. Inventory of the initial migration found 61 application tables and 91 foreign-key declarations. The SQL Server dump contains 62 table definitions (61 application tables plus `__MigrationHistory`) and 332 `INSERT` statements, including rows for roles, menus, menu permissions, users, and other starter/reference data.
+- The data-access project contains an EF6 Code First initial migration originally generated for SQL Server. Its migration and designer namespaces have now been aligned with `SeekerGateway.DataAccess.Migrations`, matching the migration configuration namespace. The SQL Server dump and migration each describe 61 application tables and 91 foreign-key declarations; the dump additionally defines `__MigrationHistory`. A table-by-table INSERT count and conversion-risk report is in [`database/mysql/LEGACY_SQLSERVER_DUMP_AUDIT.md`](database/mysql/LEGACY_SQLSERVER_DUMP_AUDIT.md).
 - The local-development branch targets .NET Framework 4.6.2 and references EF 6.4.4 with MySQL Connector/NET EF6 8.0.33.
 
 ## VS Code on Windows
@@ -25,7 +25,7 @@ The .NET SDK alone does not provide the classic .NET Framework WebApplication ta
 - `Web.config` uses a local connection string targeting `localhost:3306`, database `dbseekergatewayschool`, user `root`, with a blank password placeholder. Set a password matching your local MySQL installation; do not commit real credentials.
 - The EF6 MySQL provider and its `MySqlEFConfiguration` dependency resolvers are registered in the web and supporting project configuration files; their default connection factory is also MySQL rather than SQL Server.
 - `SIContext` explicitly uses `name=SIConnectionString`, so the configured connection string—not the default factory—is used for the application's main database context.
-- `database/mysql/00-create-database.sql` creates only the empty database. It does not create the application's tables or seed/login data. The legacy SQL Server dump does contain starter/reference rows, but those records have not yet been safely converted to MySQL.
+- `database/mysql/00-create-database.sql` creates only the empty database. It does not create the application's tables or seed/login data. The legacy SQL Server dump contains 332 INSERT statements across 36 tables, but the records have not yet been safely converted to MySQL.
 
 ## Remaining MySQL work
 
