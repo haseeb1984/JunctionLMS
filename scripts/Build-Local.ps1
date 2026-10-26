@@ -17,17 +17,31 @@ Write-Host "Repository: $repoRoot"
 if (-not (Test-Path $sln)) { throw "SeekerGateway.sln not found. Run this script from the repository checkout." }
 
 # Classic ASP.NET Framework WebApplication projects need Visual Studio MSBuild targets.
-$msbuild = Get-Command msbuild.exe -ErrorAction SilentlyContinue
 $msbuildPath = $null
+$msbuild = Get-Command msbuild.exe -ErrorAction SilentlyContinue
 if ($msbuild) {
     $msbuildPath = $msbuild.Source
 } else {
-    $vswhere = Join-Path ${env:ProgramFiles(x86)} "Microsoft Visual Studio\Installer\vswhere.exe"
+    $vswhere = Join-Path \${env:ProgramFiles(x86)} "Microsoft Visual Studio\Installer\vswhere.exe"
     if (Test-Path $vswhere) {
-        $found = & $vswhere -latest -products '*' -find 'MSBuild\**\Bin\MSBuild.exe' | Select-Object -First 1
-        if ($found) { $msbuildPath = $found }
+        # Use the installation path from vswhere, then check standard and fallback paths.
+        # This supports newer Visual Studio Build Tools layouts, including Visual Studio 18.
+        $installationPath = & $vswhere -latest -products '*' -property installationPath | Select-Object -First 1
+        if ($installationPath) {
+            $standardPath = Join-Path $installationPath "MSBuild\Current\Bin\MSBuild.exe"
+            if (Test-Path $standardPath) {
+                $msbuildPath = $standardPath
+            } else {
+                $msbuildRoot = Join-Path $installationPath "MSBuild"
+                if (Test-Path $msbuildRoot) {
+                    $candidate = Get-ChildItem $msbuildRoot -Filter MSBuild.exe -Recurse -ErrorAction SilentlyContinue | Where-Object { $_.DirectoryName -notmatch "\\amd64$" } | Select-Object -First 1
+                    if ($candidate) { $msbuildPath = $candidate.FullName }
+                }
+            }
+        }
     }
 }
+
 if (-not $msbuildPath) {
     Write-Host "MSBuild was not found." -ForegroundColor Yellow
     Write-Host "Install Visual Studio Build Tools with .NET desktop build tools and ASP.NET/web build tools."
