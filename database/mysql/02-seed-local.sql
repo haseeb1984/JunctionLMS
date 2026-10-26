@@ -71,6 +71,30 @@ ON DUPLICATE KEY UPDATE
 INSERT INTO `RoleUser` (`Id`,`RoleId`,`UserId`) VALUES (1,1,1)
 ON DUPLICATE KEY UPDATE `RoleId`=VALUES(`RoleId`), `UserId`=VALUES(`UserId`);
 
+
+-- Bootstrap a minimal Super Admin navigation. The legacy schema dump is schema-only,
+-- so Menu and MenuPermission would otherwise remain empty and hide all sidebar items.
+INSERT INTO `Menu` (`Id`,`MenuText`,`MenuURL`,`ParentId`,`SortOrder`,`MenuIcon`) VALUES
+(1,'App Settings','AppSetting',NULL,10,'<i class="fa fa-cogs"></i>'),
+(2,'Roles','Role',NULL,20,'<i class="fa fa-users"></i>'),
+(3,'Users','User',NULL,30,'<i class="fa fa-user"></i>'),
+(4,'Menu Setup','Menu',NULL,40,'<i class="fa fa-list"></i>'),
+(5,'Menu Permissions','MenuPermission',NULL,50,'<i class="fa fa-lock"></i>')
+ON DUPLICATE KEY UPDATE
+`MenuText`=VALUES(`MenuText`), `MenuURL`=VALUES(`MenuURL`),
+`ParentId`=VALUES(`ParentId`), `SortOrder`=VALUES(`SortOrder`), `MenuIcon`=VALUES(`MenuIcon`);
+
+-- Give the local Super Admin full CRUD access to the seeded navigation.
+INSERT INTO `MenuPermission`
+(`MenuId`,`RoleId`,`UserId`,`SortOrder`,`IsCreate`,`IsRead`,`IsUpdate`,`IsDelete`)
+SELECT m.`Id`, 1, NULL, m.`SortOrder`, 1, 1, 1, 1
+FROM `Menu` m
+WHERE m.`Id` IN (1,2,3,4,5)
+AND NOT EXISTS (
+  SELECT 1 FROM `MenuPermission` p
+  WHERE p.`MenuId`=m.`Id` AND p.`RoleId`=1 AND p.`UserId` IS NULL
+);
+
 COMMIT;
 
 -- Verify:
