@@ -8,7 +8,7 @@ This guide applies to the purchased legacy `SeekerGateway.sln` solution. It does
 
 - The solution contains four classic .NET Framework projects: `SeekerGateway`, `SeekerGateway.Models`, `SeekerGateway.DataAccess`, and `SeekerGateway.Repository`.
 - The web application uses the classic ASP.NET MVC/Web API project format, imports Visual Studio WebApplication MSBuild targets, and is configured for IIS Express.
-- The data-access project contains an EF6 Code First initial migration generated for SQL Server. The repository also contains `db script.sql`, a SQL Server-specific schema/data dump.
+- The data-access project contains an EF6 Code First initial migration originally generated for SQL Server. Its migration and designer namespaces have now been aligned with `SeekerGateway.DataAccess.Migrations`, matching the migration configuration namespace. The repository also contains `db script.sql`, a SQL Server-specific schema/data dump.
 - The local-development branch targets .NET Framework 4.6.2 and references EF 6.4.4 with MySQL Connector/NET EF6 8.0.33.
 
 ## VS Code on Windows
@@ -29,7 +29,7 @@ The .NET SDK alone does not provide the classic .NET Framework WebApplication ta
 
 ## Remaining MySQL work
 
-1. The EF migration has SQL Server-era `dbo.` table names and must be tested with the MySQL migration SQL generator. Do not assume the existing migration is portable simply because the provider is registered.
+1. The migration namespace mismatch has been corrected, but the EF migration still contains SQL Server-era `dbo.` table names and has not been executed against MySQL. Validate the generated SQL and schema behavior with the MySQL migration SQL generator before treating schema creation as working.
 2. The old `db script.sql` is SQL Server syntax (for example `GO`, bracketed identifiers, `IDENTITY_INSERT`, and SQL Server date casts). It cannot be run directly in MySQL Workbench.
 3. Confirm how the app is expected to initialize/migrate its schema and supply required starter records. `Global.asax` does not run EF migrations during startup, and the migration's `Seed` method is empty, so creating the database alone will not create tables or populate role/menu/login seed data from the legacy SQL dump.
 4. Audit all application code for raw SQL, stored-procedure calls, SQL Server-specific functions, and assumptions about identity values.
