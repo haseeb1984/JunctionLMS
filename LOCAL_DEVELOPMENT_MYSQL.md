@@ -23,14 +23,15 @@ The .NET SDK alone does not provide the classic .NET Framework WebApplication ta
 - EF references/package manifests target Entity Framework 6.4.4.
 - MySQL Connector/NET EF6 packages and references are included in the web and data-access projects.
 - `Web.config` uses a local connection string targeting `localhost:3306`, database `dbseekergatewayschool`, user `root`, with a blank password placeholder. Set a password matching your local MySQL installation; do not commit real credentials.
-- The EF6 MySQL provider and its `MySqlEFConfiguration` dependency resolvers are registered in the web and supporting project configuration files.
+- The EF6 MySQL provider and its `MySqlEFConfiguration` dependency resolvers are registered in the web and supporting project configuration files; their default connection factory is also MySQL rather than SQL Server.
+- `SIContext` explicitly uses `name=SIConnectionString`, so the configured connection string—not the default factory—is used for the application's main database context.
 - `database/mysql/00-create-database.sql` creates only the empty database. It does not create the application's tables or seed/login data.
 
 ## Remaining MySQL work
 
 1. The EF migration has SQL Server-era `dbo.` table names and must be tested with the MySQL migration SQL generator. Do not assume the existing migration is portable simply because the provider is registered.
 2. The old `db script.sql` is SQL Server syntax (for example `GO`, bracketed identifiers, `IDENTITY_INSERT`, and SQL Server date casts). It cannot be run directly in MySQL Workbench.
-3. Confirm how the app is expected to initialize/migrate its schema and supply required starter records. The migration's `Seed` method is currently empty, so a new database will not automatically contain the role/menu/login seed data found in the legacy SQL dump.
+3. Confirm how the app is expected to initialize/migrate its schema and supply required starter records. `Global.asax` does not run EF migrations during startup, and the migration's `Seed` method is empty, so creating the database alone will not create tables or populate role/menu/login seed data from the legacy SQL dump.
 4. Audit all application code for raw SQL, stored-procedure calls, SQL Server-specific functions, and assumptions about identity values.
 5. Restore NuGet packages, build the entire solution, create a fresh local MySQL database, apply a reviewed MySQL-compatible schema/seed script, and smoke-test login and key pages.
 
