@@ -93,6 +93,14 @@ A zero here means no explicit `INSERT [dbo].[Table]` statement was found for tha
 4. `__MigrationHistory` is SQL Server EF migration metadata. Do not blindly import it into a MySQL EF6 database; its model blob and provider/schema assumptions need separate handling.
 5. The EF migration and dump both describe a broadly matching table inventory, but that alone does not validate MySQL column types, index lengths, foreign-key engine compatibility, cascade behavior, or application queries.
 
-## Safe next step
+## Initial schema-only conversion created
 
-Create a separate MySQL schema/data artifact from the model and reviewed source records. Keep the original SQL Server dump unchanged as a reference. Validate the generated DDL against a fresh disposable MySQL database and compare table/column/index/foreign-key metadata before considering any real data import.
+`database/mysql/01-create-schema.sql` is now a first-pass schema-only conversion generated from the dump. Static comparison confirmed:
+
+- 61/61 application tables present.
+- 544/544 source columns matched by table and column name.
+- 61/61 primary keys present.
+- 91/91 foreign keys match the source table/column/reference pairs, including the source's `ON DELETE CASCADE` settings.
+- No row INSERTs or `__MigrationHistory` table are included.
+
+This is a structural text comparison only. It does **not** prove that MySQL accepts the DDL or that MySQL runtime semantics exactly match SQL Server. The generated file has not been executed against a MySQL server. Validate it against a fresh disposable MySQL database, then compare actual column types, indexes, constraints, and application behavior before considering any real data import.
