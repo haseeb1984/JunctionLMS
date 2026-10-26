@@ -28,6 +28,18 @@ The .NET SDK alone does not provide the classic .NET Framework web application t
 6. Generate and test a MySQL schema against a fresh local database. Do not run destructive migrations against any existing database.
 7. Build the full solution and smoke-test login, database access, and the main pages before considering the conversion complete.
 
-## Status
+## Changes applied on this branch
 
-This file records the verified starting point and migration requirements. It is not a claim that the MySQL conversion or a successful local build has already been completed.
+- All four legacy projects now target .NET Framework 4.6.2, the minimum target supported by the selected MySQL EF6 package.
+- EF6 references and package manifests were aligned to Entity Framework 6.4.4.
+- MySQL Connector/NET EF6 packages (8.0.33) and assembly references were added to the web and data-access projects.
+- The web connection string now points to local MySQL (localhost:3306, database dbseekergatewayschool, user root, blank password placeholder). Change this to match your local MySQL account; do not commit real credentials.
+- EF6 MySQL provider registration was added to the web and supporting project configuration files.
+- A starter SQL script is provided under database/mysql/00-create-database.sql.
+
+## Known blockers / not yet verified
+
+- This is not yet a proven end-to-end migration. The repository's initial EF migration was generated for SQL Server; its table/constraint definitions and any raw SQL must be validated and adapted for MySQL before applying it.
+- NuGet restore/build and runtime smoke tests have not been executed in this environment.
+- The classic ASP.NET project imports Microsoft web-application MSBuild targets and uses IIS Express. VS Code can edit the code, but the machine still needs compatible Windows .NET Framework 4.6.2 targeting/build tools and IIS Express. The .NET SDK alone does not supply those legacy web targets.
+- Do not run a migration against any existing database until the generated MySQL schema has been reviewed.
