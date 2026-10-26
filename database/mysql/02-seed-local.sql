@@ -31,6 +31,29 @@ VALUES
 ON DUPLICATE KEY UPDATE
 `Name`=VALUES(`Name`), `BasicSalary`=VALUES(`BasicSalary`), `HourlyRate`=VALUES(`HourlyRate`);
 
+-- Bootstrap the minimum reference data required by AppSetting.
+-- Preserve any existing language/session records and never overwrite a configured school.
+INSERT INTO `Language` (`Id`, `Name`) VALUES (1, 'English')
+ON DUPLICATE KEY UPDATE `Name`=`Name`;
+
+INSERT INTO `SessionYear` (`Id`, `Name`, `Details`, `IsRunning`)
+VALUES (1, '2026-2027', 'Local development session', 1)
+ON DUPLICATE KEY UPDATE `Name`=`Name`;
+
+-- AppSetting requires LanguageId and RunningYearId; create a demo-only default
+-- only when the table has no row. The admin can replace it from /AppSetting.
+INSERT INTO `AppSetting`
+(`Id`, `SchoolName`, `Address`, `Phone`, `Fax`, `Email`,
+ `Currency`, `CurrencySymbol`, `LanguageId`, `Logo`, `RunningYearId`,
+ `Location`, `Facebook`, `Twitter`, `Linkedin`, `GooglePlus`,
+ `Youtube`, `Instagram`, `Pinterest`, `Footer`)
+SELECT
+  1, 'Local Demo School', 'Local development', '0000000000', NULL,
+  'admin.local@example.test', 'Pakistani Rupee', 'Rs.', 1, NULL, 1,
+  'Local development', NULL, NULL, NULL, NULL, NULL, NULL, NULL,
+  'Local development only'
+WHERE NOT EXISTS (SELECT 1 FROM `AppSetting`);
+
 -- Fixed local-only account. RoleId and RoleUser.RoleId both use Super Admin (1),
 -- avoiding the mismatch in the original SQL Server dump.
 INSERT INTO `User`
