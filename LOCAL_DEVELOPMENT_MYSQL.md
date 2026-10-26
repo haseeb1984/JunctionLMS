@@ -8,7 +8,7 @@ This guide applies to the purchased legacy `SeekerGateway.sln` solution. It does
 
 - The solution contains four classic .NET Framework projects: `SeekerGateway`, `SeekerGateway.Models`, `SeekerGateway.DataAccess`, and `SeekerGateway.Repository`.
 - The web application uses the classic ASP.NET MVC/Web API project format, imports Visual Studio WebApplication MSBuild targets, and is configured for IIS Express.
-- The data-access project contains an EF6 Code First initial migration originally generated for SQL Server. Its migration and designer namespaces have now been aligned with `SeekerGateway.DataAccess.Migrations`, matching the migration configuration namespace. The repository also contains `db script.sql`, a SQL Server-specific schema/data dump.
+- The data-access project contains an EF6 Code First initial migration originally generated for SQL Server. Its migration and designer namespaces have now been aligned with `SeekerGateway.DataAccess.Migrations`, matching the migration configuration namespace. Inventory of the initial migration found 61 application tables and 91 foreign-key declarations. The SQL Server dump contains 62 table definitions (61 application tables plus `__MigrationHistory`) and 332 `INSERT` statements, including rows for roles, menus, menu permissions, users, and other starter/reference data.
 - The local-development branch targets .NET Framework 4.6.2 and references EF 6.4.4 with MySQL Connector/NET EF6 8.0.33.
 
 ## VS Code on Windows
@@ -25,14 +25,14 @@ The .NET SDK alone does not provide the classic .NET Framework WebApplication ta
 - `Web.config` uses a local connection string targeting `localhost:3306`, database `dbseekergatewayschool`, user `root`, with a blank password placeholder. Set a password matching your local MySQL installation; do not commit real credentials.
 - The EF6 MySQL provider and its `MySqlEFConfiguration` dependency resolvers are registered in the web and supporting project configuration files; their default connection factory is also MySQL rather than SQL Server.
 - `SIContext` explicitly uses `name=SIConnectionString`, so the configured connection string—not the default factory—is used for the application's main database context.
-- `database/mysql/00-create-database.sql` creates only the empty database. It does not create the application's tables or seed/login data.
+- `database/mysql/00-create-database.sql` creates only the empty database. It does not create the application's tables or seed/login data. The legacy SQL Server dump does contain starter/reference rows, but those records have not yet been safely converted to MySQL.
 
 ## Remaining MySQL work
 
 1. The migration namespace mismatch has been corrected. The migration code still contains SQL Server-era `dbo.` table names, and the embedded migration metadata (`201805071448126_initial.resx`) also declares `DefaultSchema` as `dbo`. Both migration operations and embedded target-model metadata need a deliberate MySQL-compatible strategy; changing only the C# namespace does not make the schema portable. Do not run this migration against MySQL until generated SQL and model metadata have been validated.
 2. The old `db script.sql` is SQL Server syntax (for example `GO`, bracketed identifiers, `IDENTITY_INSERT`, and SQL Server date casts). It cannot be run directly in MySQL Workbench.
-3. Confirm how the app is expected to initialize/migrate its schema and supply required starter records. `Global.asax` does not run EF migrations during startup, and the migration's `Seed` method is empty, so creating the database alone will not create tables or populate role/menu/login seed data from the legacy SQL dump.
-4. Audit all application code for raw SQL, stored-procedure calls, SQL Server-specific functions, and assumptions about identity values.
+3. Confirm how the app is expected to initialize/migrate its schema and supply required starter records. `Global.asax` does not run EF migrations during startup, and the migration's `Seed` method is empty. The SQL Server dump contains starter/reference data (including role/menu/user-related tables), but it has not been converted; review credential-bearing records and preserve relational dependencies before importing any of it into a local MySQL database.
+4. Audit all application code for raw SQL, stored-procedure calls, SQL Server-specific functions, and assumptions about identity values. A first pass of the legacy dump shows 61 application table definitions in both the migration and dump; the dump additionally defines `__MigrationHistory`. This is a structural inventory only, not proof that column types, constraints, or indexes are MySQL-compatible.
 5. Restore NuGet packages, build the entire solution, create a fresh local MySQL database, apply a reviewed MySQL-compatible schema/seed script, and smoke-test login and key pages.
 
 ## Automated build check
