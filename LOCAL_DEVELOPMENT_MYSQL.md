@@ -39,6 +39,18 @@ The .NET SDK alone does not provide the classic .NET Framework WebApplication ta
 
 A Windows GitHub Actions workflow (`.github/workflows/legacy-seekergateway-build.yml`) is configured to restore NuGet packages and build `SeekerGateway.sln` on relevant pushes and pull requests. The observed runs failed before any steps were recorded and produced no retrievable job logs, so this is currently an execution/startup failure—not evidence of a compilation failure. Build validation remains unconfirmed. If this persists, check the repository/account Actions runner availability and billing/settings. Even a successful build would not connect to MySQL, apply migrations, create seed data, or prove the web app runs correctly.
 
+
+## One-command local build helper
+
+From PowerShell in the repository checkout, run:
+
+```powershell
+Set-ExecutionPolicy -Scope Process Bypass
+.\scripts\Build-Local.ps1
+```
+
+The helper locates MSBuild, downloads NuGet CLI into the ignored/local `.tools` folder if needed, restores packages, and builds the solution. It stops with a clear prerequisite message if MSBuild is missing. It does not install Windows build tools, install/start MySQL, import schema/data, or launch the website. After the build succeeds, IIS Express/web build targets and a reviewed MySQL schema plus safe starter data are still required for a working login.
+
 ## Validation status
 
 The repository changes are committed to branch `work/legacy-mysql-local-setup` and proposed in [PR #6](https://github.com/haseeb1984/JunctionLMS/pull/6).
