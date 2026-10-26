@@ -37,7 +37,7 @@ The .NET SDK alone does not provide the classic .NET Framework WebApplication ta
 
 ## Automated build check
 
-A Windows GitHub Actions workflow (`.github/workflows/legacy-seekergateway-build.yml`) restores NuGet packages and builds `SeekerGateway.sln` on relevant pushes and pull requests. This can validate compilation with Windows MSBuild/WebApplication targets, but it does not connect to MySQL, apply migrations, create seed data, or prove the web app runs correctly.
+A Windows GitHub Actions workflow (`.github/workflows/legacy-seekergateway-build.yml`) is configured to restore NuGet packages and build `SeekerGateway.sln` on relevant pushes and pull requests. The observed runs failed before any steps were recorded and produced no retrievable job logs, so this is currently an execution/startup failure—not evidence of a compilation failure. Build validation remains unconfirmed. If this persists, check the repository/account Actions runner availability and billing/settings. Even a successful build would not connect to MySQL, apply migrations, create seed data, or prove the web app runs correctly.
 
 ## Validation status
 
