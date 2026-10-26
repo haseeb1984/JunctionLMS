@@ -29,11 +29,15 @@ The .NET SDK alone does not provide the classic .NET Framework WebApplication ta
 
 ## Remaining MySQL work
 
-1. The migration namespace mismatch has been corrected, but the EF migration still contains SQL Server-era `dbo.` table names and has not been executed against MySQL. Validate the generated SQL and schema behavior with the MySQL migration SQL generator before treating schema creation as working.
+1. The migration namespace mismatch has been corrected. The migration code still contains SQL Server-era `dbo.` table names, and the embedded migration metadata (`201805071448126_initial.resx`) also declares `DefaultSchema` as `dbo`. Both migration operations and embedded target-model metadata need a deliberate MySQL-compatible strategy; changing only the C# namespace does not make the schema portable. Do not run this migration against MySQL until generated SQL and model metadata have been validated.
 2. The old `db script.sql` is SQL Server syntax (for example `GO`, bracketed identifiers, `IDENTITY_INSERT`, and SQL Server date casts). It cannot be run directly in MySQL Workbench.
 3. Confirm how the app is expected to initialize/migrate its schema and supply required starter records. `Global.asax` does not run EF migrations during startup, and the migration's `Seed` method is empty, so creating the database alone will not create tables or populate role/menu/login seed data from the legacy SQL dump.
 4. Audit all application code for raw SQL, stored-procedure calls, SQL Server-specific functions, and assumptions about identity values.
 5. Restore NuGet packages, build the entire solution, create a fresh local MySQL database, apply a reviewed MySQL-compatible schema/seed script, and smoke-test login and key pages.
+
+## Automated build check
+
+A Windows GitHub Actions workflow (`.github/workflows/legacy-seekergateway-build.yml`) restores NuGet packages and builds `SeekerGateway.sln` on relevant pushes and pull requests. This can validate compilation with Windows MSBuild/WebApplication targets, but it does not connect to MySQL, apply migrations, create seed data, or prove the web app runs correctly.
 
 ## Validation status
 
