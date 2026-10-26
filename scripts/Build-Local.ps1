@@ -22,7 +22,7 @@ $msbuild = Get-Command msbuild.exe -ErrorAction SilentlyContinue
 if ($msbuild) {
     $msbuildPath = $msbuild.Source
 } else {
-    $vswhere = Join-Path \${env:ProgramFiles(x86)} "Microsoft Visual Studio\Installer\vswhere.exe"
+    $vswhere = Join-Path ${env:ProgramFiles(x86)} "Microsoft Visual Studio\Installer\vswhere.exe"
     if (Test-Path $vswhere) {
         # Use the installation path from vswhere, then check standard and fallback paths.
         # This supports newer Visual Studio Build Tools layouts, including Visual Studio 18.
