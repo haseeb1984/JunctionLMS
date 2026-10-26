@@ -91,7 +91,9 @@ A zero here means no explicit `INSERT [dbo].[Table]` statement was found for tha
 2. 44 date values are represented as SQL Server binary date casts and require semantic conversion, not a blind text replacement.
 3. The dump includes user-related rows (`User`, `Student`, and role/permission tables). Treat those as sensitive; do not publish values or import them into shared environments without authorization and a password/authentication review.
 4. `__MigrationHistory` is SQL Server EF migration metadata. Do not blindly import it into a MySQL EF6 database; its model blob and provider/schema assumptions need separate handling.
-5. The EF migration and dump both describe a broadly matching table inventory, but that alone does not validate MySQL column types, index lengths, foreign-key engine compatibility, cascade behavior, or application queries.
+5. The login action compares `UserName` and `Password` directly and builds its role claim from the user's first `RoleUser` relation. The legacy design therefore appears to store/compare passwords as plain text and can fail if the user has no role-link row. This needs a security review; do not publish or reuse credentials from the dump.
+6. The `User` entity requires related Designation, Gender, Role, SalaryGrade, and SalaryType records, in addition to core fields. A valid local login seed must satisfy those foreign keys and include a `RoleUser` relation.
+7. The EF migration and dump both describe a broadly matching table inventory, but that alone does not validate MySQL column types, index lengths, foreign-key engine compatibility, cascade behavior, or application queries.
 
 ## Initial schema-only conversion created
 
