@@ -8,7 +8,7 @@ Static inventory of the checked-in `db script.sql` and EF6 initial migration. Th
 
 - Application tables in SQL dump: **61** (plus the EF `__MigrationHistory` table).
 - EF6 initial migration table declarations: **61**.
-- Foreign-key constraints found in the SQL dump: **0**.
+- Foreign-key constraints found in the SQL dump: **91**.
 - Foreign-key declarations found in the EF migration: **91**.
 - INSERT statements: **332**, across **36** tables (including `__MigrationHistory`).
 - `IDENTITY_INSERT` ON statements: **35**.
