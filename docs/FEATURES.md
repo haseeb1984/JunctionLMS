@@ -19,6 +19,14 @@
 - Application settings and general settings.
 - Designation, gender, guardian relation, language, session year and other master-data management.
 
+### Authentication implementation details (source-verified)
+- OWIN cookie authentication is configured with the application-cookie authentication type and `/Account/login` as the login path.
+- The login action checks the submitted username/password against active and login-enabled user records, then issues Name, Role and SID claims and signs in through the OWIN cookie middleware.
+- The role claim is populated from the first related `RoleUser` entry; this is a single-role selection behavior in the reviewed login action.
+- A registration action exists and assigns the newly created account the fixed role ID 1. The action does not visibly establish the remaining required profile fields in the reviewed code path; successful registration therefore depends on the actual model/database constraints and must not be described as a complete self-service onboarding flow without runtime verification.
+- Third-party Microsoft, Twitter, Facebook and Google authentication providers appear only as commented configuration examples; they are not enabled by the reviewed startup configuration.
+- Global MVC filters register `HandleErrorAttribute` only. This is an implementation detail, not a substitute for the action-level authorization and anti-forgery checks documented in the security register.
+
 ## Students, guardians, staff and visitors
 - Student records and administration.
 - Guardian records and guardian relationships.
