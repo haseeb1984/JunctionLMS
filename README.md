@@ -19,6 +19,14 @@ Enterprise education management application built with ASP.NET MVC and C#, backe
 ## Architecture and flow
 See [`docs/PROJECT_CONTEXT.md`](docs/PROJECT_CONTEXT.md) for the Mermaid architecture, request lifecycle, feature inventory, modernization roadmap and review register.
 
+
+## Project documentation
+- [Implemented feature register](docs/FEATURES.md)
+- [Roadmap](docs/ROADMAP.md)
+- [Gaps and verification register](docs/GAPS.md)
+- [Architecture and project context](docs/PROJECT_CONTEXT.md)
+- [Dependencies](docs/DEPENDENCIES.md)
+
 ## Development
 Open `SeekerGateway.sln` using a Visual Studio/MSBuild environment compatible with the target framework. Confirm SQL Server version, connection configuration and required workloads before building or deploying.
 
