@@ -1,29 +1,103 @@
 # JunctionLMS / SeekerGateway — Implemented Feature Register
 
-> Scope: capabilities evidenced by the repository structure and existing project documentation. This is an inventory, not a claim that every edge case has been freshly tested. The application is owner-reported as working; planned upgrades are not classified as broken functionality.
+> Reconciled against the solution tree, MVC controller inventory, Entity Framework models/mappings and existing project context. This is a source inventory, not a fresh runtime test report. Feature areas are listed at the level evidenced by controllers and domain entities; exact per-action rules should be checked in the relevant controller.
 
-## Platform and architecture
-- ASP.NET MVC / C# web application.
-- Solution organized through Models, DataAccess and Repository layers.
+## Platform architecture
+- ASP.NET MVC / C# application in `SeekerGateway.sln`.
+- Separate SeekerGateway web, Models, DataAccess and Repository projects.
 - SQL Server persistence through Entity Framework.
-- MVC controller-to-view request/response structure.
+- Entity Framework model mappings and an initial migration.
+- MVC routing, bundles, authentication startup and Unity dependency-injection configuration.
 - Legacy Visual Studio/MSBuild project format targeting .NET Framework 4.5.1.
 
-## Education and administration modules
-- Student administration.
-- Teacher administration.
-- Attendance workflows.
-- Examination workflows.
-- Fees and finance workflows.
-- Library management.
+## Identity, roles and application navigation
+- Account and user management.
+- Role and user-role management.
+- Menu management.
+- Menu-permission management.
+- Application layout and dashboard/home surfaces.
+- Application settings and general settings.
+- Designation, gender, guardian relation, language, session year and other master-data management.
+
+## Students, guardians, staff and visitors
+- Student records and administration.
+- Guardian records and guardian relationships.
+- User/staff records and administration.
+- Visitor records.
+- Student-related data models include class/section/session relationships and attendance associations.
+
+## Academic structure and learning operations
+- Class management.
+- Section management.
+- Subject management.
+- Subject-type master data.
+- Class routine/timetable records.
+- Assignment management.
+- Syllabus management.
+- Session-year management.
+
+## Attendance
+- Student attendance management.
+- User/staff attendance management.
+- Attendance domain models and data mappings.
+
+## Examinations, grading and progression
+- Exam terms.
+- Exam schedules.
+- Exam attendance.
+- Exam marks.
+- Exam grades.
+- Exam suggestions.
+- Certificate types.
+- Student promotion workflow.
+- Related exam master data and mappings.
+
+## Fees, accounting and payroll
+- Fee-head management.
+- Invoice management.
+- Income records.
+- Expense records.
+- Ledger-head management.
+- Salary payment records.
+- Salary grade and salary type master data.
+- Payment-method master data.
+- Accounting entities and Entity Framework mappings.
+
+## Library
+- Library book records.
+- Library member records.
+- Library issue and return records.
+
+## Hostel
 - Hostel management.
-- Administrative operations across the education application.
+- Hostel type records.
+- Hostel room records.
+- Hostel member records.
 
-## Runtime boundaries
-- SQL Server is the persistence platform.
-- Entity Framework is the data-access integration.
-- No Python requirements manifest applies to this .NET solution.
-- Exact controller actions, role matrix, entity fields, reports, notifications, import/export formats and business rules must be documented from the corresponding source files before being described as implemented.
+## Transport
+- Transport route records.
+- Transport vehicle records.
+- Transport member records.
 
-## Verification note
-This register captures every feature area currently evidenced in the reviewed project map. It deliberately does not invent sub-features such as online payments, parent portals, transport, timetable, SMS, biometric attendance, or specific report/export formats without source evidence.
+## Communication, notices and documents
+- Email member management.
+- Email message management.
+- Email attachment management.
+- News management.
+- Notice management.
+- Event management.
+- Holiday management.
+- Notification management.
+- My Document/file-manager workflow.
+
+## Other master and operational records
+- App settings and settings.
+- Promotion records.
+- Certificate-type, exam-grade, salary-grade, salary-type and payment-method masters.
+- Gender, language, guardian-relation, designation, subject-type and session-year masters.
+
+## Evidence and scope notes
+- The controller inventory confirms the module surfaces listed above; the model/mapping inventory confirms corresponding domain and persistence structures.
+- A controller/entity existing in the repository proves a code path or data model exists, not that every conceivable workflow, report, notification channel or integration is present.
+- Do not add unsupported claims such as parent portal, online payment gateway, biometric attendance, transport GPS tracking, SMS provider, mobile app or multi-tenant SaaS unless verified in source.
+- The application is owner-reported as working; modernization and test coverage items belong in the roadmap, not as claims that existing modules are broken.
