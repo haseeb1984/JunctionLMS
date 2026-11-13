@@ -38,14 +38,23 @@ flowchart TB
 5. Controller returns the relevant view/result.
 
 ## Feature inventory
-- ASP.NET MVC enterprise application.
-- Separated Models, DataAccess and Repository project layers.
-- SQL Server / Entity Framework integration.
-- Student and teacher administration.
-- Attendance and examination workflows.
-- Fee/finance workflows.
-- Library and hostel modules.
-- Administrative operations.
+
+The complete module-level inventory is maintained in [FEATURES.md](FEATURES.md). Source-tree/controller evidence includes:
+
+- Identity and application administration: accounts, users, roles, role assignments, menus, menu permissions, dashboard/layout, application settings.
+- People: students, guardians, staff/users and visitors.
+- Academic setup: classes, sections, subjects, subject types, session years, routines/timetables, assignments and syllabi.
+- Attendance: student attendance and user/staff attendance.
+- Examinations: terms, schedules, attendance, marks, grades, suggestions, certificate types and student promotion.
+- Finance: fee heads, invoices, income, expenses, ledger heads, salary payments, salary grades/types and payment methods.
+- Library: books, members, issue and return.
+- Hostel: hostels, types, rooms and members.
+- Transport: routes, vehicles and members.
+- Communication/content: email members/messages/attachments, news, notices, events, holidays and notifications.
+- Documents and masters: document/file manager plus designation, gender, guardian relation, language and other master records.
+- Persistence: Entity Framework models/mappings, SQL Server and an initial migration.
+
+Controller/model presence is documented as a code-backed module surface; detailed per-action permissions, business rules and integrations remain subject to direct source verification.
 
 ## Roadmap
 1. Inventory supported Visual Studio, MSBuild, .NET Framework and SQL Server versions.
