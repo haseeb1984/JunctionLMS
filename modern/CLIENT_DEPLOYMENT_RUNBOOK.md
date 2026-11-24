@@ -69,7 +69,7 @@
 - Deployment engineer:
 - Client technical contact:
 - Planned date and maintenance window:
-- Database provider: PostgreSQL / MySQL / SQL Server
+- Database provider: MySQL (owner-approved target; deploy only after this release's EF Core/MySQL integration and migration tests pass)
 - File storage: Local / Server volume / Azure Blob
 - Backup destination:
 - Rollback owner:
@@ -86,7 +86,7 @@
 - [ ] Confirm release notes, known limitations, supported OS/runtime, database versions, and storage requirements.
 - [ ] Confirm the release was built from the approved branch/commit and its artifacts/checksums are recorded.
 - [ ] Confirm automated unit, integration, security, migration, and smoke tests passed for this release.
-- [ ] Confirm database provider and storage provider are supported by actual integration tests (not merely listed in configuration).
+- [ ] Confirm the MySQL EF Core provider and selected storage provider are supported by actual integration tests (not merely listed in configuration).
 - [ ] Confirm client acceptance criteria and UAT sign-off.
 - [ ] Confirm license/attribution and client deployment rights have been reviewed.
 - [ ] Confirm production credentials are unique, least-privilege, and stored in a secrets manager or protected environment configuration.
