@@ -619,3 +619,37 @@ This correction changes the progress-reporting method; it does not claim new aud
 The GitHub Actions lookup for working-branch commit `93044adec324fef6d7d97981538fb77acb3c0503` returned a **Legacy SeekerGateway build** workflow run (`45308262060`, job `138157300700`) with conclusion **failure**. The job-step endpoint returned no steps, the log download returned BlobNotFound/404, and the run had no artifacts. The combined commit-status endpoint returned an empty status list. The available evidence does not identify the failure cause; do not guess or mark the legacy build as passing. Status: **FAIL (workflow conclusion); diagnosis BLOCKED (logs unavailable)**. No rerun was initiated.
 
 The workflow file is path-filtered to legacy solution/project/configuration paths and runs on Windows with NuGet restore and MSBuild. This CI result concerns the legacy build workflow, not a build/test of the fresh modern application. The modern React/.NET/MySQL stack has not been built, migrated or runtime-tested in this session.
+
+
+## Action-level review batch — Attendance and examinations (2026-11-24)
+
+**Evidence type:** static inspection of the eight controller source files listed below. No build, database, browser, HTTP, or runtime authorization test was performed. This batch improves source-action coverage only; it does not change the historical weighted audit estimate until the complete coverage model is recalculated.
+
+| Controller | Source blob SHA | Actions identified | Source observations |
+|---|---|---|---|
+| `Attendance/StudentAttendanceController.cs` | `0f56a515fa800a5bd6c7ecf05bfb3d5660d87d33` | Index, GetGrid, Details, Create GET/POST, Edit GET/POST, Delete GET/POST, MultiViewIndex GET/POST | Grid materializes the full attendance set; Details/Edit/Delete use direct ID lookup; POST binds full entity; broad exception response. No tenant predicate is visible in reviewed actions. |
+| `Attendance/UserAttendanceController.cs` | `7486e69658697c23989deeac04be1f0b06aff48c` | Same CRUD/MultiView pattern | Full grid materialization; direct ID lookups; full entity binding; broad exception response. No tenant predicate is visible in reviewed actions. |
+| `Exam/ExamMarkController.cs` | `daeb69cfef3fd234ccd9331da92ec378edbfd3b8` | Index, GetGrid, Details, Create GET/POST, Edit GET/POST, Delete GET/POST, MultiViewIndex GET/POST, PromotionGetGrid | Two full materializations identified; direct ID lookups; full entity updates; no tenant identifier/check visible in controller source. Exam/student/class/section/subject/term consistency and mark calculation/locking rules are not established by these actions. |
+| `Exam/ExamScheduleController.cs` | `7c3ca677788d2baf7fced1bad3ba529b596610bd` | Index, GetGrid, Details, Create GET/POST, Edit GET/POST, Delete GET/POST, MultiViewIndex GET/POST | Full grid materialization; direct ID lookups; full entity updates; no tenant predicate visible. Schedule conflict, room/resource, class/subject and exam-term validation rules require explicit definition. |
+| `Exam/ExamAttendanceController.cs` | `7508618a00755f322206644ef70e2606dff8440e` | Index, GetGrid, Details, Create GET/POST, Edit GET/POST, Delete GET/POST, MultiViewIndex GET/POST | Full grid materialization; direct ID lookups; full entity updates; no tenant predicate visible. Candidate/student eligibility, duplicate attendance, correction and locking rules remain unverified. |
+| `Exam/ExamTermController.cs` | `07d3321938451890187bd81d085b9f7283467555` | Index, GetGrid, Details, Create GET/POST, Edit GET/POST, Delete GET/POST, MultiViewIndex GET/POST, ExamScheduleGetGrid | Full term grid materialization; direct ID lookups; full entity updates. The subordinate schedule grid filters by supplied ExamTermId, but tenant ownership of that term and its schedules is not established in the action. |
+| `Exam/ExamSuggestionController.cs` | `95e6544b660264297b6acb3b13cd676ac2a2737e` | Index, GetGrid, Details, Create GET/POST, Edit GET/POST, Delete GET/POST, MultiViewIndex GET/POST | Full grid materialization; direct ID lookups; full entity updates; upload helper writes to shared `~/Uploads`; hidden existing filename is accepted. Upload helper internals are unavailable in source and tenant/file ownership validation is not established. |
+| `Exam/PromotionController.cs` | `35d416b9cef33ae1a40fad09e98bf9a8fddbc483` | Index, GetGrid, Details, Create GET/POST, Edit GET/POST, Delete GET/POST, MultiViewIndex GET/POST | Full grid materialization; direct ID lookups; full entity updates; no tenant predicate visible. Source does not establish atomic promotion, duplicate prevention, eligibility, historical snapshot, or rollback/correction rules. |
+
+### Cross-cutting findings and required modern acceptance
+
+1. **Tenant/resource scope:** every list, detail, mutation and subordinate lookup must apply trusted tenant scope before returning or changing records. Cross-tenant ID substitution must fail closed.
+2. **DTO allowlists:** do not bind EF entities directly from client requests. Derive audit actor, tenant, timestamps and protected fields on the server.
+3. **Pagination and projection:** grid queries must be paginated and project only fields permitted for the caller; avoid whole-table `ToArray()` before filtering.
+4. **Attendance invariants:** define school calendar/session, class/section membership, duplicate prevention, attendance correction windows, authorized override, audit history and any period/daily rules before implementation.
+5. **Examination invariants:** define exam-term lifecycle, schedule conflict rules, eligible student roster, marks maximum/weighting/grade calculation, moderation, publish/lock, correction history and promotion eligibility/atomicity.
+6. **File safety:** exam suggestion uploads require opaque storage keys, server-side ownership checks, size/type/content validation and authorized downloads. Do not trust hidden filenames or expose physical paths.
+7. **Safe errors and audit:** return stable non-sensitive errors; log diagnostic detail server-side. Record privileged changes and attendance/mark/promotion corrections with actor, reason and before/after evidence as appropriate.
+8. **Testing required later:** role/action positive and negative tests, cross-tenant read/write tests, duplicate and invalid relationship tests, concurrent/duplicate submission tests, correction/locking tests, and upload/download authorization tests.
+
+### Status
+
+- Source files fetched and action signatures/patterns inspected: **PASS (static review only)** for this batch.
+- Business-rule completeness: **OPEN**.
+- Runtime behavior, build, DB integration, security tests: **NOT RUN**.
+- No application code, database, branch, or production environment was changed by this audit batch.
