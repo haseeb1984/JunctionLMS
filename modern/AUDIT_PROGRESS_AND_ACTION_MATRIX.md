@@ -782,3 +782,37 @@ The workflow file is path-filtered to legacy solution/project/configuration path
 - Complete email delivery, assignment submission and library/transport/hostel domain workflows: **OPEN**.
 - Runtime behavior, build, DB integration, mail delivery and security tests: **NOT RUN**.
 - No application code, database, branch, or production environment was changed by this audit batch.
+
+
+## Action-level review batch — Identity administration, dashboard and notifications (2026-11-24)
+
+**Evidence type:** static inspection of seven legacy MVC controllers. No build, database, browser, HTTP, authentication or runtime authorization test was performed.
+
+| Controller | Source blob SHA | Actions / source observations |
+|---|---|---|
+| `BaseIdentity/RoleController.cs` | `06ded957a7c0dea3ad3b2418d75fd23202366a4c` | Standard role CRUD plus RoleUser, MenuPermission, User, Guardian, Student, Notice and Event child grids. Main role grid materializes all roles. Related grids filter by caller-supplied role ID. **UserGetGrid and GuardianGetGrid and StudentGetGrid explicitly serialize Password values**; user and student/guardian profile/contact data are also returned. No tenant boundary or resource authorization is visible in these actions. |
+| `BaseIdentity/RoleUserController.cs` | `2feeed96772ef090c26412c2694e9a9de73cd2f0` | Role-user list and CRUD; full-table grid, direct ID lookup, entity binding and full-entity update. RoleId/UserId are supplied through editable fields. Membership uniqueness, protected role assignment and tenant-consistent user/role ownership are not established. |
+| `BaseIdentity/MenuController.cs` | `d55c2883b32b06fab67a29da5930d423cec801e2` | Menu CRUD and MenuPermissionGetGrid. Menu grid materializes all menus; create/edit accepts a full Menu entity. Child permissions are filtered by supplied menu ID. Menu hierarchy validation, cycle prevention, tenant/platform ownership and privileged mutation policy are not established. |
+| `BaseIdentity/MenuPermissionController.cs` | `028aad0a9a0912fd0643702bfcef6567516729e1` | Permission CRUD; grid materializes all permission rows and exposes role/user/menu plus CRUD flags. Create/edit accepts full entity and caller-supplied MenuId/RoleId/UserId. This is a security-critical authorization data write surface; no independent platform-admin/tenant-admin authorization is visible in these actions. |
+| `Dashboard/HomeController.cs` | `cca0db7b2950fd6cd2d82c15a5848245fd4718b2` | Dashboard counts and sums query Roles, Users, Assignments, EmailMessages, Employees, Expenses, Documents, Guardians, HostelMembers, Incomes, LibraryMembers, News, Notices, Students, TransportMembers and Visitors; LineChart materializes matching users for a caller-supplied lastDay. No tenant predicate is visible in these aggregate queries. |
+| `Notification/NotificationController.cs` | `0223903ffc702ad9a1be4827d0dea424802607e7` | Standard notification CRUD; grid materializes all notifications, direct ID lookup, full entity create/edit, and delete. The reviewed action signatures do not establish recipient ownership, tenant scope, delivery/read state transitions or notification authorization. |
+| `Users/StudentController.cs` | `53303ee0b5e022e58b41e6d50f79f03f20830e97` | Standard student CRUD plus attendance, exam, promotion, library, transport, hostel, document and invoice child grids. Main grid materializes all students and serializes Password. Create/edit bind full Student entities and accept profile-image input; related grids accept caller-supplied student IDs. Class/section/guardian/session ownership and student/guardian self-service access are not established. |
+| `Users/GuardianController.cs` | `decac138edf3b4985e0eb52bb31129e662c27d7c` | Standard guardian CRUD and StudentGetGrid. Main grid and child student grid serialize Password values; guardian/student personal data is returned. Full entity binding and profile-image input are used; child grid accepts caller-supplied GuardianId. Parent-child relationship authorization and tenant scope are not established. |
+
+### Cross-cutting findings and required modern acceptance
+
+1. **Credential exposure — critical design gap:** legacy role, student and guardian grids return password properties in JSON. The modern system must never serialize password hashes, password verifiers, reset tokens or credential material in list/detail DTOs. Treat any historical plaintext credential exposure as a security incident requiring credential reset/rotation policy if the legacy system is still in use; this static audit does not establish current deployment or exploitation.
+2. **Role and permission authority:** distinguish platform roles from tenant roles. Only the Junction platform Super Admin may allocate tenant modules or change platform-level entitlements; tenant School Admin must not self-grant platform roles, permissions or modules. Define protected role catalog, assignment boundaries, separation of duties and audited break-glass access.
+3. **Authorization is not navigation:** menus are presentation metadata only. Every endpoint and resource operation must enforce server-side policy/resource/tenant authorization independent of whether a menu item is visible. Permission edits must be privileged commands with immutable audit history and cache invalidation/versioning.
+4. **Tenant-safe dashboards:** every count, sum, chart, notification and dashboard widget must apply tenant and role scope before aggregation; prevent cross-tenant totals and timing/data leakage. Date ranges and timezone semantics must be validated and bounded.
+5. **Identity/profile separation:** separate authentication credentials from Student, Guardian and Employee domain profiles. Define account linking, multiple roles, guardian-to-child relationships, account lifecycle, invite/activation, recovery, MFA and session revocation.
+6. **Notification ownership:** notifications must have explicit recipient, tenant, channel, delivery/read state and retention semantics. A notification ID alone must not authorize read, update or delete.
+7. **Input and data safety:** replace entity binding with allowlisted command DTOs; derive actor/tenant and protected role fields server-side; validate related IDs against tenant ownership; paginate and project in the database; do not return raw exception details.
+8. **Audit and privacy:** role/permission changes, identity linking, profile access, notification delivery and privileged dashboard exports require actor, tenant, timestamp, reason and before/after audit data with least-privilege access.
+
+### Status
+
+- Eight controller files and selected action/query/data-flow patterns inspected: **PASS (static review only)**.
+- Full identity lifecycle, platform-vs-tenant authorization matrix, role catalogue and notification delivery workflow: **OPEN**.
+- Credential exposure, tenant isolation, build, DB integration, browser/API and security tests: **NOT RUN**.
+- No application code, database, branch, or production environment was changed by this audit batch.
