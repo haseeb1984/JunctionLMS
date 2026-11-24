@@ -816,3 +816,37 @@ The workflow file is path-filtered to legacy solution/project/configuration path
 - Full identity lifecycle, platform-vs-tenant authorization matrix, role catalogue and notification delivery workflow: **OPEN**.
 - Credential exposure, tenant isolation, build, DB integration, browser/API and security tests: **NOT RUN**.
 - No application code, database, branch, or production environment was changed by this audit batch.
+
+
+## Action-level review batch — Accounts, employee profiles, documents, invoices and remaining support modules (2026-11-24)
+
+**Evidence type:** static inspection of nine legacy MVC controllers. No build, file download/upload, database, browser, HTTP, authentication or runtime authorization test was performed.
+
+| Controller | Source blob SHA | Actions / source observations |
+|---|---|---|
+| `BaseIdentity/AccountController.cs` | `5cb28b94f64cbd5be6f095a3393bebd2abf67568` | Login compares submitted password directly to `User.Password`; role claim is taken from the first RoleUser row. Registration accepts FormCollection values, assigns a fixed RoleId=1 and creates a RoleUser association; signout is an ActionResult with no visible HttpPost attribute. These confirm and extend the identity audit: credential hashing, registration authorization/validation, multi-role semantics and POST-only logout are required. |
+| `BaseIdentity/LayoutController.cs` | `6d991f184b6eb05b4f07541b07081caa129bc004` | Five CSS/JS partial-content actions (header, footer, datatable, multi-view and dashboard assets). No data persistence actions identified. Confirm response content type, caching, CSP/integrity and asset versioning in the modern UI pipeline. |
+| `Users/UserController.cs` | `ee571def3e792feeecdf8d220968718493c2a9fa` | Employee/user CRUD and child grids for role membership, permissions, classes, sections, subjects, routines, attendance, library, transport, hostel and documents. Grid filters by role name or a role threshold and materializes results; create/edit bind full User entity and upload profile/resume to shared `~/Uploads`. Teacher/employee child grids accept caller-supplied UserId. Salary grade/type, contact and employment details require field-level access and tenant-scoped relationships. |
+| `FileManager/MyDocumentController.cs` | `1371a51f0119067f531fe5f107ea4fadeff9da1e` | Document CRUD; whole-table grid, direct ID lookup, user/student select lists, full entity binding and shared `~/Uploads` upload helper. Ownership is assignable through UserId/StudentId fields; no document owner/tenant authorization or download authorization is established by this controller. |
+| `Accounting/InvoiceController.cs` | `0badc96ce49e8e65afb70a61ce7648cc4f9695f1` | Invoice CRUD; whole-table grid and full-entity updates; student and payment method are selected through editable IDs. No tenant scope, invoice numbering, immutable issued state, payment allocation, receipt, reversal or reconciliation lifecycle is established. |
+| `Library/LibraryMemberController.cs` | `b93d7745d6e0dc041a080f0791101cae1c385462` | Library membership CRUD and issue/return child grid filtered by caller-supplied member ID. Whole-table grid and editable UserId/StudentId association. Member eligibility, tenant ownership, membership validity and link uniqueness require validation. |
+| `Hostel/HostelController.cs` | `3ef3a274e6f18c5305b59e0134759dbb1782e67a` | Hostel CRUD and HostelRoomGetGrid filtered by caller-supplied hostel ID. Whole-table grid, direct ID lookup and full-entity updates. Hostel type ownership, room capacity and member assignment lifecycle are not established. |
+| `Hostel/HostelTypeController.cs` | `bcd340438cd0f4cddefa8f390e62ba574c91a2bb` | Hostel type CRUD and HostelGetGrid filtered by supplied type ID. Whole-table grid and full-entity updates. Whether hostel types are reusable tenant templates or tenant-owned records must be specified; no tenant scope visible. |
+| `Announcement/NewsController.cs` | `eb9a1861d321a85c7872d78c834348cb56ff5ccf` | News CRUD with image upload to shared `~/Uploads`; whole-table grid, direct ID lookup and full-entity binding. Audience, publication lifecycle, tenant visibility, image privacy and upload validation are not established. |
+
+### Cross-cutting findings and required modern acceptance
+
+1. **Authentication and registration:** use a vetted adaptive password hasher and constant-time verification through the identity framework; registration must use an explicit invitation/provisioning policy and must never assign privileged roles from client input. Support multiple roles only through a deliberate authorization model. Logout must be a state-changing POST with antiforgery protection in cookie-authenticated browser flows.
+2. **Employee access:** separate Employee profile data from credentials and authorization. Restrict salary, contact, resume and personal fields by tenant, role and field-level policy; validate teacher/class/subject assignments within the same tenant.
+3. **Document ownership and private storage:** documents and resumes must use opaque storage identifiers, private-by-default storage, server-side ownership checks on every read/write/download, content/size validation and malware scanning where available. Client-submitted UserId/StudentId or a hidden filename must not establish ownership.
+4. **Invoice lifecycle:** define draft/issued/part-paid/paid/void/reversed states, unique tenant invoice numbers, currency/precision, payment allocations, receipt generation, corrections, audit trail and reconciliation. Student fee invoices/collections remain distinct from Junction SaaS subscription invoices.
+5. **Library and hostel membership:** enforce one valid member identity, tenant ownership, effective dates, eligibility and no conflicting active assignments; validate all linked records before write.
+6. **News and static assets:** define tenant audience and draft/published/archived states. Validate image content and storage policy; do not serve private uploads as unrestricted static files. Static UI assets need versioning and secure response headers.
+7. **General persistence controls:** replace full-entity binding with allowlisted DTOs, derive tenant and audit actor server-side, paginate in SQL, prevent destructive deletion of referenced academic/financial history and return non-sensitive errors.
+
+### Status
+
+- Nine controller files and selected action/query/data-flow patterns inspected: **PASS (static review only)**.
+- Complete authentication lifecycle, employee permissions, document access, invoice/payment and membership workflows: **OPEN**.
+- Runtime behavior, build, DB integration, file security, authentication and tenant-isolation tests: **NOT RUN**.
+- No application code, database, branch, or production environment was changed by this audit batch.
