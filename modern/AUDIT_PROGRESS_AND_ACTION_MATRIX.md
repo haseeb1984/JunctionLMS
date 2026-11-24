@@ -1257,3 +1257,67 @@ This is a **static source/package-documentation review only**. It does not estab
 4. Trace every AJAX form and DataTables request to its endpoint and verify verb, antiforgery, authentication, tenant/resource policy, response shape and failure behavior with browser/integration tests.
 
 **Status:** documentation-only audit evidence added; helper internals, full route inventory and runtime tests remain open. No app implementation, database operation, build, test execution, phase sign-off or merge occurred.
+
+
+## Upload-route inventory and EF relationship/cascade review — 2026-11-24
+
+Static source review on `work/legacy-mysql-local-setup`; no app execution, schema application or DB mutation.
+
+### Upload call-site inventory (first-party controller search)
+
+Search for `StarkFileUploaderCSharp`, `HttpPostedFileBase` and `Server.MapPath("~/Uploads")` returned the following distinct controller call sites:
+
+| Controller | Uploaded field |
+|---|---|
+| `Users/UserController` | ProfilePicture, Resume |
+| `Users/StudentController` | ProfilePicture |
+| `Users/GuardianController` | ProfilePicture |
+| `Announcement/NewsController` | NewsImage |
+| `Announcement/EventController` | EventImage |
+| `Class/SyllabusController` | SyllabusFile |
+| `Class/AssignmentController` | AssignmentFile |
+| `Exam/CertificateTypeController` | Background |
+| `Exam/ExamSuggestionController` | Suggestion |
+| `Library/LibraryBookController` | CoverPicture |
+| `Setting/AppSettingController` | Logo |
+| `FileManager/MyDocumentController` | FileName |
+| `Email/EmailAttachmentController` | FileUrl |
+
+This is the complete set returned by the current code-search index for these helper/call patterns, not a formal proof that no alternate upload mechanism exists. No dedicated `FileResult`, `FilePathResult` or `FileStreamResult` controller action surfaced in targeted code searches. Static asset URLs and any IIS/static-file behavior still require a full route/configuration pass.
+
+### EF6 relationship/cascade observations
+
+The following mappings were fetched and inspected directly:
+
+- `SectionMap`: required Class FK configured cascade delete true; required Teacher FK false.
+- `SubjectMap`: required Class FK cascade true; SubjectType and Teacher FKs false.
+- `ExamMarkMap`: required ExamTerm FK cascade true; Student, Class, Subject, Section and ExamGrade FKs false.
+- `ExamTermMap`: required SessionYear FK cascade false.
+- `SalaryPaymentMap`: required SalaryGrade FK cascade true; PaymentMethod and Expense/LedgerHead FKs false.
+- `TransportMemberMap` and `HostelMemberMap`: required route/room FK cascade true; User and Student FKs optional.
+- `LibraryMemberMap`: User and Student FKs both optional.
+- `MyDocumentMap`: User and Student FKs both optional.
+- Previously inspected `AssignmentMap` and `SyllabusMap` also configure required Class FK cascade true; Assignment Subject and Syllabus Subject are required with cascade false.
+- Previously inspected `EmailAttachmentMap` configures required EmailMessage FK cascade true.
+
+### Integrity and destructive-delete risks to resolve in the rebuild
+
+1. Class deletion is configured to cascade into Sections, Subjects, Syllabus and Assignments in the inspected mappings. ClassRoutine also has a required Class FK with cascade true from prior mapping review. This can conflict with preservation of historical attendance, assessments, assignments and timetables. Prefer archive/deactivate semantics and explicit retention rules for academic history.
+2. ExamTerm deletion cascades to ExamMark, ExamSchedule, ExamAttendance and ExamSuggestion (from inspected mappings). Published exam history must not be silently destroyed; use close/archive and controlled correction workflows.
+3. SalaryGrade deletion cascades to SalaryPayment. Payroll history must be immutable/preserved; salary-grade changes should be versioned and historical payment rows retained.
+4. TransportRoute deletion cascades to TransportMember; HostelRoom deletion cascades to HostelMember. Membership/history retention and reassignment behavior need explicit lifecycle rules.
+5. TransportMember, HostelMember, LibraryMember and MyDocument each permit both UserId and StudentId to be optional. The mapping does not express an exactly-one-owner invariant. MyDocument's reviewed Create view exposes both selectors. Decide and enforce whether owner is exactly one of staff/user or student, and ensure tenant/resource ownership.
+6. These are EF6 mapping declarations, not proof of the currently generated MySQL DDL or actual database cascade behavior. No migration generation, MySQL introspection, FK diff, or delete test was run.
+
+### MySQL schema reconciliation status
+
+The checked-in `database/mysql/01-create-schema.sql` header describes a generated schema-only conversion with 61 tables, 544 columns and 91 FK declarations. Its SHA at review: `8c1a077959c788c444bbc388bc70e8421687ad24`. This batch did **not** perform a full table-by-table or FK-by-FK comparison against all EF mappings; the schema remains a first-pass conversion and no runtime compatibility claim is made.
+
+### Remaining work
+
+- Complete mapping inventory for every EF model and reconcile each FK, nullability, unique constraint, index and delete behavior against the SQL dump and generated MySQL DDL.
+- Verify all schema DDL constraints using an isolated disposable MySQL database only after explicit test-environment approval; never touch production data.
+- Reconcile all file links and download/static handlers, including view helpers, route configuration, IIS static content and client-side generated URLs.
+- Define owner XOR, tenant consistency, archival, immutable financial/academic history, and approved retention rules as requirement-level decisions before implementation.
+
+**Status:** static evidence documented; exhaustive relationship/schema reconciliation and runtime checks remain open. No application code, database, build, tests, phase closure or merge changed.
