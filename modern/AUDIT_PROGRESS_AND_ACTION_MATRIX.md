@@ -1193,3 +1193,38 @@ The corresponding legacy model and EF6 mapping files were inspected on the same 
 - MyDocument similarly allows both UserId and StudentId to be null or populated at the model-validation level shown; ownership semantics need an explicit invariant.
 - No claim is made that the current MySQL schema enforces these exact EF cascade declarations. The SQL dump/schema and EF6 runtime/provider behavior must be compared in the planned disposable-database compatibility verification.
 - Static mapping follow-up: **PARTIAL PASS**. FK target and configured cascade flags recorded for these six aggregates; actual generated DDL, provider behavior, referential integrity, cascade execution and data-retention tests remain **NOT RUN**.
+
+
+## Latest focused attendance, examination and promotion trace (2026-11-24)
+
+Static inspection covered the two attendance controllers, four examination controllers plus ExamTerm/ExamSuggestion and Promotion, representative Index/Edit views, and four EF6 mapping files. It remains source-only evidence.
+
+### Attendance
+- `StudentAttendanceController.cs` blob `0f56a515fa800a5bd6c7ecf05bfb3d5660d87d33` and `UserAttendanceController.cs` blob `7486e69658697c23989deeac04be1f0b06aff48c`: both grids call `ToArray()`; Details/Edit/Delete use direct `Find(id)`; POST Create accepts the full entity; POST Edit sets the posted entity to `EntityState.Modified`; POST Delete physically removes the row. Reviewed actions show no tenant/resource/subject authorization predicates or attendance-period lock checks.
+- The sampled StudentAttendance Edit view blob `5bac9682abeeefc2e5cb335fc5364ae09968ba24` and UserAttendance Index blob `7784b558afa5401e97f5b7a32e88e68472afa349` show form anti-forgery token and DataTables export controls respectively. UserAttendance grid returns user name, presence and audit metadata.
+- Modern requirements: unique attendance identity per subject/date/session, authorized correction with reason and audit, period lock/approval, bulk attendance transaction semantics, timezone/date boundary rules, and safe absence/late/leave statuses.
+
+### Exam marks, schedules and attendance
+- `ExamMarkController.cs` blob `daeb69cfef3fd234ccd9331da92ec378edbfd3b8`, `ExamScheduleController.cs` blob `7c3ca677788d2baf7fced1bad3ba529b596610bd`, and `ExamAttendanceController.cs` blob `7508618a00755f322206644ef70e2606dff8440e`: grids materialize entire tables; Create accepts full entities; Edit uses full posted entity with `EntityState.Modified`; Delete uses direct ID and physical Remove. The Edit forms expose student/term/class/subject/section/grade references and marks/attendance/schedule fields as client-submitted values.
+- `Views/ExamMark/Edit.cshtml` blob `010443727c837f34b4e6096c42aed3f325d1685b` exposes Student, ExamTerm, Class, Subject, Section, Mark, MarkObtain, ExamGrade and Remark; anti-forgery token is present. `Views/ExamSchedule/Edit.cshtml` blob `755d5318d685cc0eebdf132fe50ef09126971e5b` exposes term/class/subject/date/time/room/note; `Views/ExamAttendance/Edit.cshtml` blob `9defff829cb309415f08fd01cb504e20b44da561` exposes student/term/subject/presence. Their Index views use GET DataTables endpoints and export controls.
+- Required invariants: student belongs to selected tenant/class/section/session; subject belongs to class and exam; exam date/time/room conflicts are prevented; marks stay within assessment maximum; grade is derived from versioned grading policy or validated; duplicate mark/attendance rows are prevented; publish/lock/moderation and correction history are explicit.
+
+### Exam terms, suggestions and promotion
+- `ExamTermController.cs` blob `07d3321938451890187bd81d085b9f7283467555` exposes child grids for schedules, suggestions, attendance and marks by caller-supplied term ID; these must resolve parent authorization and tenant scope before returning children.
+- `ExamSuggestionController.cs` blob `95e6544b660264297b6acb3b13cd676ac2a2737e` includes shared `~/Uploads` file handling, previously noted in the exam controller batch; file access and parent exam/class/subject authorization remain open.
+- `PromotionController.cs` blob `35d416b9cef33ae1a40fad09e98bf9a8fddbc483`: promotion grid materializes all rows; full entity Create/Edit and direct-ID physical Delete pattern; client supplies student, current/promoted sessions, classes, section, exam-mark reference and next roll number. No visible atomic bulk promotion or source/target relationship validation in reviewed actions.
+- Modern requirements: promotion eligibility, pass/approval criteria, unique target roll number, target section capacity, duplicate promotion prevention, atomic student placement/history update, and rollback/reconciliation if any row fails.
+
+### EF6 relationship/cascade declarations
+- `ExamMarkMap.cs` blob `80db593b51002c5b76b21d3ac55b52bcb8e67358`: required Student/Class/Subject/Section/ExamGrade FKs are configured without cascade; required ExamTerm FK is configured with cascade delete.
+- `ExamScheduleMap.cs` blob `ffaefbdcdfbb5e5755523b73e46ca56318213650`: required ExamTerm FK cascades; Class and Subject FKs do not.
+- `ExamAttendanceMap.cs` blob `b7208d482118634c2088be4855c9414c2b89240b`: required ExamTerm FK cascades; Student and Subject FKs do not.
+- `PromotionMap.cs` blob `2818633503111e94533454ad130eee11fe16b1e5`: all seven required relationships (Student, source/target SessionYear, current/promoted Class, target Section and ExamMark) are configured without cascade.
+- Important retention risk: deleting an ExamTerm is configured to cascade to exam marks, schedules and attendance. The actual generated MySQL constraints and runtime behavior are not yet verified. The modern system should normally close/archive terms and retain published academic records, rather than allow destructive term deletion.
+
+### AJAX and security boundary
+- Sampled Index views use DataTables `sAjaxSource` GET endpoints and export visible columns. Sampled Edit forms include `@Html.AntiForgeryToken()`; this does not prove the custom `StarkAjaxFormSubmiter` helper reliably serializes tokens on every request, nor that all POST endpoints validate them consistently.
+- Controller POST actions also use `[ValidateInput(false)]` in the reviewed attendance/exam patterns. This broad request validation opt-out requires field-specific rich-text needs and output encoding to be justified; plain marks, IDs and attendance values do not require a blanket HTML-input bypass.
+- No evidence here establishes exploitability or a successful cross-tenant access. No browser/AJAX request, CSRF, negative authorization, race-condition, workflow, build or database tests were run.
+- Focused trace status: **PARTIAL PASS (static inspection)**. Tenant and subject authorization, all action/view coverage, business invariants, AJAX token behavior and cascade behavior remain **OPEN**.
+- Documentation-only update; no application implementation or database changes.
