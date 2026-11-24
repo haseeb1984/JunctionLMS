@@ -1,7 +1,7 @@
 # Junction LMS — Audit Progress & Action-Level Coverage Matrix
 
 **As of:** 2026-10-25  
-**Branch:** `work/phase-1-discovery`  
+**Branch:** `work/legacy-mysql-local-setup`  
 **Purpose:** A truthful coverage ledger; source-file review is not the same as action-level verification.
 
 ## Progress percentage (estimate, not certification)
@@ -48,9 +48,13 @@ Completed static full-file review of 12 files: `Env.cs`, `ModalDialogExtensions.
 
 ## Owner clarification — audit/documentation only
 
-The owner has clarified that the current phase is **analysis and documentation only**. Do not implement application features or continue code changes until the owner explicitly authorizes the implementation phase. The objective is a complete, evidence-backed Markdown handoff so a future agent does not repeat discovery.
+The owner has approved the fresh rebuild direction. Phase 0 remains discovery/governance work: do not start feature implementation or database migrations until the Phase 0 exit gate is complete. Documentation and source-audit work continues.
 
 During the previous turn, tenant-context and module-entitlement source files were added under `modern/api/JunctionLms.Api/Tenancy/` and `Modules/`, and `Program.cs` was changed. These changes were made prematurely relative to the clarified phase. Treat them as **unverified, unapproved implementation artifacts**, not owner-approved architecture and not evidence of working authentication, tenant isolation, or module allocation. Document their paths and limitations; do not extend them or silently present them as production-ready. No build or tests were run.
+
+## Owner-approved architecture update — 2026-11-24
+
+The owner has now selected a **fresh modern rebuild**, not incremental modernization. Initial target stack: React + TypeScript, ASP.NET Core targeting .NET 10, and MySQL. See `ADR-006-FRESH-MODERN-REBUILD.md` and `docs/IMPLEMENTATION-ROADMAP.md`. Phase 0 remains open; this decision does not mark discovery complete or authorize feature implementation before the Phase 0 exit gate. MySQL provider compatibility and .NET 10 hosting/runtime support are NOT RUN until the dedicated compatibility spike. The 44% weighted audit estimate below is the historical 2026-10-25 estimate and has not been recalculated by this architecture decision.
 
 ## Definitions
 
