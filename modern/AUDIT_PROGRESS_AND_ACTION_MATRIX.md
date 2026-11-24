@@ -1228,3 +1228,32 @@ Static inspection covered the two attendance controllers, four examination contr
 - No evidence here establishes exploitability or a successful cross-tenant access. No browser/AJAX request, CSRF, negative authorization, race-condition, workflow, build or database tests were run.
 - Focused trace status: **PARTIAL PASS (static inspection)**. Tenant and subject authorization, all action/view coverage, business invariants, AJAX token behavior and cascade behavior remain **OPEN**.
 - Documentation-only update; no application implementation or database changes.
+
+
+## AJAX form helper, DataTables assets and file-handling trace — 2026-11-24
+
+This is a **static source/package-documentation review only**. It does not establish browser behavior or runtime exploitability.
+
+### AJAX form submission and anti-forgery evidence
+
+- Representative create/edit Razor forms invoke `@Html.StarkAjaxFormSubmiter(formId, tableId, true, successMessage)`; sampled forms (including `Views/MyDocument/Create.cshtml` and `Views/EmailAttachment/Create.cshtml`) also render `@Html.AntiForgeryToken()`.
+- The helper implementation is not present as first-party source in the inspected tree. `packages/MicrosoftHelper/MicrosoftHelper.XML` documents the method signature and its form/table/success-message parameters only; it does not document request method, serialization, token propagation, response/error handling, or file upload transport. The corresponding helper is supplied as a compiled package dependency. Therefore **AJAX anti-forgery transmission and validation remain UNKNOWN / NOT VERIFIED**; do not infer either correct or missing token handling from the Razor call alone.
+- `Views/Layout/DataTableCssJs.cshtml` contains DataTables and export library includes only. `LayoutController.DataTableCssJs()` returns that partial and is output-cached. This partial is not evidence of a shared AJAX submitter or global CSRF header injection.
+- No browser/network test was run. Required modern acceptance: use framework-supported antiforgery for every state-changing request, verify token on JSON/multipart requests, enforce safe HTTP verbs, and test missing/invalid token rejection; centralize typed client error handling without leaking exception details.
+
+### Upload call-site and storage findings
+
+- The legacy upload call sites inspected use `MicrosoftHelper.MSHelper.StarkFileUploaderCSharp(file, Server.MapPath("~/Uploads"))`. The XML package documentation describes only a posted-file plus destination-path helper; its implementation is not available in inspected source. Extension allowlist, MIME/content-signature validation, maximum size, filename randomization, overwrite/path-traversal resistance, malware scanning and error behavior are therefore **UNKNOWN / NOT VERIFIED**.
+- Explicitly traced controller call sites include User and Student profile pictures, Guardian profile picture, News/Event images, Syllabus and Assignment files, CertificateType background, EmailAttachment, ExamSuggestion, LibraryBook cover, AppSetting logo and MyDocument. The already-reviewed views also construct direct public `/Uploads/` asset paths for several stored file names.
+- `MyDocument/Create.cshtml` exposes UserId and StudentId selectors and editable FileExtension/FileSize fields; its controller accepts the posted entity and a hidden fallback filename, then stores the upload under the shared Uploads directory. `EmailAttachment/Create.cshtml` exposes EmailMessageId and IsDeleted; its controller likewise accepts a caller-supplied parent ID and hidden fallback filename. The corresponding Edit actions set the posted entity state to Modified. These patterns require server-derived ownership/tenant checks, metadata derived from the stored file, and resource-level authorization; no such checks are visible in the reviewed actions.
+- The uploader helper is an opaque binary dependency, not proof of an insecure implementation. However, a shared web-root upload path plus direct asset URLs is not an acceptable modern private-document design. No dedicated authenticated file-download endpoint was found in the targeted source searches; this is **not** a complete proof that no such route exists anywhere in the repository.
+- No upload was executed; no file bytes, extension behavior, static hosting configuration, IIS MIME/execute policy or download authorization was tested.
+
+### Required follow-up / acceptance evidence
+
+1. Obtain and inspect the exact MicrosoftHelper binary/source version or treat its upload behavior as untrusted and replace it in the rebuild.
+2. Build an exhaustive upload/download inventory from all first-party controllers, views, models and static hosting configuration; map each stored object to tenant, owner, parent resource, classification and retention.
+3. Modern upload pipeline must enforce size and extension allowlists, inspect actual content/signature, generate opaque storage keys, store outside public web root/private object storage, prevent executable serving, scan where appropriate, and authorize every download against tenant + resource + actor. Client-provided filenames, extensions, sizes, paths and owner IDs must not establish trust.
+4. Trace every AJAX form and DataTables request to its endpoint and verify verb, antiforgery, authentication, tenant/resource policy, response shape and failure behavior with browser/integration tests.
+
+**Status:** documentation-only audit evidence added; helper internals, full route inventory and runtime tests remain open. No app implementation, database operation, build, test execution, phase sign-off or merge occurred.
