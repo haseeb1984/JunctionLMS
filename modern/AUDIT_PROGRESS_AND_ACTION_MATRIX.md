@@ -1174,3 +1174,22 @@ Static inspection was extended across LibraryIssueAndReturn, MyDocument, Assignm
 - No exploitability claim is made. These are static source observations; no build, browser, database, file-upload/download, cross-tenant negative, concurrency or workflow tests were run.
 - Focused trace status: **PARTIAL PASS (static inspection)**. Action-level authorization, module entitlement, tenant isolation, file-download inventory and business workflow rules remain **OPEN**.
 - Documentation-only audit update; no app implementation or database changes.
+
+
+## Relationship and cascade-delete mapping follow-up (2026-11-24)
+
+The corresponding legacy model and EF6 mapping files were inspected on the same working branch. These are source-level mapping declarations; actual database constraints/cascade behavior still require disposable-database verification.
+
+| Aggregate | Model / mapping blobs | Confirmed mapping declaration | Modern rebuild implication |
+|---|---|---|---|
+| LibraryIssueAndReturn | Model `471aa2d6c358cb37f3f1dc124bd75a91a35dfada`; map `6f2de0339683fc710bf05eb21726abfb289e6e6e` | Required LibraryBook and LibraryMember FKs; `WillCascadeOnDelete(false)` for both | Preserve circulation history and prevent deleting referenced book/member without explicit lifecycle rules |
+| MyDocument | Model `eec3bf4893125adc54b41510eff4e3ab87225a47`; map `0c128bf6da537acc34bb848180d768d0ed325763` | Optional User and Student FKs; no explicit cascade override in reviewed map | Define whether a document can belong to one or both subjects; enforce owner/tenant rules and retention on account/student archival |
+| Assignment | Model `6d6cf256e00395c3ebd9ff99718279ce8c16f4aa`; map `ff3528ff8ead0435c156b8147aed70089a68351c` | Required Class FK cascades on delete; Subject and SessionYear FKs do not cascade | Dangerous implicit academic-content deletion path to review; modern design should archive/retire referenced academic structures and protect assignment history |
+| EmailAttachment | Model `8db88072ba884ebd40a7dab4f698c8f084a3ad0d`; map `89b14fb401d80ce293c27d796db57d305c325409` | Required EmailMessage FK cascades on delete; FileUrl max length 300 | Parent-message deletion can cascade to attachment metadata under EF/database semantics; define message retention and attachment storage cleanup transaction |
+| TransportMember | Model `524cff929077699d3a4a88f1d0bbb419e7ca389a`; map `b2097085c8df24fe81caa2930f98f24512670cc8` | Required TransportRoute FK cascades on delete; User and Student FKs optional | Route deletion may remove membership records; define route retirement, membership effective dates and history preservation |
+| HostelMember | Model `bc0af8df7e1ce87479b6db5dc0983ada4eb36386`; map `00440a4a2c3e913f4b52bd7d2e3e285376142d44` | Required HostelRoom FK cascades on delete; User and Student FKs optional | Room deletion may remove occupancy records; require room retirement, occupancy transfer and auditable history |
+
+- These model shapes also confirm that TransportMember and HostelMember permit both UserId and StudentId to be nullable independently; the reviewed model attributes do not encode an exclusive-or or require at least one subject. The modern domain must explicitly decide whether membership is for a student, employee, or either—but never ambiguous/both unless a supported use case exists.
+- MyDocument similarly allows both UserId and StudentId to be null or populated at the model-validation level shown; ownership semantics need an explicit invariant.
+- No claim is made that the current MySQL schema enforces these exact EF cascade declarations. The SQL dump/schema and EF6 runtime/provider behavior must be compared in the planned disposable-database compatibility verification.
+- Static mapping follow-up: **PARTIAL PASS**. FK target and configured cascade flags recorded for these six aggregates; actual generated DDL, provider behavior, referential integrity, cascade execution and data-retention tests remain **NOT RUN**.
