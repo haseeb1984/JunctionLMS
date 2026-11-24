@@ -1138,3 +1138,39 @@ Follow-up inspection completed the corresponding detail/edit/delete view set for
 - Complete action/view coverage, all AJAX helpers' token behavior, role/tenant authorization and download paths remain **OPEN**.
 - Build, runtime, browser, database and negative authorization tests: **NOT RUN**.
 - Documentation-only update; no application code/database changes.
+
+
+## Latest focused view/controller trace — circulation, documents, assignments and memberships (2026-11-24)
+
+Static inspection was extended across LibraryIssueAndReturn, MyDocument, Assignment, EmailAttachment, TransportMember and HostelMember. This is a focused sample of view/controller contracts, not runtime proof.
+
+### Library circulation
+- Controller `SeekerGateway/Controllers/Library/LibraryIssueAndReturnController.cs` blob `462ce5df043282c4fb2b04ff47c7e62f97a5128d`: `GetGrid` materializes the full `LibraryIssueAndReturns` set with `ToArray()`; Details/Edit/Delete use direct `Find(id)`; Create/Edit/MultiViewIndex accept the full entity; Edit marks the posted entity `Modified`; Delete physically removes it. The reviewed actions do not visibly scope the issue to a tenant, member or authorized actor.
+- `Views/LibraryIssueAndReturn/Index.cshtml` blob `8e933ecc669e966ca3eb837f7ab25354899319be` exposes CRUD links and DataTables export controls.
+- `Views/LibraryIssueAndReturn/Create.cshtml` blob `a3d37b4d1cf33cd1b44a05afb52927e6a9e20ce6` posts book/member IDs and issue/due/return dates, plus client-supplied hidden audit fields; anti-forgery token is present.
+- Required modern invariants: tenant-scoped book/member relationship, copy-level availability, no duplicate active issue for one copy, due/return chronology, renewal/overdue/fine policy, authorized return correction and immutable circulation history.
+
+### Student/employee documents
+- Controller `SeekerGateway/Controllers/FileManager/MyDocumentController.cs` blob `1371a51f0119067f531fe5f107ea4fadeff9da1e`: grid materializes all documents; Create/Edit accept full entity plus upload and a posted `HideImage1` filename; upload destination is `~/Uploads`; Edit marks the entire posted entity `Modified`; Delete uses direct ID lookup and physical removal. The reviewed actions do not visibly enforce owner/tenant access or constrain UserId/StudentId relationships.
+- `Views/MyDocument/Index.cshtml` blob `d9618714aeb4e73d5f87dbf422ef0a20e88a0af4` renders filename as an image under the public-looking `/Uploads/` path and enables exports.
+- `Views/MyDocument/Create.cshtml` blob `3314562c3cfa249925e2dc16c0bbcf0a5138b642` allows selecting both User and Student, posts editable extension/size metadata and hidden audit fields; anti-forgery token is present.
+- Required modern invariants: derive owner from authenticated context where appropriate, verify tenant and subject ownership, validate file bytes/type/size and malware policy, store privately, use opaque file IDs and authorized download endpoints, prevent filename/path tampering, audit access and retention.
+
+### Assignments and email attachments
+- Controller `SeekerGateway/Controllers/Class/AssignmentController.cs` blob `2e24f42eb4cf79079db18ea7b339f7055fccc1ba`: grid materializes all assignments; Create/Edit accept full entity and uploaded file, fall back to posted `HideImage1`, and write uploads to `~/Uploads`; Edit sets the entire posted entity Modified; Delete physically removes by ID. Class, subject and session IDs are accepted from form-bound entity without visible tenant/relationship validation in reviewed actions.
+- `Views/Assignment/Index.cshtml` blob `8f105fa6a7b3ae7b41643549c8df0b4a6878f7f7` enables DataTables exports and CRUD links; the displayed grid includes assignment file and academic metadata.
+- Controller `SeekerGateway/Controllers/Email/EmailAttachmentController.cs` blob `706d170bc12f71390c5a980248d1931731f92674`: grid materializes all attachments; Create/Edit accept a full entity, caller-supplied EmailMessageId and posted filename fallback; uploads go to `~/Uploads`; reviewed actions do not visibly verify message sender/recipient/tenant authority. Attachment list includes the parent message subject and file URL.
+- Required modern invariants: teacher/class/subject/session ownership, assignment publish/submission/grading lifecycle, message-level attachment access inherited from the parent message, private file storage, safe file validation and no public predictable paths.
+
+### Transport and hostel membership
+- Controllers `TransportMemberController.cs` blob `8ba1f1dbfaae0cd18c04daef2081234ff36db0f7` and `HostelMemberController.cs` blob `195c9fde5d8bf68a918ecb05e3f2e5d27880dd16`: grids materialize complete membership sets; CRUD uses direct ID lookup/full-entity binding and physical delete; Create/Edit accept route/room, UserId and StudentId from the client. No visible tenant, student/user ownership or capacity/date-overlap validation was established in the reviewed actions.
+- `Views/TransportMember/Index.cshtml` blob `ea59039e119a967887e597c928b94e3a9c482da1` and `Views/HostelMember/Index.cshtml` blob `e7162622e3aed2445bc00d0c38eb239671e353f1` expose CRUD actions and DataTables exports.
+- Required modern invariants: tenant-consistent student/user and route/room references, effective dates, route/vehicle capacity, room/bed occupancy and overlap prevention, approved transfer/withdrawal history, and resource-scoped authorization.
+
+### Cross-cutting evidence and limits
+- Sampled forms include anti-forgery tokens; this does not prove every AJAX helper sends and validates tokens or establish authorization.
+- The repeated `ToArray()` pattern is evidence of unbounded materialization in the reviewed grid actions; server-side pagination and tenant predicates must be explicit in the rebuild.
+- Direct entity binding plus `EntityState.Modified` and client-posted audit/ownership/file-name fields create overposting and integrity risks to address with narrow request DTOs and server-derived metadata.
+- No exploitability claim is made. These are static source observations; no build, browser, database, file-upload/download, cross-tenant negative, concurrency or workflow tests were run.
+- Focused trace status: **PARTIAL PASS (static inspection)**. Action-level authorization, module entitlement, tenant isolation, file-download inventory and business workflow rules remain **OPEN**.
+- Documentation-only audit update; no app implementation or database changes.
