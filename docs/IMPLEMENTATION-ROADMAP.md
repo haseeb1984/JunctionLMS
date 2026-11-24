@@ -1,150 +1,253 @@
-# Junction LMS — Implementation & Modernization Roadmap
+# Junction LMS — Fresh Rebuild Implementation Roadmap
 
 **Status:** Phase 0 in progress  
-**Working branch:** work/legacy-mysql-local-setup  
-**Database:** MySQL (XAMPP local development)  
-**Execution policy:** Sequential phase gates; no next phase starts until the current phase is implemented, tested, audited, and verified.
+**Architecture direction:** Owner-approved fresh modern rebuild  
+**Working branch:** `work/legacy-mysql-local-setup`  
+**Database target:** MySQL (provider/runtime support must pass the Phase 3 compatibility gate)  
+**Phase policy:** Strictly sequential; one phase at a time. No phase closes without implementation (where applicable), consolidated testing, audit, gap fixing, documentation, evidence and sign-off.
 
 ## Mission
 
-Evolve the existing Junction LMS into a secure, privacy-preserving, maintainable, production-ready school management platform while preserving verified business behavior and data. Modernization will use an incremental strangler approach; no blind rewrite and no destructive database changes.
+Build Junction LMS as a new, secure, maintainable, multi-tenant school platform. The purchased legacy application is a **reference system** for discovering and preserving verified workflows and business rules; it is not the application runtime to incrementally modernize. Build a fresh schema. Do not migrate the legacy sample/demo database or its credentials.
 
-## Confirmed repository baseline (initial inspection)
+## Owner-approved architecture direction
 
-- Existing web application: classic ASP.NET MVC 5 / System.Web.
-- Project target framework: .NET Framework 4.6.2.
-- ORM: Entity Framework 6.4.4.
-- Authentication dependencies include OWIN 3.0.1.
-- Dependency injection: Unity 5 / Unity.Mvc5.
-- Database provider: MySQL.Data and MySQL.Data.EntityFramework 8.0.21.
-- Local database configured as dbseekergatewayschool on localhost:3306.
-- Existing solution is a legacy .NET Framework project; it is not an ASP.NET Core application.
-- Demo SQL seed contains role/user/student/guardian/class/section/subject/attendance/exam data. Demo credentials are not production-safe and must never be reused in production.
-- Initial repository inspection is not a complete code, schema, runtime, or security audit. These are hypotheses/baseline facts to verify during Phase 1 and 2.
+- **Strategy:** Fresh rebuild, not incremental modernization/strangler migration.
+- **Frontend:** React + TypeScript.
+- **Backend:** ASP.NET Core, targeting .NET 10 subject to SDK, hosting and dependency compatibility verification.
+- **Database:** MySQL is the selected initial target. EF Core 10 provider selection and migration compatibility must be proven in a bounded spike before foundation implementation is accepted. Do not claim support for PostgreSQL, SQL Server or MongoDB unless separately approved and verified.
+- **Application architecture:** Modular monolith with clear Domain, Application, Infrastructure and API/Presentation boundaries. Do not introduce microservices without a measured requirement and owner approval.
+- **Tenant model:** Multi-tenancy, trusted tenant resolution, tenant-scoped authorization and data isolation are mandatory platform foundations. Branch/Campus Management remains an optional module and is not the tenant boundary.
+- **Module allocation:** Only platform Super Admin assigns/enables modules for a tenant. School Admin cannot self-enable modules or grant platform privileges. Keep platform module catalogue, tenant entitlement, runtime module state and user permission distinct.
+- **Identity:** Centralized identity separate from Student/Staff/Guardian profile records; adaptive password hashing; no plaintext password migration or exposure.
+- **Data:** Fresh schema and controlled development seed data. Legacy sample rows/passwords are not migrated.
+- **Storage:** Storage abstraction with private, authorized, tenant-scoped file access. Concrete storage providers are subject to deployment-profile verification.
+- **Operations:** Environment-based secrets, structured logs, health checks, repeatable migrations, CI, tested backup/restore and documented rollback.
+- **Quality targets:** Risk-appropriate OWASP ASVS verification and WCAG 2.2 AA. These are targets, not current compliance claims.
 
-## Target architecture (decision proposal; validate in Phase 1)
+See [ADR-006 — Fresh Modern Rebuild](../modern/ADR-006-FRESH-MODERN-REBUILD.md) for the decision record and constraints.
 
-- Target runtime: ASP.NET Core on .NET 10 LTS, subject to package/provider compatibility and deployment-host support verification.
-- Persistence: EF Core 10 with a maintained MySQL provider selected after compatibility spike and benchmark.
-- Architecture: Modular Monolith with Clean Architecture boundaries (Domain, Application, Infrastructure, Web/API).
-- Organization: feature/vertical-slice structure; CQRS only where it adds clear value.
-- DI: built-in Microsoft.Extensions.DependencyInjection.
-- Security: ASP.NET Core Identity or a reviewed equivalent, secure password hashing, policy-based authorization, resource-level checks, audit logging, CSRF protections, secure cookies, rate limiting, and strict file-upload validation.
-- Data access: explicit tenant/school scoping on every applicable query and command; database constraints and transactions.
-- UI: accessible responsive UI; select server-rendered or SPA approach after requirements and hosting constraints are documented.
-- Operations: structured logs, health checks, metrics, secrets outside source control, automated CI, repeatable migrations, tested backups and rollback.
-- Avoid microservices initially. Keep deployable modular boundaries and extract services only with measured need.
+## Verified legacy baseline (reference only)
 
-## Sequential phases and deliverables
+- Legacy solution: `SeekerGateway.sln`, with Web, Models, DataAccess and Repository projects.
+- The current legacy project files target .NET Framework 4.6.2; this is a reference-system fact, not the target runtime.
+- Legacy application uses ASP.NET MVC 5/System.Web and EF6-era dependencies.
+- Existing MySQL setup and scripts are useful local/reference evidence only. They do not establish that the new EF Core provider or schema is production-ready.
+- The source/schema/runtime/security inventory is incomplete. Controller/view/model presence is not proof of a complete or secure workflow.
+- Legacy database/seed data are sample/demo data. No legacy password or sample-record migration is required or approved.
 
-### Phase 0 — Governance and baseline (IN PROGRESS)
+## Sequential phases
+
+### Phase 0 — Governance, architecture decision and repository baseline (IN PROGRESS)
+
 Deliverables:
-- This roadmap and phase-gate policy.
-- Architecture decision log and risk register.
-- Definition of Done, test strategy, evidence/report template.
-- Baseline branch/commit and local environment notes.
+- Owner-approved fresh rebuild direction recorded in ADR-006.
+- One-working-branch policy and phase-gate rules recorded.
+- Conflicting roadmap statements reconciled.
+- Baseline branch, repository state, risks and evidence limitations documented.
+- Definition of Done and status vocabulary: PASS, FAIL, NOT RUN, BLOCKED.
+
 Exit gate:
-- Scope, target direction, safety rules and sequential approval policy documented.
+- Architecture direction and governance are documented consistently.
+- Current working branch and relevant repository baseline are confirmed.
+- No unresolved governance conflict remains.
 
-### Phase 1 — System discovery and requirements
-Inventory every project, module, route, controller, view, API, background process, table, relationship, stored procedure, scheduled task, role, permission, and workflow.
-Capture current behavior and business rules; map workflows by role; identify school/tenant boundaries; classify data sensitivity; document integrations and hosting constraints.
-Tests: inventory consistency, route/module coverage, schema export/review, representative workflow walkthroughs.
-Exit gate: requirements traceability matrix and approved functional baseline; unresolved critical unknowns = fail.
+### Phase 1 — Complete legacy system discovery
 
-### Phase 2 — Security, privacy and authorization audit
-Threat model; authentication/session review; password storage; authorization at UI, controller/API, service and data layers; IDOR checks; school/tenant isolation; file upload/download; secrets; CSRF/XSS/SQL injection; PII exposure; audit trail and retention.
-Define role/resource/action matrix for Super Admin, School Admin, Teacher, Student, Guardian and other configured roles. Do not assume role names imply access. Confirm policy with actual workflows.
-Tests: positive and negative authorization tests, cross-school access tests, unauthenticated access, session expiry, upload abuse, sensitive-field exposure.
-Exit gate: no unresolved critical/high security issue; documented approved access matrix.
+Inventory and cross-reference first-party projects, dependencies, routes, MVC/Web API endpoints, controllers/actions/HTTP verbs, views, JavaScript entry points, models, EF mappings, DbSets, SQL tables/keys/constraints, uploads/downloads, exports, background processes, integrations, roles, permissions and workflows.
 
-### Phase 3 — Legacy stabilization
-Fix verified functional defects without changing intended business rules. Add regression coverage before refactoring. Address build/runtime issues, null handling, DataTables contracts, validation, exception handling, query correctness, and broken workflows.
-Tests: build, unit/integration, UI smoke, role-wise regression and error-path tests.
-Exit gate: agreed legacy baseline workflows pass; known issues explicitly accepted or resolved.
+For every discovered surface record: source evidence, purpose, actor, input/output, side effects, data sensitivity, tenant/resource ownership, dependencies, current behavior, unknowns and modern disposition.
 
-### Phase 4 — Database and data integrity
-ERD and schema audit; data dictionary; key/relationship validation; nullability; indexes; duplicate/orphan detection; transaction boundaries; migration/versioning; backup/restore rehearsal; data classification and retention.
-Tests: migration up/down where safe, referential integrity, reconciliation counts, restore into isolated database, query plans for critical workloads.
-Exit gate: verified backup and restore, approved schema/data migration plan, no unexplained data loss.
+Tests/evidence:
+- Inventory consistency and route/action coverage reconciliation.
+- Schema/data dictionary and relationship review.
+- Representative workflow walkthroughs where a safe local demo is available.
+- Explicit NOT RUN/BLOCKED labels where runtime access is unavailable.
 
-### Phase 5 — Modern architecture foundation
-Create modern solution alongside legacy, establish Domain/Application/Infrastructure/Web boundaries, DI, configuration/secrets, logging, validation, error handling, health checks, authentication foundation, database connectivity, migrations, API conventions and CI pipeline.
-Tests: clean build, architecture dependency rules, unit/integration tests, database smoke tests, security baseline.
-Exit gate: deployable skeleton, repeatable CI, architecture decisions recorded.
+Exit gate:
+- Traceability from each in-scope legacy surface to a documented requirement, retained behavior, approved exclusion or open question.
+- No unexplained critical workflow or data-domain gap.
 
-### Phase 6 — Incremental module migration
-Migrate one bounded module at a time, in dependency order determined by Phase 1. Candidate sequence: identity/school context; school settings; users/roles; students/guardians; staff/teachers; classes/sections/subjects; timetable; attendance; exams/results; fees/payments; accounts; library; HR/payroll; communications; reports.
-For each module: contract, data mapping, implementation, authorization, UI/API, migration compatibility, observability, tests, parity comparison, rollback.
-Exit gate per module: all module checks pass and business owner acceptance recorded before starting next module.
+### Phase 2 — Product requirements, roles, workflows and security baseline
 
-### Phase 7 — UI/UX modernization
-Responsive and accessible design system, role-specific navigation, consistent forms/tables/filters, validation feedback, localization, keyboard support and mobile usability.
-Tests: accessibility checks, responsive viewport tests, browser smoke, role-based UI tests.
-Exit gate: all approved journeys usable and accessible to agreed standard.
+Define the approved product scope and release priorities. Map every role to actions and resources; do not infer permissions from role names or menu visibility. Document platform Super Admin versus tenant roles, tenant membership, guardian/student relationships, module entitlement, data classification, retention, account lifecycle, recovery, audit requirements and all cross-tenant boundaries.
 
-### Phase 8 — Non-functional hardening
-Performance baselines and budgets; load/soak tests; caching; query optimization; resilience; observability; security retest; accessibility; dependency and vulnerability scans.
-Exit gate: agreed performance/security targets met with evidence.
+Define end-to-end acceptance journeys for each in-scope module, including positive, negative, validation, failure and correction paths. Separate school fee collection from Junction SaaS subscription billing.
 
-### Phase 9 — Deployment and cutover
-Staging parity, environment config, secrets, TLS, domain/DNS, CI/CD, database migration rehearsal, backup, monitoring/alerts, rollback and cutover runbook.
-Tests: staging end-to-end, restore/rollback rehearsal, smoke tests and post-deploy verification.
-Exit gate: deployment and rollback rehearsed successfully; operational owner sign-off.
+Tests/evidence:
+- Role/action/resource/module matrix.
+- Tenant-isolation and authorization threat model.
+- Acceptance criteria and negative-test catalogue.
+- Unresolved business rules presented for owner decision, not invented.
 
-### Phase 10 — Final acceptance and handover
-Full end-to-end regression across roles and modules, data reconciliation, security audit, performance evidence, documentation, support runbooks, known-issues register and production readiness review.
-Exit gate: signed acceptance; no unresolved critical/high defects; all evidence archived.
+Exit gate:
+- Functional baseline, role matrix, security requirements and module priorities approved.
+- Critical product/security questions resolved or explicitly block the dependent scope.
 
-## Strict phase-gate / Definition of Done
+### Phase 3 — Technology compatibility spike and architecture foundation
 
-A phase is **not complete** because code was written or the app appears to work locally. Every phase must satisfy all applicable items:
+Before committing to implementation dependencies, verify:
+- Available .NET SDK/runtime and target deployment-host support for .NET 10.
+- React/TypeScript toolchain and supported build process.
+- EF Core 10 + maintained MySQL provider compatibility, migrations, transactions, indexes, concurrency and critical query behavior.
+- Local/XAMPP development connectivity and at least one intended deployment profile.
+- CI build/test capability and secret/configuration handling.
 
-1. Requirements and acceptance criteria mapped to implementation.
-2. Code review and architecture review completed.
-3. Automated unit, integration, regression and security tests appropriate to scope pass.
-4. Build succeeds from a clean checkout using documented tooling.
-5. Database changes are repeatable and non-destructive; backup/restore verified when data is affected.
-6. Manual role-wise workflow tests pass where UI behavior is involved.
-7. Privacy and authorization checks pass, including negative tests.
-8. No unresolved critical/high defects; medium/low issues documented and dispositioned.
-9. Audit report contains commands, environment, commit SHA, test results, limitations and evidence.
-10. Phase exit checklist is explicitly marked PASS. Otherwise status remains BLOCKED/IN PROGRESS and work stays in that phase.
+After the spike passes, establish the modular-monolith solution boundaries, API conventions, dependency rules, validation, error handling, logging, health checks, configuration, database migrations, test harness and CI.
 
-Never claim 100% verification when a test could not be run. Distinguish PASS, FAIL, NOT RUN, and BLOCKED. Do not proceed to the next phase without explicit gate completion.
+Exit gate:
+- Reproducible clean build and automated checks.
+- MySQL migrations and integration smoke tests pass in an isolated development database.
+- Hosting/runtime assumptions are evidence-backed.
+- Architecture decisions and dependency versions are recorded.
 
-## Safety and change-control rules
+### Phase 4 — Platform identity, tenant lifecycle and authorization
 
-- Never run demo seed/import scripts against production or an unknown database.
-- Never drop, truncate, overwrite, or bulk-update user data without a reviewed migration, backup and explicit approval.
-- Never commit passwords, tokens, connection secrets, production data, or personal data.
-- Preserve existing working behavior until its replacement passes parity tests.
-- Keep legacy and modern application side-by-side during migration where feasible; use feature flags/routing for controlled cutover.
-- Each phase/module change should be isolated in reviewable commits and preferably pull requests.
-- Keep MySQL as the required database unless requirements and explicit approval change this.
-- Document every deliberate behavior change and obtain approval before changing privacy/access semantics.
+Implement platform Super Admin bootstrap/protection, tenant provisioning and lifecycle, centralized identity, secure sign-in/sign-out/recovery, session revocation, tenant membership, role/permission policies, module entitlement enforcement and audit events.
 
-## Phase 0 initial risk register
+Exit gate:
+- Positive and negative identity/authorization tests pass.
+- Cross-tenant read/write/search/export/file/background-job tests deny access.
+- School Admin cannot self-assign platform roles or module entitlements.
+- Passwords and secrets never appear in responses, logs or profile records.
+
+### Phase 5 — Core school setup and people
+
+Implement approved tenant-scoped school profile/settings, academic years/terms, classes, sections, subjects, staff/teachers, students and guardians, including validated relationships and account/profile separation.
+
+Exit gate:
+- Full role-wise school setup and people workflows pass.
+- Tenant and relationship authorization tests pass.
+- Data constraints, audit and pagination are verified.
+
+### Phase 6 — Academic and learning workflows
+
+Implement only the approved scope: timetable, attendance, syllabus/content, assignments, student submissions/feedback where required, exams, schedules, marks, grades, report cards, promotion and certificates.
+
+Exit gate:
+- Complete teacher/student/guardian/admin journeys pass.
+- Academic rules, duplicate prevention, correction/approval and publication behavior are verified.
+- No partial CRUD screen is represented as a complete workflow.
+
+### Phase 7 — Finance and HR
+
+Implement approved fee heads, invoices, receipts, payment transactions, partial payments/refunds/reversals, discounts/dues, income/expenses, accounting reports, staff HR and payroll as approved.
+
+Keep student/school fee accounting separate from Junction SaaS subscription billing.
+
+Exit gate:
+- Server-side calculations, transaction invariants, idempotency where applicable, audit and reconciliation tests pass.
+- Financial permissions and cross-tenant isolation pass.
+
+### Phase 8 — Optional school operations modules
+
+Implement only modules approved in Phase 2 and only after their dependencies are complete. Candidates from legacy discovery include library, transport, hostel, visitors, events, holidays, notices/news, documents, email and notifications.
+
+Every module must have explicit entitlement checks across APIs, background work, files, exports and navigation. Disabled modules must not remain reachable through alternate routes.
+
+Exit gate:
+- Each enabled module passes its own end-to-end acceptance and entitlement-negative tests.
+- Unapproved or incomplete modules remain unavailable and are documented as such.
+
+### Phase 9 — Shared experience, reporting and integrations
+
+Complete responsive role-specific navigation, dashboards, reports, exports, notifications, localization, accessibility, search and approved integrations. Apply tenant, role, module and resource authorization to every result and export.
+
+Exit gate:
+- Approved journeys work across supported screen sizes and roles.
+- Accessibility, export privacy and report reconciliation checks pass.
+- Integrations are tested against their documented contracts.
+
+### Phase 10 — Security, performance and operational hardening
+
+Perform risk-based OWASP ASVS verification, dependency and secret scans, threat-model retest, performance/load tests, query/index tuning, observability review, backup/restore drills, retention checks and resilience tests.
+
+Exit gate:
+- No unresolved critical/high in-scope defects.
+- Agreed performance and recovery objectives are met with evidence.
+- All medium/low findings have documented disposition.
+
+### Phase 11 — Deployment readiness and environment verification
+
+Verify each explicitly supported profile independently: local/on-premises, VPS/conventional hosting and Azure/cloud as selected. Complete environment configuration, secrets, TLS, domain/DNS where applicable, CI/CD, database migration rehearsal, persistent file storage, monitoring, alerts, backups, restore, rollback and operational runbooks.
+
+Exit gate:
+- Every claimed deployment profile has a successful clean deployment and smoke-test evidence.
+- Backup/restore and rollback rehearsals pass.
+- No environment is advertised as supported based on assumptions.
+
+### Phase 12 — Final acceptance, training and handover
+
+Run consolidated end-to-end regression across all approved roles/modules, security and tenant-isolation suite, accessibility/performance checks, data/report reconciliation, documentation review, user training and support handover.
+
+Exit gate:
+- Owner acceptance recorded.
+- All in-scope requirements verified.
+- No unresolved critical/high defects.
+- Evidence, runbooks, known limitations and training material handed over.
+
+## Strict phase gate / Definition of Done
+
+A phase is not complete because code was written or a screen appears to work. Every phase must satisfy all applicable items:
+
+1. Requirements and acceptance criteria are mapped to source changes and tests.
+2. Implementation and architecture review are complete.
+3. Relevant unit, integration, end-to-end, regression, security and negative tests pass.
+4. Clean build succeeds using documented tooling.
+5. Database changes are repeatable and non-destructive; backup/restore is verified when data is affected.
+6. Role-wise workflows and relevant failure/correction paths pass.
+7. Tenant, module, resource and privacy boundaries pass negative tests.
+8. No unresolved critical/high in-scope defects; other findings have an explicit disposition.
+9. Documentation, training material, audit report, commands, environment, commit SHA and evidence are updated.
+10. Every in-scope requirement is verified; any untestable item is NOT RUN/BLOCKED and prevents phase closure unless explicitly excluded by the owner.
+11. Phase exit checklist is marked PASS and owner sign-off is recorded.
+
+Only after the current phase is 100% complete, audited, verified and signed off may the next phase begin.
+
+## Branch and change-control policy
+
+- Use the existing `work/legacy-mysql-local-setup` as the single working branch unless repository evidence requires owner review.
+- Do not create additional phase, feature or documentation branches.
+- All phases use the same working branch.
+- Inspect `main` and the working branch before any merge.
+- Merge a phase to `main` only after its complete phase gate and owner sign-off; then continue the next phase on the same working branch.
+- Do not force-push, rewrite history, delete historical branches or merge incomplete work.
+- Preserve reviewable commits and phase evidence.
+- Do not deploy production or modify production data without separate explicit approval.
+
+## Safety rules
+
+- Never import legacy demo/sample records or passwords into the new production system.
+- Never run seed scripts against production or an unknown database.
+- Never drop, truncate, overwrite or bulk-update data without reviewed migration, backup, rollback plan and explicit approval.
+- Never commit passwords, tokens, connection secrets, production data or personal data.
+- Preserve verified business behavior; any deliberate behavior change requires an explicit requirement and owner approval.
+- Do not silently expand scope. Record out-of-scope findings separately.
+
+## Initial risk register
 
 | Risk | Initial level | Mitigation |
 |---|---|---|
-| Legacy framework and old dependencies | High | Inventory dependencies; compatibility spikes; incremental migration |
-| Unverified authorization and school isolation | Critical until audited | Threat model and cross-school negative tests before feature expansion |
-| Demo credentials/plain-text seed passwords | Critical for production | Restrict to local demo; replace with secure hashing and remove from production |
-| Unknown data relationships and schema constraints | High | ERD, orphan/duplicate audit, backup/restore rehearsal |
-| Hosting may not support target runtime | High | Verify hosting/runtime before final target commitment |
-| Legacy business rules undocumented | High | Role-wise workflow discovery and parity tests |
+| Incomplete legacy workflow inventory | High | Complete Phase 1 traceability and owner walkthroughs |
+| Unverified legacy authorization/tenant safety | Critical | Treat as untrusted reference; define and test modern fail-closed boundaries |
+| MySQL EF Core provider compatibility | High | Phase 3 compatibility spike before foundation lock |
+| .NET 10 hosting/runtime support | High | Verify SDK and each deployment profile |
+| Undocumented academic/financial rules | High | Phase 2 owner decisions and acceptance journeys |
+| Premature tenant/module scaffold artifacts | Medium/High | Audit existing artifacts before reuse; no assumption of completeness |
+| Purchased-source license restrictions | High | Verify license/rights before attribution removal or redistribution |
 
 ## Architecture decision log
 
-- ADR-001: Prefer modular monolith over microservices for the initial modernization.
-- ADR-002: Prefer incremental strangler migration over big-bang rewrite.
-- ADR-003: Preserve MySQL as the database.
-- ADR-004: Proposed target is ASP.NET Core / .NET 10 LTS; finalize only after runtime, hosting and provider compatibility checks.
-- ADR-005: Authorization must be enforced server-side and scoped to the active school/resource, not merely hidden in menus or UI.
+- ADR-001: Modular monolith for the initial product; no microservices without a measured need.
+- ADR-002: Fresh modern rebuild; legacy application is reference-only.
+- ADR-003: MySQL is the initial target database; provider support is conditional on Phase 3 verification.
+- ADR-004: ASP.NET Core / .NET 10 target, subject to SDK/runtime/hosting compatibility gate.
+- ADR-005: Server-side authorization and trusted tenant/resource scoping are mandatory.
+- ADR-006: React + TypeScript frontend and fresh database; see `modern/ADR-006-FRESH-MODERN-REBUILD.md`.
 
 ## Current status
 
-- Phase 0: roadmap authored; governance baseline started.
-- Phase 1: not started.
-- No application source-code behavior has been changed by this roadmap document.
+- Phase 0: IN PROGRESS — owner-approved architecture direction is being reconciled into canonical project documentation.
+- Phase 1: NOT STARTED as a formal phase; discovery evidence already exists but completeness and traceability remain open.
+- Application implementation: NOT STARTED under this approved roadmap.
+- Build, new database migrations, runtime and end-to-end verification for the modern rebuild: NOT RUN.
