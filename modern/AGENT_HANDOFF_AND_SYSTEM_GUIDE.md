@@ -9,7 +9,7 @@
 
 ## 0. Current owner instruction — mandatory phase boundary
 
-The current phase is **analysis and documentation only**. Do not begin feature implementation until Phase 0 and its required compatibility/requirements gates are complete and signed off. The goal is a 100% evidence-backed Markdown handoff so a future agent can understand the legacy system, owner requirements, current scaffold, known risks, unresolved business rules, and implementation roadmap without repeating discovery.
+The owner has approved the **fresh modern rebuild** using React + TypeScript, ASP.NET Core targeting .NET 10, and MySQL as the initial database target. The accepted decision is recorded in `ADR-006-FRESH-MODERN-REBUILD.md`. **Phase 0 remains in progress**: continue discovery, resolve documentation conflicts and complete its exit gate before feature implementation or database migrations begin. MySQL EF Core provider compatibility and .NET 10 hosting/runtime support remain explicit verification gates. This approval settles the strategy direction; it does not declare the application implemented or runtime-verified.
 
 The discovery branch currently contains premature, unverified tenant-context/module-entitlement implementation files from earlier turns. They are documented in `SYSTEM_ANALYSIS_AND_REBUILD_BLUEPRINT.md`; do not treat them as verified or owner-approved architecture. No build/tests were run.
 
