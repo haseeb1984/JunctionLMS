@@ -749,3 +749,36 @@ The workflow file is path-filtered to legacy solution/project/configuration path
 - Complete workflows and domain invariants: **OPEN**.
 - Runtime behavior, build, DB integration and security tests: **NOT RUN**.
 - No application code, database, branch, or production environment was changed by this audit batch.
+
+
+## Action-level review batch — Library circulation, transport/hostel masters, email and assignments (2026-11-24)
+
+**Evidence type:** static inspection of seven legacy MVC controllers. No build, database, mail-delivery, browser, HTTP or runtime authorization test was performed.
+
+| Controller | Source blob SHA | Actions identified | Source observations |
+|---|---|---|---|
+| `Library/LibraryIssueAndReturnController.cs` | `462ce5df043282c4fb2b04ff47c7e62f97a5128d` | Standard CRUD and MultiViewIndex GET/POST | Grid materializes all circulation rows; exposes book, borrower/library ID and issue/due/return dates. Direct ID lookups and full-entity updates. Copy availability, borrower eligibility, overdue/fine calculation, renewals, lost/damaged handling and return authorization are not established. |
+| `Transport/TransportRouteController.cs` | `c43eba84fc9377575175c1fb6fcf818d384720b4` | Standard CRUD, MultiViewIndex GET/POST, TransportMemberGetGrid | Two full materializations; member subgrid uses supplied route ID. Route fare, endpoints and vehicle assignment are exposed; tenant ownership, vehicle capacity, member eligibility and route/member assignment integrity are not established. |
+| `Hostel/HostelRoomController.cs` | `def4ccdc566c3f1c9ec23ff16171d6ac4b1acc51` | Standard CRUD, MultiViewIndex GET/POST, HostelMemberGetGrid | Two full materializations; member subgrid uses supplied room ID. Room/hostel relation, seats and per-seat price exposed; tenant ownership, capacity enforcement and date-overlap checks are not established. |
+| `Email/EmailMemberController.cs` | `354f5728b0d4001272af8a6676f331cfb543a5a5` | Standard CRUD and MultiViewIndex GET/POST | Whole-table recipient grid exposes message subject, recipient user ID, read state and update date. Recipient membership and message visibility are not established by the controller. |
+| `Email/EmailMessageController.cs` | `091ee6cd84f04208ade73cf64eaa7e8318674436` | Standard CRUD, MultiViewIndex GET/POST, EmailMemberGetGrid, EmailAttachmentGetGrid | Three whole-table materializations detected. Grid exposes sender, subject, message body, send date, student flag and approval metadata. Recipient/attachment child grids accept message ID. Tenant/recipient authorization, approval state machine, sender impersonation protection, delivery and read receipts are not established. |
+| `Email/EmailAttachmentController.cs` | `706d170bc12f71390c5a980248d1931731f92674` | Standard CRUD and MultiViewIndex GET/POST with file input | Whole-table attachment grid exposes message subject, file URL and deleted flag; upload helper used. Attachment ownership, content scanning, private download authorization and deletion/retention are not established. |
+| `Class/AssignmentController.cs` | `2e24f42eb4cf79079db18ea7b339f7055fccc1ba` | Standard CRUD and MultiViewIndex GET/POST with file input | Whole-table assignment grid exposes title, class, subject, deadline, file, session and audit metadata; upload helper used. Student submission/marking workflow is not in this controller and must be separately mapped; class/subject/session consistency and file access are not established. |
+
+### Cross-cutting findings and required modern acceptance
+
+1. **Recipient authorization:** every email/message read, attachment download, mark-as-read and mutation must prove the authenticated recipient is an intended tenant member; message IDs must not grant access by themselves.
+2. **Approval and delivery lifecycle:** define draft, pending approval, approved, scheduled, sent, failed, cancelled and retried states; define who can approve whose messages and protect sender/approver identities server-side.
+3. **Private attachments:** use opaque storage keys, strict size/type/content validation, malware scanning where available, tenant/message ownership checks and authorized download endpoints. Do not expose physical paths or trust a client-provided file URL.
+4. **Library circulation:** model individual copies/assets, not only aggregate book quantity, if circulation requires concurrent issues; enforce one active issue per copy, borrower limits, due dates, renewals, fines and audited corrections.
+5. **Transport/hostel integrity:** enforce tenant ownership, vehicle/room capacity, member eligibility, effective dates, overlapping assignments and lifecycle changes atomically.
+6. **Assignment lifecycle:** define publish/visibility, due date/time zone, eligible class/section/student roster, submission versioning, late policy, grading/feedback and teacher/student file permissions.
+7. **Data minimization:** message body, recipient identity, student status and attachments are sensitive; use scoped DTOs and avoid generic whole-table grids.
+8. **General API safety:** server-derived tenant and audit actor, allowlisted command DTOs, DB-side pagination, non-sensitive errors and audit events for privileged changes.
+
+### Status
+
+- Seven controller files and public action signatures/patterns inspected: **PASS (static review only)**.
+- Complete email delivery, assignment submission and library/transport/hostel domain workflows: **OPEN**.
+- Runtime behavior, build, DB integration, mail delivery and security tests: **NOT RUN**.
+- No application code, database, branch, or production environment was changed by this audit batch.
