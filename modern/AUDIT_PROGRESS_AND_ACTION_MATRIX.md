@@ -1043,3 +1043,22 @@ A second focused view batch traced 13 additional Razor views plus shared layout.
 - Full view inventory, complete controller action × view × role × tenant trace and file download authorization: **OPEN**.
 - Build, browser, runtime, database and negative authorization tests: **NOT RUN**.
 - Documentation-only change; no application code or database modified.
+
+
+## Student/guardian nested endpoint and deletion-method verification (2026-11-24)
+
+Follow-up inspection of controller action bodies clarifies several UI-level observations:
+
+- Student child-grid actions filter directly on the supplied `id` for StudentAttendance, ExamAttendance, ExamMark, Promotion, LibraryMember, TransportMember, HostelMember, MyDocument and Invoice, then materialize with `ToArray()`. The methods do not visibly first resolve the student under a trusted tenant/guardian scope. No pagination is present in these reviewed methods.
+- Guardian `StudentGetGrid(int id = 0)` filters `Students` by supplied `GuardianId`, materializes all matches, and serializes the linked student's Password, ProfilePicture, email, contact/address and academic fields. The corresponding Guardian MultiView view declares a Password column. This is a direct source-level parent-keyed child-grid data exposure.
+- Student and Guardian Delete actions use GET to load a confirmation view; the actual deletion method is decorated `[HttpPost, ActionName("Delete")]` and `[ValidateAntiForgeryToken]`. Therefore the sampled code does **not** establish that GET performs deletion. However, the POST action looks up by raw ID and calls Remove/SaveChanges without a visible tenant/relationship authorization check; exception details are returned in response content. Authorization and safe error handling remain required.
+- Student/Guardian sampled Create/Edit POST methods also carry anti-forgery attributes, but anti-forgery does not replace authorization, over-post protection, credential lifecycle controls or server-side file ownership validation.
+
+Required modern acceptance: resolve the parent resource inside the authenticated tenant/authorized guardian scope before any child query; enforce child ownership and tenant filters in the query itself; paginate and project explicit safe DTOs; prohibit credential fields; use audited soft-delete/deactivation or domain-safe deletion rules; return generic errors with correlation IDs rather than exception details.
+
+Evidence:
+- `StudentController.cs` blob `53303ee0b5e022e58b41e6d50f79f03f20830e97`, actions `StudentAttendanceGetGrid` through `InvoiceGetGrid` and `DeleteConfirmed`.
+- `GuardianController.cs` blob `decac138edf3b4985e0eb52bb31129e662c27d7c`, `StudentGetGrid` and `DeleteConfirmed`.
+- `Views/Guardian/MultiViewIndex.cshtml` blob `ed4be3f15e9bfa3edf50edd50f26aacc634295b7`.
+
+Status: source-level parent-keyed query and credential exposure findings **CONFIRMED**; no runtime exploitability or cross-tenant access test has been run. Build, browser, database and authorization tests remain **NOT RUN**.
