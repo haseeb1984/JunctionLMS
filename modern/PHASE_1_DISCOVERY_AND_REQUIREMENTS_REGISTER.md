@@ -2,8 +2,8 @@
 
 **Status:** Working baseline; discovery is not complete.
 **Created:** 2026-10-24
-**Working branch:** `work/phase-1-discovery`
-**Base:** `modern/rebuild-foundation`
+**Working branch:** `work/legacy-mysql-local-setup`
+**Branch policy:** one working branch for all phases; no additional phase/feature branches.
 **Product:** Junction LMS — Powered by Junction Systems
 **Safety:** Do not merge to `main`, deploy to production, connect to a live customer database, or perform destructive operations without explicit owner approval.
 
@@ -19,11 +19,11 @@ This register records decisions, not claims that the corresponding functionality
 |---|---|---|---|
 | DEC-001 | Modern rebuild, not an incremental modernization of the legacy runtime | Agreed | Use the old source only to discover workflows, domain rules and requirements; do not carry forward unsafe implementation patterns. |
 | DEC-002 | Frontend: React + TypeScript | Agreed | Keep frontend strongly typed and separated from backend/domain logic. |
-| DEC-003 | Backend target: modern ASP.NET Core; proposed target is .NET 10 | Planned baseline | Verify supported SDK/runtime availability and hosting constraints before implementation lock. |
+| DEC-003 | Backend: ASP.NET Core targeting .NET 10 | Owner-approved target | Verify installed SDK/runtime and hosting constraints in the Phase 3 compatibility gate before implementation lock. |
 | DEC-004 | Multi-tenant customer separation, tenant identity and authorization are core architecture | Agreed | Tenant scope must be enforced server-side across requests, data access, background jobs, files, exports, cache keys and audit events. |
 | DEC-005 | Advanced Branch/Campus Management is optional | Agreed | Do not make campus hierarchy mandatory for the core tenant model. |
 | DEC-006 | Modules are plug-and-play, but only the platform Super Admin controls customer module allocation | Agreed | During customer provisioning/configuration, Super Admin assigns/enables/disables the modules that customer is entitled to use. Customer/School Admin cannot change module allocation. Runtime enforcement is server-side; module allocation is separate from user role permissions. Enabling a module cannot imply that unimplemented code magically becomes available. |
-| DEC-007 | Database choice should be configurable where support is verified | Agreed in principle | Begin with a well-tested provider; design provider boundaries. SQL Server is the initial candidate because it is present in the reference source. MySQL/PostgreSQL support must not be claimed until migrations and workflows are tested. MongoDB is deferred pending a concrete requirement. |
+| DEC-007 | MySQL is the initial target database | Owner-approved target | Use EF Core 10 with a maintained MySQL provider only after the Phase 3 compatibility spike verifies runtime/design-time support, migrations, transactions and critical queries. Do not claim PostgreSQL, SQL Server or MongoDB support without separate approval and provider-specific verification. |
 | DEC-008 | Deployment targets include local/on-premises PC or server, VPS/web hosting and cloud/Azure | Agreed target | Document profile-specific prerequisites, persistent storage, TLS, operations and backup constraints. Validate each profile before claiming support. |
 | DEC-009 | Secrets must not be hard-coded in source | Agreed | Use environment-based configuration or a secret manager; keep safe examples in source and never log secret values. |
 | DEC-010 | Passwords use secure adaptive hashing | Agreed | Use a vetted framework hasher/identity stack; never store or return plaintext passwords. |
@@ -35,6 +35,8 @@ This register records decisions, not claims that the corresponding functionality
 | DEC-016 | Security, accessibility and compliance evidence must be tracked honestly | Agreed | Target WCAG 2.2 AA and use a risk-appropriate OWASP ASVS baseline; do not claim certifications/compliance without assessment evidence. |
 
 ## 3. Architecture principles
+
+**Architecture decision update (2026-11-24):** The owner selected a fresh modern rebuild, React + TypeScript, ASP.NET Core targeting .NET 10, and MySQL as the initial database target. This supersedes any older provider-choice or incremental-modernization statements in this register. See `ADR-006-FRESH-MODERN-REBUILD.md` and `docs/IMPLEMENTATION-ROADMAP.md`. Phase 0 remains open; the selection does not claim implementation or provider/runtime verification.
 
 1. **Tenant boundary first:** tenant identity is established by trusted server-side context, not an arbitrary client-supplied tenant ID. Cross-tenant access must fail closed.
 2. **Authorization is server-side:** hiding a menu or button is not permission enforcement. Check actions, resources and object-level access.
