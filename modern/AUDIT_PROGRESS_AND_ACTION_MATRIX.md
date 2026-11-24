@@ -850,3 +850,40 @@ The workflow file is path-filtered to legacy solution/project/configuration path
 - Complete authentication lifecycle, employee permissions, document access, invoice/payment and membership workflows: **OPEN**.
 - Runtime behavior, build, DB integration, file security, authentication and tenant-isolation tests: **NOT RUN**.
 - No application code, database, branch, or production environment was changed by this audit batch.
+
+
+## Action-level review batch — Academic structure, scheduling, curriculum, sessions and configuration (2026-11-24)
+
+**Evidence type:** static inspection of ten legacy MVC controllers. No build, database, browser, HTTP, upload/download or runtime authorization test was performed.
+
+| Controller | Source blob SHA | Actions / source observations |
+|---|---|---|
+| `Class/ClassesController.cs` | `510f427e420761e95d5f6e99e728062a38749c5b` | Class CRUD and child grids for sections, subjects, syllabus, routines, students, assignments, exams and promotions. Whole-table class grid; child grids accept caller-supplied class ID. Student child grid serializes Password. Teacher dropdown filters by hard-coded RoleId=3. No tenant scope or linked-record consistency is established. |
+| `Class/SectionController.cs` | `8a4a86ed59f8adef070d4a41beec647ca036b3d8` | Section CRUD and child grids for routines, students, exam marks and promotions. Whole-table grid; child grids accept section ID. Student child grid serializes Password. Create/edit dropdowns expose all classes and users, without visible tenant/teacher eligibility filtering. |
+| `Class/SubjectController.cs` | `e7882a2a53caeb4571419a4a81d5cdce08f74977` | Subject CRUD and child grids for syllabus, routines, assignments, exams and exam attendance/marks. Whole-table grid; child grids accept subject ID. Class, subject type and teacher are client-selectable; teacher/class/subject ownership and session consistency are not established. |
+| `Class/ClassRoutineController.cs` | `a9feceed1048328d071a2567ced6fd4f4b000024` | Routine CRUD; whole-table grid and editable ClassId, SectionId, SubjectId, TeacherId and DayId. No schedule overlap, teacher/room availability, class-section-subject consistency or tenant ownership checks are evident in reviewed actions. |
+| `Class/SyllabusController.cs` | `ea0b93c197c87fa695d5677da7a1bdf789f7daad` | Syllabus CRUD with file upload to shared `~/Uploads`; whole-table grid and editable class/subject/session references. No private file access, upload validation or class-subject-session consistency is established. |
+| `Class/AssignmentController.cs` | `2e24f42eb4cf79079db18ea7b339f7055fccc1ba` | Assignment CRUD with shared upload path; whole-table grid and editable class/subject/session references. No student submission/teacher grading endpoints were found in this controller; lifecycle remains open for wider route/model inventory. |
+| `Exam/CertificateTypeController.cs` | `e53c86f4b546671a5b5ea9797a9c78dcc433121b` | Certificate template CRUD with background image upload to shared `~/Uploads`; whole-table grid and full entity updates. Template ownership, file validation, render safety and issued-certificate immutability are not established. |
+| `Masters/SessionYearController.cs` | `dd3695c36baa405112da161c65df6acaeedbaec7` | Session/year CRUD and child grids for app settings, syllabus, assignments, exam terms, promotions and income. Whole-table session grid; child grids accept caller-supplied session ID. Active-session uniqueness, date overlap, closed-session protection, promotion consistency and financial period locking are not established. |
+| `Setting/SettingController.cs` | `9b1671823126f8b9dfec3ec1fb8d8b42500368ad` | Generic settings CRUD; whole-table grid and full entity create/edit. Key/value sensitivity, tenant vs platform scope, secret handling, validation and change audit are not established. |
+| `Setting/AppSettingController.cs` | `79f02dff750b4621ecc8c408de586bdceb7fb3c8` | App settings CRUD with logo upload; whole-table grid and editable language/session references. Logo uses shared `~/Uploads`; branding/settings tenant scope, active-session semantics and upload validation are not established. |
+
+### Cross-cutting findings and required modern acceptance
+
+1. **Credential minimization:** class and section student child grids also serialize Student.Password. This expands the previously identified credential exposure beyond the Student/Guardian/Role controllers. No modern list, nested grid, export or API DTO may include password hashes/verifiers or authentication secrets.
+2. **Academic hierarchy integrity:** tenant-owned Class, Section, Subject, Teacher, Session, Assignment, Syllabus and Exam relationships must be validated together on every command. A valid ID in isolation is not proof that the related record belongs to the same tenant, academic year or class.
+3. **Timetable correctness:** enforce no conflicting class/section, teacher and room slots; define period duration, timezone, effective dates and substitutions. Conflict checks must be transactional to prevent concurrent duplicate scheduling.
+4. **Session lifecycle:** define draft/current/closing/closed/archived sessions, a single active session policy per tenant, promotion and carry-forward rules, financial period lock, and correction/reopen authority with audit.
+5. **Assignment lifecycle:** specify publication, target roster, deadline/timezone, submission attempts, late rules, private student uploads, grading/feedback, moderation and retention. A CRUD-only assignment entity does not demonstrate a complete assignment workflow.
+6. **Private files:** syllabus, assignment, certificate background and app logo uploads need explicit allowed types, byte limits, content inspection, opaque storage keys, malware scanning where available and authorized read/download. Never trust the posted filename or hidden image field as ownership evidence.
+7. **Configuration separation:** distinguish platform configuration, tenant settings, academic-year settings and secrets. Secret values must not be returned in generic grids or logs; changes require least privilege, validation, versioning and audit.
+8. **Stable identifiers and role policy:** replace hard-coded numeric role checks (e.g. RoleId=3) with stable permission/policy identifiers and tenant-aware staff eligibility checks.
+9. **Query safety:** replace unbounded whole-table grids and in-memory materialization with scoped, projected, paginated database queries; ensure exports and child grids use identical authorization predicates.
+
+### Status
+
+- Ten controller files and selected action/query/data-flow patterns inspected: **PASS (static review only)**.
+- Complete timetable, academic session, assignment submission, certificate issuance, configuration ownership and academic relationship rules: **OPEN**.
+- Credential exposure remediation, build, runtime, database, upload and tenant-isolation tests: **NOT RUN**.
+- No application code, database, branch, or production environment was changed by this audit batch.
