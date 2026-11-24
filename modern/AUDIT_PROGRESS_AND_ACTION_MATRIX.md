@@ -887,3 +887,38 @@ The workflow file is path-filtered to legacy solution/project/configuration path
 - Complete timetable, academic session, assignment submission, certificate issuance, configuration ownership and academic relationship rules: **OPEN**.
 - Credential exposure remediation, build, runtime, database, upload and tenant-isolation tests: **NOT RUN**.
 - No application code, database, branch, or production environment was changed by this audit batch.
+
+
+## Action-level review batch — Reference masters and HR/finance lookup controllers (2026-11-24)
+
+**Evidence type:** static inspection of ten legacy MVC controllers. No build, database, browser, HTTP or runtime authorization test was performed.
+
+| Controller | Source blob SHA | Actions / source observations |
+|---|---|---|
+| `Masters/DesignationController.cs` | `6b96383aabd46ad984c04319280831598d2aca02` | Designation CRUD and UserGetGrid; employee child grid serializes Password. Whole-table master grid and caller-supplied designation ID filter. |
+| `Masters/GenderController.cs` | `4be7bfae79686146d30efe0e33791e3b666bddbc` | Gender CRUD; UserGetGrid and StudentGetGrid both serialize Password. Whole-table master grid and caller-supplied gender ID filters. |
+| `Masters/GuardianRelationController.cs` | `0ce081207b0dc1547abf10e283432bbea90fbe0b` | Guardian relation CRUD and GuardianGetGrid; guardian child grid serializes Password. Whole-table master grid and caller-supplied relation ID filter. |
+| `Masters/LanguageController.cs` | `cfe17aca6a0d64c480054fcca52596bc4f5c5616` | Language CRUD and AppSettingGetGrid filtered by caller-supplied language ID. No tenant scope is evident. |
+| `Masters/MDayController.cs` | `024da53409ecfe91a928e51a0e8f597649782c3b` | Day-of-week CRUD and ClassRoutineGetGrid filtered by caller-supplied day ID. Calendar semantics and tenant-owned routine scope are not established. |
+| `Masters/PaymentMethodController.cs` | `f57d06dcf85ec326045a020c429e03434c0d7407` | Payment method CRUD plus salary, income, expense and invoice child grids. The child grids materialize financial records by caller-supplied PaymentMethodId; no tenant or financial-role scoping is visible. |
+| `Masters/SalaryGradeController.cs` | `ef311199ce77e59ae45018f374e593ffbf92e945` | Salary grade CRUD; UserGetGrid serializes Password and salary payment grid exposes payroll records. Salary grade membership and payroll visibility require strict tenant/field-level authorization. |
+| `Masters/SalaryTypeController.cs` | `84f51f7e5eb01192d776a30cd5037744ec9545f1` | Salary type CRUD; UserGetGrid serializes Password. Employee/payroll classification and access policy are not established. |
+| `Masters/SubjectTypeController.cs` | `6bb9506b8f70aec569bac30672e5a849a2af225b` | Subject type CRUD and SubjectGetGrid filtered by caller-supplied subject type ID. Subject ownership and tenant scope are not established. |
+| `Masters/ExamGradeController.cs` | `ebe6b3bc28361fa05738040348d298cb85544c16` | Exam grade CRUD and ExamMarkGetGrid filtered by caller-supplied grade ID. Grade-band overlap, grading scale versioning and published-result immutability are not established. |
+
+### Cross-cutting findings and required modern acceptance
+
+1. **Credential exposure is widespread:** User/Student/Guardian child grids in Designation, Gender, GuardianRelation, SalaryGrade and SalaryType controllers also serialize Password values. This is further static evidence that credential leakage is systemic across legacy grid projections, not isolated to one controller. Modern response DTOs, nested resources, exports and logs must categorically exclude credential material.
+2. **Reference data ownership:** explicitly classify each lookup as platform-global immutable catalog, tenant-customizable catalog or tenant-owned record. Never allow a tenant to mutate a platform catalog or use another tenant's IDs.
+3. **Financial/payroll privacy:** payment method child grids expose invoice, income, expense and salary payment rows. Enforce tenant scope, job-role authorization and field-level restrictions; salary and payroll data must not be visible to ordinary staff or students/guardians.
+4. **Reference integrity and lifecycle:** prevent deletion or unsafe mutation of lookup values referenced by historical transactions, grades, employees or published results. Prefer deactivation/versioning over destructive deletion.
+5. **Grading rules:** define grade scale ownership, score boundaries, inclusive/exclusive thresholds, decimal precision, effective academic session, moderation and recalculation policy. Published grades/results need controlled correction and audit.
+6. **Query controls:** all master and child grids need bounded pagination, server-side projection, tenant-scoped filters and authorization applied before count/aggregation. Caller-supplied parent IDs must be revalidated against the authenticated tenant and parent-child relationship.
+7. **Baseline CRUD pattern:** these controllers repeat whole-table materialization, direct Find and full-entity binding. Modern implementation must use command DTOs, validation, concurrency handling, audit events and domain-level invariants.
+
+### Status
+
+- Ten reference/master controller files and selected action/query/data-flow patterns inspected: **PASS (static review only)**.
+- Platform-vs-tenant catalog ownership, payroll visibility, grading policy and reference-data lifecycle: **OPEN**.
+- Credential exposure remediation, build, runtime, database and authorization tests: **NOT RUN**.
+- No application code, database, branch, or production environment was changed by this audit batch.
