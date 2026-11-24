@@ -922,3 +922,53 @@ The workflow file is path-filtered to legacy solution/project/configuration path
 - Platform-vs-tenant catalog ownership, payroll visibility, grading policy and reference-data lifecycle: **OPEN**.
 - Credential exposure remediation, build, runtime, database and authorization tests: **NOT RUN**.
 - No application code, database, branch, or production environment was changed by this audit batch.
+
+
+## View-to-controller caller trace — identity, academic, finance and document grids (2026-11-24)
+
+This is a focused static caller trace on `work/legacy-mysql-local-setup`, not a complete review of all 380 Razor views. Exact view/controller source revisions were fetched from the working branch.
+
+| View | Data endpoint / caller contract | Evidence and status |
+|---|---|---|
+| `Views/User/Index.cshtml` | `GET /User/GetGrid/Admin` | View supplies literal route value `Admin`; `UserController.GetGrid(string Id="")` interprets it as `RoleName == Id`. With no Id, controller instead filters `RoleId > 4`. This is a legacy role-name filter, not an authorization boundary. Grid header has 29 columns; projection currently emits 29 string values. Static shape appears aligned in this file only. |
+| `Views/Student/Index.cshtml` | `GET /Student/GetGrid` | View explicitly labels a Password column; controller projection includes `Convert.ToString(c.Password)`. DataTables offers copy, Excel, CSV, PDF and print exports. Credential exposure is directly evidenced in the response/UI/export path. |
+| `Views/Guardian/Index.cshtml` | `GET /Guardian/GetGrid` | View explicitly labels a Password column; controller projection includes `Convert.ToString(c.Password)`. DataTables export controls are enabled. Credential exposure is directly evidenced in the response/UI/export path. |
+| `Views/Role/Index.cshtml` | `GET /Role/GetGrid` | Role administration grid has copy/Excel/CSV/PDF/print exports. Its controller's related Student/Guardian/User child-grid projections were separately found to include Password; inspect the parent/child view wiring and response DTOs as one authorization boundary. |
+| `Views/Invoice/Index.cshtml` | `GET /Invoice/GetGrid` | Invoice list uses DataTables exports and action links for Full Edit, Quick Edit, Details and Delete. The invoice controller exposes corresponding MVC actions; static review does not establish actor authorization, tenant scoping, or whether the UI route is reachable under all roles. |
+| `Views/MyDocument/Index.cshtml` | `GET /MyDocument/GetGrid` | Document list exposes standard DataTables exports and CRUD action links. Owner-scoping and private download authorization remain unverified; do not treat view visibility as access control. |
+| `Views/Assignment/Index.cshtml` | `GET /Assignment/GetGrid` | Assignment list displays uploaded file metadata and enables exports. File access must be separately authorized; a visible filename/path is not proof of safe download handling. |
+| `Views/EmailMessage/Index.cshtml` | `GET /EmailMessage/GetGrid` | List renders message subject/body-related fields and approval metadata in the grid; exports are enabled. Recipient-level and message-level visibility remain open. |
+| `Views/Shared/_Layout.cshtml` | Shared navigation and sign-out | Sign-out remains a GET anchor to `/Account/signout`; stored footer is rendered through `Html.Raw`. These are static source observations; exploitability and deployed configuration are not tested. |
+
+### Caller-trace findings
+
+1. **Credential data reaches browser-facing grids:** Student and Guardian view headers request Password, and their controller JSON projections serialize the stored Password property. The export buttons make the same grid data available to browser-side export operations. This is a confirmed source-level data disclosure path; whether stored values are plaintext or hashed does not make credential material appropriate for a list DTO.
+2. **UI actions are not authorization:** the repeated DataTables action menus construct direct URLs for Edit, Details and Delete. They are navigation affordances only. Every endpoint must independently enforce actor, tenant, module and resource authorization; GET Delete links in the UI do not prove the server accepts deletion on GET, because the controllers also expose POST confirmation actions.
+3. **Legacy role filter is caller-controlled:** `/User/GetGrid/Admin` maps to a role-name filter in the query. A route parameter supplied by the browser must never select an authorization scope or grant access. Server-side authorization must derive allowed roles/resources from trusted identity and tenant context.
+4. **Exports are a second output surface:** DataTables copy/Excel/CSV/PDF/print controls appear across sampled sensitive grids. Modern export endpoints must reapply the same authorization, tenant filters, field allowlists, row limits and audit policy as the interactive grid.
+5. **File links and metadata need distinct treatment:** User profile/resume and assignment/document paths are rendered from `/Uploads/` in sampled views or exposed as metadata. Modern files must be private by default, with opaque identifiers, ownership checks, malware/content validation and authorized download endpoints; never rely on unguessable URLs or hidden fields.
+6. **View coverage remains partial:** the Account/Login view path tested in this pass was not present at `Views/Account/Login.cshtml`; login view discovery must use actual route/view resolution rather than assuming conventional folder names. This absence alone does not prove the login page is missing.
+
+### Trace evidence (working-branch blob SHAs)
+
+- `Views/User/Index.cshtml`: `3f4c05c03c46f605691c53cd8372db911555f785`
+- `Views/Student/Index.cshtml`: `d1af0b1e87077f095657fa4329e0b36a7f9edaab`
+- `Views/Guardian/Index.cshtml`: `90858c48d8bee87064d1fa8b6435940169826cd7`
+- `Views/Role/Index.cshtml`: `13a44ec93599e40c1bef2d755619ef26d83cefc5`
+- `Views/Invoice/Index.cshtml`: `21f82c43b8d6487a7e0d31cf54accba554d4df03`
+- `Views/MyDocument/Index.cshtml`: `d9618714aeb4e73d5f87dbf422ef0a20e88a0af4`
+- `Views/Assignment/Index.cshtml`: `8f105fa6a7b3ae7b41643549c8df0b4a6878f7f7`
+- `Views/EmailMessage/Index.cshtml`: `615d563b604d02e34f1ea9865e347ee91f0da6fb`
+- `Views/Shared/_Layout.cshtml`: `1a9b985ae9e40f10889938f0ccf1be1341e457d2`
+- `Controllers/Users/StudentController.cs`: `53303ee0b5e022e58b41e6d50f79f03f20830e97`
+- `Controllers/Users/GuardianController.cs`: `decac138edf3b4985e0eb52bb31129e662c27d7c`
+- `Controllers/Users/UserController.cs`: `ee571def3e792feeecdf8d220968718493c2a9fa`
+- `Controllers/Accounting/InvoiceController.cs`: `0badc96ce49e8e65afb70a61ce7648cc4f9695f1`
+
+### Status
+
+- Eight representative grid views and three matching controller contracts inspected: **PASS (focused static caller trace only)**.
+- Student/Guardian credential projection and browser-grid exposure: **CONFIRMED SOURCE FINDING — remediation required in the modern DTO/API design**.
+- Role/action/tenant/resource authorization, export authorization, file download ownership, and full 380-view mapping: **OPEN**.
+- Build, browser, runtime, API, database and negative authorization tests: **NOT RUN**.
+- No application code or database was changed; this commit updates audit documentation only.
