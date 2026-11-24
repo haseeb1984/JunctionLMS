@@ -612,3 +612,10 @@ The prior **44%** headline was repeatedly carried forward without recalculating 
 4. Reconcile this ledger and the canonical handoff guide once the path/action table is actually complete. Do not claim 100% until every in-scope first-party path has a disposition and every discovered action/endpoint has a recorded status.
 
 This correction changes the progress-reporting method; it does not claim new audit coverage by itself.
+
+
+## CI evidence update — 2026-11-24
+
+The GitHub Actions lookup for working-branch commit `93044adec324fef6d7d97981538fb77acb3c0503` returned a **Legacy SeekerGateway build** workflow run (`45308262060`, job `138157300700`) with conclusion **failure**. The job-step endpoint returned no steps, the log download returned BlobNotFound/404, and the run had no artifacts. The combined commit-status endpoint returned an empty status list. The available evidence does not identify the failure cause; do not guess or mark the legacy build as passing. Status: **FAIL (workflow conclusion); diagnosis BLOCKED (logs unavailable)**. No rerun was initiated.
+
+The workflow file is path-filtered to legacy solution/project/configuration paths and runs on Windows with NuGet restore and MSBuild. This CI result concerns the legacy build workflow, not a build/test of the fresh modern application. The modern React/.NET/MySQL stack has not been built, migrated or runtime-tested in this session.
