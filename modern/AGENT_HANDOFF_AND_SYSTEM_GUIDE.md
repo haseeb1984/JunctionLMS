@@ -3,13 +3,13 @@
 **Purpose:** Single starting point for any future engineer or AI agent. Read this file first, then the linked evidence documents before touching code. It records what is known, what is only suspected, what is decided, and what must happen next so discovery is not restarted from zero.
 
 **Repository:** `haseeb1984/JunctionLMS`  
-**Current discovery branch:** `work/phase-1-discovery`  
-**Foundation branch:** `modern/rebuild-foundation`  
+**Single working branch:** `work/legacy-mysql-local-setup`  
+**Branch policy:** all phases use this branch; do not create phase/feature/documentation branches.  
 **Current work is documentation/source discovery only.** Do not merge to `main`, deploy production, connect to production systems, migrate live data, or make production database changes without explicit owner approval.
 
 ## 0. Current owner instruction — mandatory phase boundary
 
-The current phase is **analysis and documentation only**. Do not implement application code until the owner explicitly authorizes the implementation phase. The goal is a 100% evidence-backed Markdown handoff so a future agent can understand the legacy system, owner requirements, current scaffold, known risks, unresolved business rules, and implementation roadmap without repeating discovery.
+The current phase is **analysis and documentation only**. Do not begin feature implementation until Phase 0 and its required compatibility/requirements gates are complete and signed off. The goal is a 100% evidence-backed Markdown handoff so a future agent can understand the legacy system, owner requirements, current scaffold, known risks, unresolved business rules, and implementation roadmap without repeating discovery.
 
 The discovery branch currently contains premature, unverified tenant-context/module-entitlement implementation files from earlier turns. They are documented in `SYSTEM_ANALYSIS_AND_REBUILD_BLUEPRINT.md`; do not treat them as verified or owner-approved architecture. No build/tests were run.
 
@@ -25,7 +25,8 @@ New static review: [Documents, Uploads, Layout & Notifications](FOCUSED_FULL_FIL
 
 New static review:  [Startup, Authorization, Helpers & Repository](FOCUSED_FULL_FILE_REVIEW_STARTUP_AUTHORIZATION_HELPERS_REPOSITORY.md). This covers startup/route configuration, BaseController's fail-open risks, Env's claim/cache/crypto/HTML behavior, modal script injection sink, generic repository unrestricted access/raw SQL boundary, and LayoutController long-lived output cache.
 
-1. [**System Analysis & Rebuild Blueprint — read this first**](SYSTEM_ANALYSIS_AND_REBUILD_BLUEPRINT.md) — consolidated source facts, current scaffold reality, owner-approved decisions, known risks, open questions, completion gates and implementation order. This is the canonical handoff; use the documents below as supporting evidence rather than restarting discovery.
+1. [**System Analysis & Rebuild Blueprint — read this first**](SYSTEM_ANALYSIS_AND_REBUILD_BLUEPRINT.md)
+2. [**ADR-006 — Fresh Modern Rebuild**](ADR-006-FRESH-MODERN-REBUILD.md) — owner-approved strategy and stack direction. — consolidated source facts, current scaffold reality, owner-approved decisions, known risks, open questions, completion gates and implementation order. This is the canonical handoff; use the documents below as supporting evidence rather than restarting discovery.
 2. [Repository-Wide Inventory Snapshot](REPOSITORY_WIDE_INVENTORY_SNAPSHOT.md) — latest tree SHA, file counts, source areas and inventory discrepancies.
 3. [Master System Flow & Functionality Map](MASTER_SYSTEM_FLOW_FUNCTIONALITY_MAP.md) — end-to-end product lifecycle, domains, workflows, target controls and evidence status.
 4. [Phase 1 Discovery & Requirements Register](PHASE_1_DISCOVERY_AND_REQUIREMENTS_REGISTER.md) — discovery findings, requirements and unresolved questions.
