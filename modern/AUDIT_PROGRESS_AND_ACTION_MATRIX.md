@@ -972,3 +972,74 @@ This is a focused static caller trace on `work/legacy-mysql-local-setup`, not a 
 - Role/action/tenant/resource authorization, export authorization, file download ownership, and full 380-view mapping: **OPEN**.
 - Build, browser, runtime, API, database and negative authorization tests: **NOT RUN**.
 - No application code or database was changed; this commit updates audit documentation only.
+
+
+## Expanded view trace — student/guardian profiles and academic workflows (2026-11-24)
+
+A second focused view batch traced 13 additional Razor views plus shared layout. This remains static source inspection; no browser or runtime execution.
+
+| View | Caller / form contract | Verified source observations |
+|---|---|---|
+| `Views/Student/Index.cshtml` | `GET /Student/GetGrid` | Password header, DataTables copy/Excel/CSV/PDF/print exports, and profile image URL assembled under `/Uploads/`. |
+| `Views/Student/Create.cshtml` | multipart `POST /Student/Create` | Anti-forgery token present; form binds Password and ProfilePicture file input. |
+| `Views/Student/Edit.cshtml` | multipart `POST /Student/Edit` | Anti-forgery token present; form binds Password, ProfilePicture and hidden `HideImage1` containing the existing profile image value. |
+| `Views/Student/Details.cshtml` | `GET /Student/Details/{id}` | Details view renders `Model.Password` and profile image from `/Uploads/`. |
+| `Views/Student/MultiViewIndex.cshtml` | multipart `POST /Student/MultiViewIndex`; child grids | Anti-forgery token present; Password and ProfilePicture are editable; hidden existing-image value is posted. The same page exposes child grids for attendance, exam attendance, marks, promotion, library membership, transport membership, hostel membership, documents and invoices. Child-grid URLs pass `ViewBag.IsWorking` as a route value to Student controller methods. |
+| `Views/Guardian/Index.cshtml` | `GET /Guardian/GetGrid` | Password header and DataTables export controls. |
+| `Views/Guardian/Create.cshtml` | multipart `POST /Guardian/Create` | Anti-forgery token present; Password editor and ProfilePicture file input. |
+| `Views/Guardian/Edit.cshtml` | multipart `POST /Guardian/Edit` | Anti-forgery token present; Password editor, ProfilePicture file input and hidden existing-image value. |
+| `Views/Guardian/Details.cshtml` | `GET /Guardian/Details/{id}` | Details view renders `Model.Password` and profile image from `/Uploads/`. |
+| `Views/Guardian/MultiViewIndex.cshtml` | multipart `POST /Guardian/MultiViewIndex`; child student grid | Anti-forgery token present; Password editor and profile upload. Embedded student grid calls `/Guardian/StudentGetGrid/{ViewBag.IsWorking}`; its header explicitly includes Password. |
+| `Views/StudentAttendance/Index.cshtml` | `GET /StudentAttendance/GetGrid` | DataTables export controls and Edit/Details/Delete action URLs. |
+| `Views/StudentAttendance/Create.cshtml` | multipart `POST /StudentAttendance/Create` | Anti-forgery token present. |
+| `Views/StudentAttendance/Edit.cshtml` | multipart `POST /StudentAttendance/Edit` | Anti-forgery token present. |
+| `Views/ExamMark/Index.cshtml` | `GET /ExamMark/GetGrid` | DataTables export controls and Edit/Details/Delete action URLs. |
+| `Views/ExamSchedule/Index.cshtml` | `GET /ExamSchedule/GetGrid` | DataTables export controls and Edit/Details/Delete action URLs. |
+| `Views/Classes/Index.cshtml` | `GET /Classes/GetGrid` | DataTables export controls and CRUD action URLs. |
+| `Views/Section/Index.cshtml` | `GET /Section/GetGrid` | DataTables export controls and CRUD action URLs. |
+| `Views/ClassRoutine/Index.cshtml` | `GET /ClassRoutine/GetGrid` | DataTables export controls and CRUD action URLs. |
+| `Views/TransportMember/Index.cshtml` | `GET /TransportMember/GetGrid` | DataTables export controls and CRUD action URLs. |
+| `Views/LibraryIssueAndReturn/Index.cshtml` | `GET /LibraryIssueAndReturn/GetGrid` | DataTables export controls and CRUD action URLs. |
+| `Views/Shared/_Layout.cshtml` | Shared shell | SchoolName and Footer rendered using `Html.Raw`; logo served from `/Uploads/`; sign-out is a GET anchor to `/Account/signout`. |
+
+### Additional confirmed risks and design requirements
+
+1. **Credential exposure is broader than grid JSON:** Student and Guardian detail views render the model Password property directly. Their Create/Edit/MultiView forms also expose a Password editor. This confirms that the legacy UI treats credential material as ordinary profile data in multiple paths. Modern identity credentials must be separated from profile DTOs and never returned or rendered by profile, detail, export or nested-grid endpoints.
+2. **Guardian-to-student nested grid exposes credentials:** Guardian MultiView page declares a Password column for linked students and calls a parent-keyed child grid endpoint. The controller projection was separately observed to serialize `Student.Password`. Modern nested resources must verify both the guardian relationship and tenant boundary server-side, and return only explicitly allowlisted student fields.
+3. **Hidden image fields are untrusted input:** Student/Guardian edit forms submit the existing image name in `HideImage1`. Hidden fields are client-controlled and cannot be treated as trusted file ownership or path references. Modern file references must be opaque IDs resolved through authorization checks.
+4. **Shared uploads are directly web-addressable in views:** Student/Guardian profile images and tenant logo are rendered from `/Uploads/`. This confirms the UI assumes a public static upload path. Modern private student/guardian documents and sensitive files must be served via authenticated authorization-aware endpoints; public branding assets need an explicit separate visibility policy.
+5. **Raw HTML rendering requires content provenance:** the shared layout emits configurable SchoolName and Footer through `Html.Raw`. Static source alone does not prove stored content is attacker-controlled or exploitable. Modern settings must distinguish plain text from sanitized rich content, enforce privileged editing and apply a vetted sanitizer/CSP policy where HTML is intentionally supported.
+6. **Anti-forgery coverage is visible in sampled write forms:** sampled Student/Guardian/StudentAttendance/ExamMark forms include `@Html.AntiForgeryToken()`. This is positive view-level evidence only; it does not establish that every POST action validates tokens, that AJAX flows transmit tokens, or that authorization and input validation are correct.
+7. **Student MultiView is a high-value workflow hub:** one view composes nine separate child-resource grids under a student record. Each child endpoint must authorize the student parent and the child resource independently, prevent cross-tenant ID substitution, and apply domain-specific rules (attendance corrections, exam result locking, membership lifecycle, document ownership and invoice integrity).
+
+### Additional source revisions inspected
+
+- `Views/Student/Index.cshtml`: `d1af0b1e87077f095657fa4329e0b36a7f9edaab`
+- `Views/Student/Create.cshtml`: `5436943586410f8a9db77c665b8a243944e43b7a`
+- `Views/Student/Edit.cshtml`: `38501dc91ed496c0ca9bddfcf43ac2eddc95d16a`
+- `Views/Student/Details.cshtml`: `9ff1cdf70d2467e4bb597b756d06198c0f2d7bcd`
+- `Views/Student/MultiViewIndex.cshtml`: `4aa463f01886d0b664183a4c18f9b6334ac655dc`
+- `Views/Guardian/Create.cshtml`: `e7293c4a1cbd597f871b58d9d7d3e3a3380a7a25`
+- `Views/Guardian/Edit.cshtml`: `b938a026fc1e725d44d247423b44d5e84f49e0b6`
+- `Views/Guardian/Details.cshtml`: `d4838e11683b245be79bdf5bc9feb0f7d9c0f8bc`
+- `Views/Guardian/MultiViewIndex.cshtml`: `ed4be3f15e9bfa3edf50edd50f26aacc634295b7`
+- `Views/StudentAttendance/Index.cshtml`: `0da15b2ce9ff83c63226cb74cbd15d06db94f62a`
+- `Views/StudentAttendance/Create.cshtml`: `c49854a38bb6934db48a09a73824aa7275efc004`
+- `Views/StudentAttendance/Edit.cshtml`: `5bac9682abeeefc2e5cb335fc5364ae09968ba24`
+- `Views/ExamMark/Index.cshtml`: `ba88c6cd94cece4c911565a5be4773ac6f6ee3a4`
+- `Views/ExamSchedule/Index.cshtml`: `8245148108d410d31be6c21bc8b37006696dcdb2`
+- `Views/Classes/Index.cshtml`: `1600168e751aafd6b8502af5d6e06a1a67203b3a`
+- `Views/Section/Index.cshtml`: `5a2b5140dc5edaa65ae0f9bba99eeca9f2478f30`
+- `Views/ClassRoutine/Index.cshtml`: `d152e5aeacda5c63c7290b2ed9b18e1e98d8a8ca`
+- `Views/TransportMember/Index.cshtml`: `ea59039e119a967887e597c928b94e3a9c482da1`
+- `Views/LibraryIssueAndReturn/Index.cshtml`: `8e933ecc669e966ca3eb837f7ab25354899319be`
+- `Views/Shared/_Layout.cshtml`: `1a9b985ae9e40f10889938f0ccf1be1341e457d2`
+
+### Status
+
+- 20 additional view artifacts inspected in this batch (including shared layout and nested student/guardian workflows): **PASS (static inspection only)**.
+- Password rendering/editing in Student/Guardian list, detail and form views: **CONFIRMED SOURCE FINDING**.
+- Guardian-to-student child-grid credential exposure and parent/tenant authorization: **CONFIRMED SOURCE FINDING / MODERN ACCEPTANCE REQUIRED**.
+- Full view inventory, complete controller action × view × role × tenant trace and file download authorization: **OPEN**.
+- Build, browser, runtime, database and negative authorization tests: **NOT RUN**.
+- Documentation-only change; no application code or database modified.
