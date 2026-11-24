@@ -653,3 +653,33 @@ The workflow file is path-filtered to legacy solution/project/configuration path
 - Business-rule completeness: **OPEN**.
 - Runtime behavior, build, DB integration, security tests: **NOT RUN**.
 - No application code, database, branch, or production environment was changed by this audit batch.
+
+
+## Action-level review batch — Accounting and salary controllers (2026-11-24)
+
+**Evidence type:** static source inspection of five legacy accounting controllers. No build, database, payment, payroll, browser, HTTP or runtime authorization test was performed.
+
+| Controller | Source blob SHA | Actions identified | Source observations |
+|---|---|---|---|
+| `Accounting/ExpenseController.cs` | `262705ef7881646a34007c20b69fdcf504e77153` | Index, GetGrid, Details, Create GET/POST, Edit GET/POST, Delete GET/POST, MultiViewIndex GET/POST | Grid materializes all expenses; direct ID lookup and full-entity create/edit; financial entry includes amount/date/expense head/payment method/session; no tenant predicate visible. |
+| `Accounting/FeesHeadController.cs` | `bcc108673e0744695bcaac9b2a7b59a33191336c` | Standard CRUD and MultiViewIndex GET/POST | Grid materializes all fee heads; direct ID lookup and full-entity create/edit; no tenant predicate visible. Whether fee heads are global templates or tenant-owned school configuration is a product rule still to define. |
+| `Accounting/IncomeController.cs` | `1816fe45794a8f183ac4009179266d075b04c86f` | Standard CRUD and MultiViewIndex GET/POST | Grid materializes all income rows; direct ID lookup and full-entity create/edit; income references ledger head, payment method and session; no tenant predicate visible. |
+| `Accounting/LedgerHeadController.cs` | `fbfdb94e9c8cf964fe1a0da09381863f8e14db26` | Standard CRUD and MultiViewIndex GET/POST; SalaryPaymentGetGrid, IncomeGetGrid, ExpenseGetGrid | Main and related grids materialize whole tables; related grids accept a caller-supplied parent ID. Parent/child ownership and tenant scope are not established by the controller actions. |
+| `Accounting/SalaryPaymentController.cs` | `ed9cf4f027f55a2d6b9519340a00282b0af4e187` | Standard CRUD and MultiViewIndex GET/POST | Grid materializes all salary payment rows and returns detailed salary components (basic salary, allowances, deductions, gross/net, overtime, bonus, penalty, month, payment method and expense ledger). Direct ID lookup and full-entity updates; no tenant predicate visible. |
+
+### Cross-cutting findings and required modern acceptance
+
+1. **Tenant and actor scope:** all finance/payroll reads, details, mutations, aggregates and exports must be tenant-scoped and role/resource-authorized server-side. A menu permission is not sufficient.
+2. **Finance data model:** fee heads, ledger heads, income and expenses need explicit ownership, accounting period, currency/precision, numbering, status and audit rules. Determine whether ledger hierarchy supports only parent/child categorization or a real double-entry ledger; do not infer accounting guarantees from these CRUD tables.
+3. **Immutable financial history:** posted transactions must not be silently overwritten/deleted. Define draft, post, void/reversal, correction reason, approval and audit history. Student fee collection remains separate from Junction SaaS subscription billing.
+4. **Salary calculation:** salary components are represented in the grid, but the reviewed controller does not establish authoritative server-side calculation, effective-dated salary structures, attendance/leave inputs, overtime approval, payslip locking, tax/statutory treatment or payment reconciliation. These require explicit requirements before implementation.
+5. **Validation and idempotency:** validate that ledger/payment method/session/employee relationships belong to the same tenant and are valid for the accounting period. Payment processing needs duplicate prevention/idempotency and reconciliation where applicable.
+6. **DTOs and query safety:** replace entity binding with command DTOs; paginate before materialization; return only fields the current role may see. Salary and financial values are sensitive and require field-level access rules.
+7. **Error handling and audit:** do not return raw exception details. Record actor, timestamp, tenant, operation, reason and before/after values for privileged financial and payroll changes.
+
+### Status
+
+- Five controller files and their public action signatures/patterns inspected: **PASS (static review only)**.
+- Accounting model semantics and complete end-to-end workflows: **OPEN**.
+- Runtime behavior, build, DB integration, payment/payroll tests and security tests: **NOT RUN**.
+- No application code, database, branch, or production environment was changed by this audit batch.
