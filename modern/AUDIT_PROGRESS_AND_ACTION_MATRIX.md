@@ -713,3 +713,39 @@ The workflow file is path-filtered to legacy solution/project/configuration path
 - Academic setup/timetable business rules and workflow completeness: **OPEN**.
 - Runtime behavior, build, DB integration and security tests: **NOT RUN**.
 - No application code, database, branch, or production environment was changed by this audit batch.
+
+
+## Action-level review batch — Visitors, transport, hostel, library, announcements and settings (2026-11-24)
+
+**Evidence type:** static inspection of ten legacy MVC controllers. No build, database, browser, HTTP or runtime authorization test was performed.
+
+| Controller | Source blob SHA | Actions identified | Source observations |
+|---|---|---|---|
+| `Users/VisitorController.cs` | `9ee556179f3eeab730d621f7332fd17631899c77` | Standard CRUD and MultiViewIndex GET/POST | Grid materializes all visitor records; direct ID lookups and full-entity updates. Visitor identity/contact, visit purpose, host and visit time require tenant scoping, retention and privacy rules. |
+| `Transport/TransportMemberController.cs` | `8ba1f1dbfaae0cd18c04daef2081234ff36db0f7` | Standard CRUD and MultiViewIndex GET/POST | Grid materializes all route-member links and includes optional user/student associations. Same-tenant route and member ownership, route capacity and effective dates are not established. |
+| `Transport/TransportVehicleController.cs` | `eff5b0903cda07a79f849598142c938da5fce386` | Standard CRUD and MultiViewIndex GET/POST | Grid materializes all vehicles and exposes registration/license, driver and contact fields. Vehicle/driver ownership, document expiry, assignment and capacity rules remain undefined. |
+| `Hostel/HostelMemberController.cs` | `195c9fde5d8bf68a918ecb05e3f2e5d27880dd16` | Standard CRUD and MultiViewIndex GET/POST | Grid materializes all hostel assignments with room and optional user/student data. Room/hostel tenant ownership, occupancy/capacity, date overlap and checkout history are not established. |
+| `Library/LibraryBookController.cs` | `67e0656fe731910ce3bfd19d25bfe09db7379f43` | Standard CRUD, MultiViewIndex GET/POST, LibraryIssueAndReturnGetGrid | Two whole-table materializations detected; book cover upload helper used. Issue/return grid is linked by caller-supplied book ID. Copy-level inventory, availability, borrower eligibility, due date, fine and return rules require definition. |
+| `Announcement/NoticeController.cs` | `1f09f34a105f1c407f1a25de6324c84f13d08633` | Standard CRUD and MultiViewIndex GET/POST | Grid returns notice details and role-target metadata after whole-table materialization. Audience role alone does not establish tenant or recipient membership; publication, expiry and visibility rules remain open. |
+| `Announcement/EventController.cs` | `52d7fb02cdd3d53eda361ccb748b8e1f413ee642` | Standard CRUD and MultiViewIndex GET/POST with image upload | Whole-table grid and upload helper; event audience role and date range are returned. Tenant scope, publication state, date validation and private/public image delivery are not established. |
+| `Announcement/HolidayController.cs` | `447ee2ea42bcbd032e5363165ac1e77f332c7ee6` | Standard CRUD and MultiViewIndex GET/POST | Whole-table grid; date range and note. School calendar scope, overlap, academic year, recurring holidays and downstream attendance/scheduling impact need explicit rules. |
+| `Setting/SettingController.cs` | `9b1671823126f8b9dfec3ec1fb8d8b42500368ad` | Standard CRUD and MultiViewIndex GET/POST | Whole-table key/value grid. Setting values are returned to the client; no tenant scope or key-level sensitivity classification visible. Secrets and operational configuration must not be exposed through generic CRUD. |
+| `Setting/AppSettingController.cs` | `79f02dff750b4621ecc8c408de586bdceb7fb3c8` | Standard CRUD and MultiViewIndex GET/POST with logo upload | Whole-table grid exposes school identity/contact/currency/language/logo fields. Logo upload helper used. This singleton-like school configuration must become tenant-owned settings with validated currency/timezone/locale and private/public asset policy. |
+
+### Cross-cutting findings and required modern acceptance
+
+1. **Tenant and audience isolation:** all visitor, transport, hostel, library, notice, event, holiday and setting queries/mutations must derive tenant scope from trusted authenticated context. Related IDs and role audiences must be checked against that tenant.
+2. **Personal data:** visitor and transport/hostel records contain or link to contact and student/staff data. Define least-privilege field visibility, retention, audit access and deletion/anonymization policy.
+3. **Capacity and time invariants:** transport route/vehicle/member and hostel room/member assignments need capacity, effective date, overlap, eligibility and lifecycle validation. Library issues need copy-level availability and borrower/due/return/fine policy.
+4. **Announcements and calendars:** define draft/published/expired states, recipient resolution, tenant-specific audience, attachments, time zone, date overlap and calendar effects.
+5. **Settings security:** classify settings into public tenant branding, tenant-admin configuration, platform-only configuration and secrets. Secrets must use protected configuration/secret storage, never a generic list/edit API.
+6. **File pipeline:** event, book-cover and school-logo files require server-generated storage keys, validated content and size, private storage where appropriate, and authorized retrieval. Existing filename fields are not proof of file ownership.
+7. **DTO/query safety:** replace entity binding, use allowlisted commands, server-derived audit fields, DB-side pagination and explicit projections. Avoid returning entire tables or raw setting values.
+8. **Operational audit:** sensitive configuration, visitor access, assignment changes and publication actions require actor/time/reason audit; raw exceptions must not be returned.
+
+### Status
+
+- Ten controller files and public action signatures/patterns inspected: **PASS (static review only)**.
+- Complete workflows and domain invariants: **OPEN**.
+- Runtime behavior, build, DB integration and security tests: **NOT RUN**.
+- No application code, database, branch, or production environment was changed by this audit batch.
