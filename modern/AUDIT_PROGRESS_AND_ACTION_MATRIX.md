@@ -683,3 +683,33 @@ The workflow file is path-filtered to legacy solution/project/configuration path
 - Accounting model semantics and complete end-to-end workflows: **OPEN**.
 - Runtime behavior, build, DB integration, payment/payroll tests and security tests: **NOT RUN**.
 - No application code, database, branch, or production environment was changed by this audit batch.
+
+
+## Action-level review batch — Core academic setup and timetable (2026-11-24)
+
+**Evidence type:** static inspection of five legacy MVC controllers. No build, database, browser, HTTP or runtime authorization test was performed.
+
+| Controller | Source blob SHA | Actions identified | Source observations |
+|---|---|---|---|
+| `Class/ClassRoutineController.cs` | `a9feceed1048328d071a2567ced6fd4f4b000024` | Standard CRUD and MultiViewIndex GET/POST | Grid materializes all routines and exposes class, section, subject, teacher, day, start/end time and room. Direct ID lookup and full-entity updates; no tenant predicate visible. Time/teacher/room conflict rules are not established. |
+| `Class/ClassesController.cs` | `510f427e420761e95d5f6e99e728062a38749c5b` | Standard CRUD and related Section, Subject, Syllabus, ClassRoutine, Student, Assignment, ExamSchedule, ExamSuggestion, ExamMark and Promotion grids | Controller contains numerous child-grid actions (12 whole-table materializations detected across the file). Related grids accept caller-supplied class IDs; tenant ownership and relationship authorization are not established in these actions. Class grid includes fee amounts; no tenant predicate visible. |
+| `Class/SectionController.cs` | `8a4a86ed59f8adef070d4a41beec647ca036b3d8` | Standard CRUD and related ClassRoutine, Student, ExamMark and Promotion grids | Main/child grids materialize full sets; child grids filter by caller-supplied IDs. Parent class and linked teacher ownership/tenant consistency are not established in the controller. |
+| `Class/SubjectController.cs` | `e7882a2a53caeb4571419a4a81d5cdce08f74977` | Standard CRUD and related Syllabus, ClassRoutine, Assignment, ExamSchedule, ExamSuggestion, ExamAttendance and ExamMark grids | Multiple whole-table materializations (8 detected); related grids accept supplied IDs. Subject/class/teacher/subject-type compatibility and tenant ownership are not established in the reviewed controller. |
+| `Class/SyllabusController.cs` | `ea0b93c197c87fa695d5677da7a1bdf789f7daad` | Standard CRUD and MultiViewIndex GET/POST with file input | Grid materializes all syllabus rows and returns file-name metadata. Upload helper is invoked for file writes; hidden existing filename is accepted in create/edit paths. No tenant or file ownership validation visible. |
+
+### Cross-cutting findings and required modern acceptance
+
+1. **Academic hierarchy:** validate that class, section, subject, teacher, session and student relationships belong to the same tenant and valid academic year. Child-grid parent IDs must never be treated as authorization.
+2. **Timetable integrity:** define school time zone, day/period model, duration, break handling, teacher/class/section/room conflicts, substitution and authorized override with audit history.
+3. **Class/section lifecycle:** define section capacity, class teacher assignment, student enrollment/transfer, promotion and archival behavior; avoid destructive deletes when academic history references the entity.
+4. **Subject and syllabus rules:** define subject type, class applicability, pass/full marks, teacher assignment, syllabus versioning, publication and file retention.
+5. **Query and DTO safety:** tenant-scope and authorize before filtering/projecting; paginate at the database; expose only permitted fields and stable IDs.
+6. **File pipeline:** syllabus files require server-generated opaque storage keys, content/size validation, private storage and authorized downloads. Hidden filenames are not trusted inputs.
+7. **Audit and error handling:** record who changed academic setup and why; do not return raw exception text to clients.
+
+### Status
+
+- Five controller files and their public action signatures/patterns inspected: **PASS (static review only)**.
+- Academic setup/timetable business rules and workflow completeness: **OPEN**.
+- Runtime behavior, build, DB integration and security tests: **NOT RUN**.
+- No application code, database, branch, or production environment was changed by this audit batch.
