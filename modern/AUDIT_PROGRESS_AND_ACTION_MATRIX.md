@@ -1062,3 +1062,42 @@ Evidence:
 - `Views/Guardian/MultiViewIndex.cshtml` blob `ed4be3f15e9bfa3edf50edd50f26aacc634295b7`.
 
 Status: source-level parent-keyed query and credential exposure findings **CONFIRMED**; no runtime exploitability or cross-tenant access test has been run. Build, browser, database and authorization tests remain **NOT RUN**.
+
+
+## Finance, messaging, notification and permission UI-to-controller trace (2026-11-24)
+
+This batch traced four list/create view pairs to their controller actions. Findings below are static source observations, not proof of a deployed exploit.
+
+### Invoice workflow
+- `Views/Invoice/Index.cshtml` blob `21f82c43b8d6487a7e0d31cf54accba554d4df03` exposes a DataTables grid populated by `GET /Invoice/GetGrid`, with copy/Excel/CSV/PDF/print exports and CRUD action links.
+- `Views/Invoice/Create.cshtml` blob `0eec53878d04780cac536a6dcfa0fa411d9f7976` exposes editable FromSchool, ToStudentId, Dated, PaymentMethodId, SubTotal, Discount, PaymentStatus, DueAmount, Total and FeesHead fields. AddedBy/DateAdded/ModifiedBy/DateModified are posted as hidden client fields. Anti-forgery token is present.
+- `InvoiceController.cs` blob `0badc96ce49e8e65afb70a61ce7648cc4f9695f1`: GetGrid materializes all invoices with `ToArray()`; Create accepts a bound Invoice entity; Edit marks the posted entity entirely Modified; DeleteConfirmed removes by raw ID. The reviewed actions do not visibly scope records to a tenant or verify the selected student/payment method belongs to the same tenant. Exceptions are returned in response content.
+- Modern acceptance: server-derived tenant/audit fields, student ownership validation, explicit input DTOs, server-calculated totals and balances, immutable posted financial records with reversal/void lifecycle, transaction/reconciliation rules, pagination, and resource authorization.
+
+### Email/message workflow
+- `Views/EmailMessage/Index.cshtml` blob `615d563b604d02e34f1ea9865e347ee91f0da6fb` exposes message list/export and CRUD links.
+- `Views/EmailMessage/Create.cshtml` blob `6ee60864bae2220d71e364e580ec8abe59c16308` posts FromUserId, DateSend, IsApproved, ApprovedBy and ApprovedDate (several as hidden or directly editable values), plus Subject and rich-text MailText. Anti-forgery token is present.
+- `EmailMessageController.cs` blob `091ee6cd84f04208ade73cf64eaa7e8318674436`: GetGrid serializes message body and approval metadata for all rows after whole-table materialization; Create accepts the full entity; Edit marks the posted entity Modified. No visible tenant, sender-ownership, approver-authority or recipient-scope enforcement in the reviewed actions. The controller's message grid does not show recipient ownership controls; separate recipient/attachment controllers were audited earlier.
+- Modern acceptance: server-derived sender and approval identity, distinct compose/approve/send permissions, explicit recipient membership checks, audience/tenant scoping, safe rich-text sanitization, delivery state/audit trail, and private attachment authorization.
+
+### Notification workflow
+- `Views/Notification/Index.cshtml` blob `67097b39f954c7ea82b83ae3069b31f02b891e40` lists and exports notification details, process URL, read state and target user/role.
+- `Views/Notification/Create.cshtml` blob `a74a942e79bb4a9b555fd538ecf0f5b77777956a` allows direct editing of TableName, TableId, Details, ProcessToUrl, IsRead, ToUserId and ToRoleId; AddedBy/ModifiedBy/timestamps are hidden client fields. Anti-forgery token is present.
+- `NotificationController.cs` blob `0223903ffc702ad9a1be4827d0dea424802607e7`: GetGrid materializes all notifications and returns their details and target identifiers; Create/Edit bind full entities; Edit marks the posted entity Modified. No visible recipient ownership or tenant filtering in the reviewed actions.
+- Modern acceptance: notification creation from trusted domain events, immutable recipient identity, tenant-scoped inbox queries, recipient-only read state mutation, safe internal route identifiers rather than arbitrary client URLs, and retention/audit rules.
+
+### Role/menu permission workflow
+- `Views/MenuPermission/Index.cshtml` blob `7230e00b0edb609a9a25dbdd3d1394cc02c3652d` exposes Menu, Role, User and CRUD permission flags in an exportable DataTables grid.
+- `Views/MenuPermission/Create.cshtml` blob `d28d4fd4c44180094a823389a6c74aaef7671835` lets the form submit MenuId, RoleId, UserId, SortOrder and IsCreate/Read/Update/Delete. Anti-forgery token is present.
+- `MenuPermissionController.cs` blob `028aad0a9a0912fd0643702bfcef6567516729e1` was reviewed for the standard direct-ID/full-entity CRUD pattern; the sampled source does not establish a separate policy/permission administration boundary or tenant-aware role/user relationship checks. Menu permissions remain a legacy UI concern and cannot be treated as the modern authorization enforcement layer.
+- Modern acceptance: policy-based server-side authorization independent of navigation visibility; platform-vs-tenant role authority; prohibit tenant admins from assigning platform privileges; validate role/user/menu relationships in the same tenant; audit permission changes; deny by default.
+
+### Cross-cutting form observation
+All four sampled Create forms include `@Html.AntiForgeryToken()`. This is positive evidence for those four forms only. It does not establish coverage of every write endpoint or AJAX request, and it does not mitigate over-posting, missing authorization, tenant ID substitution, or client-controlled audit/approval fields.
+
+### Status and limits
+- Four list/create view pairs and their principal controller write/list actions inspected: **PASS (static trace only)**.
+- Whole-table exports/materialization, client-controlled financial/audit/approval/notification fields, full-entity binding and missing visible tenant/resource checks in sampled methods: **CONFIRMED SOURCE FINDINGS**.
+- Full action inventory, edit/delete view trace, message recipient/attachment lifecycle, and permission boundary remain **OPEN**.
+- Build, runtime, browser, database, integration and negative authorization tests: **NOT RUN**.
+- Documentation-only change; no application code or database modified.
