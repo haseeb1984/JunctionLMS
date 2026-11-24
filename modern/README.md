@@ -5,10 +5,10 @@ This directory is a **new, isolated application scaffold**. The legacy ASP.NET M
 ## Stack
 - API: ASP.NET Core on .NET 10 LTS
 - Frontend: React + TypeScript + Vite
-- Database architecture target: provider-based relational persistence supporting PostgreSQL, MySQL, and Microsoft SQL Server.
+- Database target: MySQL. EF Core 10 + MySQL provider compatibility is a required pre-implementation spike; no database provider is considered supported until its migrations and integration tests pass.
 - File-storage architecture target: local filesystem, server/web-host filesystem, and Azure Blob Storage through one storage abstraction.
 
-These are architecture targets, **not claims that provider integrations are already implemented or tested**. Each database provider needs its own EF Core provider package, provider-specific migrations, configuration validation, and integration tests. Each storage provider needs integration tests for upload, download, deletion, permissions, and failure handling.
+MySQL is the owner-approved initial database target, **not a claim that its EF Core integration is already implemented or tested**. The Phase 3 compatibility spike must verify the selected EF Core/MySQL provider, design-time and runtime connectivity, migrations, transactions, indexes and critical query behavior. Additional database providers are not in scope unless separately approved. Each selected file-storage provider needs integration tests for upload, download, deletion, permissions and failure handling.
 
 ## Layout
 - `api/JunctionLms.Api` — API host and health/OpenAPI endpoints
