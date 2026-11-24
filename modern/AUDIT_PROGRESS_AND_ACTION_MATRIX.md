@@ -1101,3 +1101,40 @@ All four sampled Create forms include `@Html.AntiForgeryToken()`. This is positi
 - Full action inventory, edit/delete view trace, message recipient/attachment lifecycle, and permission boundary remain **OPEN**.
 - Build, runtime, browser, database, integration and negative authorization tests: **NOT RUN**.
 - Documentation-only change; no application code or database modified.
+
+
+## Finance, messaging, notification and permission detail/edit/delete view trace (2026-11-24)
+
+Follow-up inspection completed the corresponding detail/edit/delete view set for the four workflows in the previous batch.
+
+### Invoice
+- `Views/Invoice/Edit.cshtml` blob `06e8da2f947d4c5ef49f15ac344737937ade2e0e` repeats the editable student, payment method, subtotal, discount, payment status, due, total and fee-head fields. AddedBy/DateAdded/ModifiedBy/DateModified are again posted as hidden values; anti-forgery token is present.
+- `Views/Invoice/Details.cshtml` blob `c60e60c71425ce3267221d355f7907e3b01d81d1` renders invoice financial and audit fields, with an Edit action.
+- `Views/Invoice/Delete.cshtml` blob `e478cf31a25c6e8f129a2c8bb9259ec94405ec22` is a confirmation view and submits a POST form with anti-forgery token. The controller's DeleteConfirmed action was previously inspected as raw-ID lookup followed by physical Remove/SaveChanges; no visible tenant/resource authorization or posted-state/settlement guard was found in that action.
+- Requirement: financial documents should not be physically deleted once posted/settled; require explicit lifecycle, reversal/void, audit and permission rules.
+
+### Email message
+- `Views/EmailMessage/Edit.cshtml` blob `a6acae372d3879fbc5cbcd07197a257be57713e2` allows Subject, rich-text MailText, IsForStudent and IsApproved to be edited. FromUserId, DateSend, ApprovedBy and ApprovedDate are supplied through hidden fields; anti-forgery token is present.
+- `Views/EmailMessage/Details.cshtml` blob `16cfeb58ee96f28793a03487dfe0d37a050fb1a2` renders message content and metadata.
+- The matching Delete view was retrieved in this batch; it uses the same confirmation-form pattern. The controller DeleteConfirmed action is a POST with anti-forgery token but performs a direct ID lookup and physical delete without visible tenant/sender/approver authorization in the reviewed action.
+- Requirement: sent/approved messages need immutable delivery/audit history; deletion should be constrained by state and authority, not generic CRUD.
+
+### Notifications
+- `Views/Notification/Edit.cshtml` was retrieved in this batch; it permits changing notification target, read state, details, process URL and audit metadata through the form. Anti-forgery token is present.
+- `Views/Notification/Details.cshtml` renders notification details, process URL, read state, target user/role and audit fields.
+- `Views/Notification/Delete.cshtml` blob `a34b2a2a7ce73b343de2eeeed42c37d98bc7c3f1` uses a POST confirmation form with anti-forgery token. The controller action uses direct ID lookup and physical deletion; recipient ownership/tenant authorization is not visible in the reviewed code.
+- Requirement: recipients should control only their own read state; notification targets and event provenance must be server-controlled; retention/deletion should be policy-driven.
+
+### Menu permissions
+- `Views/MenuPermission/Edit.cshtml` blob `924727ae202809258b7b9e49bf991b0a80803922` allows MenuId, RoleId, UserId, SortOrder and all four CRUD flags to be changed; anti-forgery token is present.
+- `Views/MenuPermission/Details.cshtml` blob `b2030d4eda797797bb09826e873c6c761372ee9f` displays target menu/role/user and CRUD flags.
+- `Views/MenuPermission/Delete.cshtml` blob `07e4f01eab0d36ac3dfd53b69b569ad674233457` uses a POST confirmation form with anti-forgery token. Controller DeleteConfirmed performs direct-ID lookup and physical deletion; no visible platform-vs-tenant privilege boundary or relationship validation was established by the sampled action.
+- Requirement: privilege changes must be policy-authorized, audited, tenant-bounded and protected against privilege escalation; menu flags are not the authorization source of truth.
+
+### Scope and status
+- 12 detail/edit/delete view artifacts were requested; 11 returned successfully and were inspected. One EmailMessage Delete view was retrieved but its blob SHA/content was truncated in the tool response; its general form pattern is noted only at the level supported by the returned content.
+- Invoice, EmailMessage, Notification and MenuPermission detail/edit/delete view trace: **PARTIAL PASS (static inspection)**.
+- Sampled delete confirmation forms use POST plus anti-forgery token; this does not establish authorization, business-state guards, or safe deletion.
+- Complete action/view coverage, all AJAX helpers' token behavior, role/tenant authorization and download paths remain **OPEN**.
+- Build, runtime, browser, database and negative authorization tests: **NOT RUN**.
+- Documentation-only update; no application code/database changes.
