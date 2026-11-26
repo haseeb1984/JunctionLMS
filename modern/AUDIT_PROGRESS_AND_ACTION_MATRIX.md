@@ -1485,3 +1485,84 @@ The Guardian view's DataTables source explicitly supplies `ViewBag.IsWorking` to
 - Guardian route-ID ownership check in the child-grid action: **NOT VISIBLE in reviewed action source**.
 - Effective inherited/global authorization, runtime reachability, actual response behaviour and cross-tenant exploitability: **NOT VERIFIED**.
 - No build, browser/AJAX, database, runtime, security or automated test was run. No application code or database was changed. This batch does not close the Student/Guardian controllers or Phase 0/1.
+
+
+## Identity, role assignment and menu-permission route-to-view audit (2026-11-26)
+
+### Scope and evidence
+
+Static source and Razor caller trace for:
+- `SeekerGateway/Controllers/BaseIdentity/AccountController.cs` (blob `5cb28b94f64cbd5be6f095a3393bebd2abf67568`)
+- `SeekerGateway/Controllers/BaseIdentity/RoleController.cs` (blob `06ded957a7c0dea3ad3b2418d75fd23202366a4c`)
+- `SeekerGateway/Controllers/BaseIdentity/RoleUserController.cs` (blob `2feeed96772ef090c26412c2694e9a9de73cd2f0`)
+- `SeekerGateway/Controllers/BaseIdentity/MenuPermissionController.cs` (blob `028aad0a9a0912fd0643702bfcef6567516729e1`)
+- `SeekerGateway/Views/Account/login.cshtml` (blob `1860e162c42036e6b1bb5443a77a0e07f38fe927`)
+- `SeekerGateway/Views/Account/register.cshtml` (blob `10ac6dd151e42fae373408f7081638a83efdbdb1`)
+- `SeekerGateway/Views/Role/MultiViewIndex.cshtml` (blob `5ed77e37d6881cb814ed1f83ea1237b29230b258`)
+- `SeekerGateway/Views/RoleUser/Create.cshtml` / `Edit.cshtml` (blobs `b177facc9c2508f832764d9bbd66b37a5b92a803` / `7514fdcb4bab7520558c8d170c95de851288c3cf`)
+- `SeekerGateway/Views/MenuPermission/Create.cshtml` / `Edit.cshtml` (blobs `d28d4fd4c44180094a823389a6c74aaef7671835` / `924727ae202809258b7b9e49bf991b0a80803922`)
+- `SeekerGateway/Views/RoleUser/Index.cshtml` and `Views/MenuPermission/Index.cshtml` (blobs `4a0302109f64ad56e20c93e325dcb243dfa5715e` / `7230e00b0edb609a9a25dbdd3d1394cc02c3652d`).
+
+### Account authentication and registration flow
+
+| UI route | Controller action | HTTP/source observations |
+|---|---|---|
+| `/Account/login` | `login()` GET | Renders `Views/Account/login.cshtml`; redirects to Home if Env user-name lookup is non-empty. |
+| Login form POST | `login(FormCollection)` | Marked `[HttpPost]`, but no `[ValidateAntiForgeryToken]` visible; reads email/password directly from form and queries Users for exact username/password equality plus IsActive and CanLogin. |
+| `/Account/register` | `register()` GET | Public registration view action; login page's registration link is commented out, but that does not make the endpoint inaccessible. |
+| Registration form POST | `register(FormCollection)` | Marked `[HttpPost]`, but no anti-forgery attribute visible; assigns `password2` directly to User.Password, adds User, creates RoleUser with hard-coded RoleId=1 and UserId=user.Id before SaveChanges. Resulting FK/identity behaviour is **NOT VERIFIED**. |
+| `/Account/signout` | `signout()` | State-changing signout action is a GET action in reviewed source; expires auth and anti-forgery cookies and redirects to login. |
+
+Additional findings:
+- Login compares submitted password directly to the stored `User.Password`; this is not an adaptive password-hash verification flow.
+- The login action takes the first `RoleUser_UserIds` row and dereferences it to create the role claim. Empty/multiple role assignments and deterministic role selection are not handled in the reviewed code.
+- Login view has no visible anti-forgery token. Registration view has no visible anti-forgery token and submits both password and retype-password fields, but controller uses `password2` without a visible equality check.
+- Remember Me is rendered in login UI, but the reviewed login action does not read it.
+- Login and registration use broad FormCollection binding instead of explicit validated request models.
+- The registration route's current business purpose/availability is not established; the link is commented out, while the public controller action and view exist.
+
+### Role and privilege administration route/caller trace
+
+- `Role/MultiViewIndex/{id}` renders the role edit form and tabs for RoleUser, MenuPermission, User, Guardian, Student, Notice and Event.
+- The Role view's DataTables callers invoke:
+  - `/Role/RoleUserGetGrid/{roleId}`
+  - `/Role/MenuPermissionGetGrid/{roleId}`
+  - `/Role/UserGetGrid/{roleId}`
+  - `/Role/GuardianGetGrid/{roleId}`
+  - `/Role/StudentGetGrid/{roleId}`
+  - `/Role/NoticeGetGrid/{roleId}`
+  - `/Role/EventGetGrid/{roleId}`
+- These actions filter by the supplied role ID, then materialize rows. The User, Guardian and Student projections include Password. No tenant predicate or actor-to-role administration authorization is visible in these reviewed actions.
+- Role create/edit/delete and MultiViewIndex edit accept Role entities. MultiViewIndex POST marks the posted entity Modified. The Role view includes an anti-forgery token for its edit form; this does not by itself establish authorization to change role definitions.
+- RoleUser Index view calls `/RoleUser/GetGrid`; Create/Edit forms expose RoleId and UserId dropdowns populated from all Roles and Users by the controller. POST actions accept a full RoleUser entity; Edit and MultiViewIndex mark the posted entity Modified. No visible policy prevents a lower-privilege actor from assigning/removing a privileged role, nor checks that the selected user and role are within an authorized tenant/platform scope.
+- MenuPermission Index view calls `/MenuPermission/GetGrid`; Create/Edit forms expose MenuId, RoleId, UserId, SortOrder and IsCreate/IsRead/IsUpdate/IsDelete. POST actions accept full MenuPermission entities; Edit and MultiViewIndex mark the posted entity Modified. No separate permission-administration boundary or tenant-aware target validation is visible in the reviewed actions.
+- RoleUser and MenuPermission sampled Create/Edit forms contain anti-forgery tokens. This is CSRF mitigation evidence for those forms only, not a substitute for authorization, target validation, or verified AJAX token transport.
+- RoleUser and MenuPermission list grids serialize full-table query results via `ToArray()`; no paging or tenant scope is visible in the reviewed actions.
+- RoleController role-filtered User/Guardian/Student grids expose credential fields, including User.Password, Guardian.Password and Student.Password.
+
+### Authorization interpretation and limits
+
+These controllers inherit BaseController except AccountController. BaseController's previously reviewed menu/CRUD logic is not a substitute for endpoint-level policies or resource authorization. This pass did not execute requests, inspect effective deployment filters, or prove anonymous reachability of every action. Findings are limited to the visible controller/view source and should be treated as high-priority design/security gaps for the rebuild, not as a claim that a live deployment has been exploited.
+
+The legacy menu-permission CRUD model is navigation/CRUD metadata. It must not become the modern system's sole authorization authority. In the approved rebuild, platform Super Admin authority, tenant School Admin authority, role assignment, module allocation and resource-level policies must be separate and server-enforced. Tenant School Admin must not be able to allocate platform modules or grant platform roles.
+
+### Modern acceptance criteria
+
+1. Use a maintained identity stack with vetted adaptive password hashing, safe password reset/recovery, rate limiting, lockout/abuse controls and secure cookie/session lifecycle.
+2. Replace public self-registration with the approved invitation/provisioning workflow; no client-controlled role assignment or default privileged role.
+3. Issue role/permission claims from a validated server-side identity/tenant membership model; define deterministic multi-role semantics and handle missing/revoked assignments safely.
+4. Make logout POST-only with anti-forgery protection; require anti-forgery protection for cookie-authenticated state-changing forms and verify AJAX transport.
+5. Separate platform Super Admin, tenant School Admin, staff, guardian and student authorities. Enforce platform-vs-tenant role boundaries and prohibit tenant privilege escalation.
+6. Replace menu CRUD flags as the authorization engine with endpoint policies plus resource/tenant ownership checks; menus only control discoverability.
+7. Restrict role assignment and permission administration to explicit privileged policies, validate every referenced user/role/menu in the same permitted scope, and audit grant/revoke events.
+8. Return credential-free DTOs for all role-linked User/Guardian/Student grids; no password or hash field may appear in JSON, HTML, exports or logs.
+9. Add negative tests for anonymous login/registration abuse, CSRF, GET logout, invalid credentials, missing/multiple roles, self-escalation, cross-tenant role assignment, unauthorized permission changes, forged user/role/menu IDs and sensitive-field absence.
+10. Verify default roles and module entitlements against approved platform provisioning rules; do not assume legacy RoleId=1 maps to any modern role.
+
+### Status
+
+- Account login/register/signout view-to-action flow: **STATICALLY TRACED**.
+- Role MultiView parent role ID to child DataTables routes: **STATICALLY TRACED**.
+- RoleUser and MenuPermission list/create/edit view-to-action routes: **STATICALLY TRACED**.
+- Effective auth filters, AJAX anti-forgery token propagation, runtime exploitability, registration FK behaviour and deployed authorization: **NOT VERIFIED**.
+- No build, browser, database, runtime or automated security tests run. No application code or database changed. Phase 0/1 remains OPEN.
