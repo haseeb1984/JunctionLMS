@@ -1566,3 +1566,50 @@ The legacy menu-permission CRUD model is navigation/CRUD metadata. It must not b
 - RoleUser and MenuPermission list/create/edit view-to-action routes: **STATICALLY TRACED**.
 - Effective auth filters, AJAX anti-forgery token propagation, runtime exploitability, registration FK behaviour and deployed authorization: **NOT VERIFIED**.
 - No build, browser, database, runtime or automated security tests run. No application code or database changed. Phase 0/1 remains OPEN.
+
+
+## Base controller, MVC pipeline and menu authorization audit (2026-11-26)
+
+### Scope and evidence
+Static review of:
+- `SeekerGateway/Controllers/BaseIdentity/BaseController.cs` (blob SHA `d0ac9d72a91cf7f611108b5d2bb4cdaa512f9b30`)
+- `SeekerGateway/App_Start/FilterConfig.cs` (blob SHA `2d33cc3edd6f4409ddaf3f61f6ce40213d3077cd`)
+- `SeekerGateway/App_Start/RouteConfig.cs` (blob SHA `4ed781b627afe62b11fd1a189e460e198a28279e`)
+- `SeekerGateway/Global.asax.cs` (blob SHA `d51fad72dc24e2f20d2a66a66050cd205836e152`)
+- `SeekerGateway/App_Start/Startup.Auth.cs` (blob SHA `5671e054b4dc7a02eedaefba2895356e3f3ab9bf`)
+- `SeekerGateway/Controllers/BaseIdentity/MenuController.cs` (blob SHA `d55c2883b32b06fab67a29da5930d423cec801e2`)
+- `SeekerGateway/Controllers/BaseIdentity/LayoutController.cs` (blob SHA `6d991f184b6eb05b4f07541b07081caa129bc004`)
+
+### MVC pipeline and authentication findings
+- `FilterConfig.RegisterGlobalFilters` registers only `HandleErrorAttribute`; no global `AuthorizeAttribute` or global anti-forgery filter is registered in this file.
+- `RouteConfig` registers a generic `{controller}/{action}/{id}` route with no authorization constraint. This does not establish anonymous reachability by itself; controller/action attributes and inherited behaviour still matter.
+- `Global.asax` registers MVC/Web API routes, filters, bundles and Unity, and sets `AntiForgeryConfig.UniqueClaimTypeIdentifier`. This is anti-forgery token configuration, not a global CSRF enforcement filter.
+- `Startup.Auth` configures OWIN application-cookie authentication with LoginPath `/Account/login` and external cookie middleware. Cookie middleware configuration alone does not enforce authorization on every MVC action.
+- `LayoutController` inherits directly from `Controller`, not `BaseController`; its CSS/JS partial actions are output-cached for 30 days with `VaryByParam="none"`. No sensitive user-specific output was identified in these five methods, but cache policy should remain reviewed if content becomes personalized.
+- The earlier AccountController review remains important: it does not inherit BaseController, so BaseController's Initialize logic does not protect login/register/signout actions.
+
+### BaseController authorization logic and fail-open concerns
+- `Initialize` checks `Env.GetUserInfo("name")` and redirects when empty. The entire check is inside an empty catch block. If the session/claim lookup throws, the exception is swallowed and execution continues; therefore this is not a reliable fail-closed authentication boundary.
+- `OnActionExecuting` reads role/user IDs from `Env.GetUserInfo`, resolves a URL from cached MenuPermission rows, and checks CRUD flags for a subset of action names. The entire authorization routine is also wrapped in an empty catch block. Exceptions in identity parsing, cache retrieval, route/area handling, or permission evaluation can be swallowed and allow the action pipeline to continue. This is a source-level fail-open design defect; actual exploitable requests were not executed.
+- Menu cache key `AllMenuBar` is global and the cached projection contains permissions for all roles/users. It is refreshed for 60 minutes; menu-permission POST attempts a 2ms refresh. Cache invalidation correctness, concurrency and stale grants/revocations were not runtime-tested.
+- `MenuBarCache` projects all MenuPermissions without a tenant discriminator or tenant-scoped predicate visible in this source. This is inconsistent with the approved multi-tenant target and creates a cross-tenant design risk if the legacy database is shared.
+- For non-CRUD actions, if no exact user/role permission row is found, a non-AJAX request is redirected, but an AJAX request is not redirected by this branch. The code therefore treats the `X-Requested-With: XMLHttpRequest` header as a bypass for the missing-permission redirect. This is not a valid authorization signal; a caller can forge a request header. It does not prove the action succeeds, but it means the menu check itself does not deny that branch.
+- For matched non-CRUD menu entries, the code denies when any one of IsRead/IsDelete/IsCreate/IsUpdate is false, rather than evaluating the action's actual required permission. CRUD actions are mapped by action-name switch. This is coarse menu metadata logic, not a reliable endpoint policy system.
+- Route menu matching is based on controller/action URL strings and menu records. It does not visibly verify resource ownership, tenant membership, module entitlement, object-level permissions or sensitive field access.
+- MenuController is itself a BaseController child, and exposes menu and menu-permission grids/CRUD. Its grid actions materialize full result sets; POSTs accept full Menu entities. These remain privileged administration surfaces and require explicit modern platform/tenant role boundaries.
+
+### Security interpretation and modern acceptance
+1. Do not port BaseController's menu-based authorization design into the rebuild.
+2. Resolve authenticated identity and tenant membership through validated server-side claims/context; deny by default when identity or tenant resolution fails.
+3. Apply explicit endpoint policies and resource-level authorization to every action, including AJAX/JSON endpoints; never trust request headers as proof of authorization.
+4. Enforce module entitlement and tenant scope independently of navigation/menu visibility.
+5. Separate platform Super Admin permission administration from tenant School Admin roles; tenant administrators cannot allocate platform modules or grant platform roles.
+6. Use tenant-aware permission records and cache keys; invalidate grants/revocations deterministically and test cache staleness/concurrency.
+7. Replace empty authorization catches with fail-closed handling and structured security logging; do not expose exception details to clients.
+8. Build route/action × HTTP verb × actor × tenant × resource matrix and test anonymous, wrong-role, wrong-tenant, forged-ID, missing-permission and forged-AJAX-header cases.
+
+### Status and limitations
+- MVC global filter, default route, OWIN cookie setup and BaseController menu-check source: **STATICALLY INSPECTED**.
+- Fail-open exception paths and AJAX-header bypass branch: **CONFIRMED IN SOURCE LOGIC**; runtime exploitability and downstream action reachability: **NOT VERIFIED**.
+- Effective IIS/authentication configuration, every controller inheritance/attribute combination, Web API endpoint inventory, tenant isolation and cache behaviour: **NOT VERIFIED**.
+- No build, browser, HTTP, database, runtime or security test run. No application code or database changed. Phase 0/1 remains OPEN.
