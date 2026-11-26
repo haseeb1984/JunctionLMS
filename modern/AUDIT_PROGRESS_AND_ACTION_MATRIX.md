@@ -1757,3 +1757,33 @@ Static review of:
 - Representative Razor/AJAX caller trace: **COMPLETE FOR STUDENT, INVOICE AND SHARED LAYOUT SAMPLES**.
 - All views/helper call paths: **OPEN**; compiled helper internals and complete view inventory remain unverified.
 - Runtime/HTTP/browser tests: **NOT RUN**. Phase 0/1 remains OPEN; no application code or database changed.
+
+
+## EF relationship integrity and domain-invariant reconciliation (2026-11-26)
+
+### Mapping evidence rechecked
+- `SIContext` declares the legacy DbSets and registers the entity maps for the reviewed domains. This confirms the EF6 model surface; it does not establish tenant isolation.
+- `InvoiceMap`: Invoice requires Student; PaymentMethod is optional. Student deletion is explicitly non-cascading.
+- `TransportMemberMap`: Route is required and configured to cascade delete; User and Student are independently optional.
+- `HostelMemberMap`: Room is required and configured to cascade delete; User and Student are independently optional.
+- `LibraryMemberMap`: User and Student are independently optional; no exactly-one-owner constraint is expressed in this mapping.
+- `MyDocumentMap`: User and Student are independently optional; no exactly-one-owner constraint is expressed in this mapping.
+- `StudentAttendanceMap`: Student is required and configured to cascade delete.
+- `ExamMarkMap`: Student, ExamTerm, Class, Subject, Section and ExamGrade are required; ExamTerm is configured to cascade delete while the other listed relationships are non-cascading.
+- `PromotionMap`: Student, source/destination sessions, current/destination classes, destination section and ExamMark are required; these relationships are configured non-cascading.
+
+### Data integrity risks / decisions required
+1. TransportMember, HostelMember, LibraryMember and MyDocument allow both UserId and StudentId to be independently optional. The mappings do not express the intended ownership rule. Modern domain validation must decide whether exactly one owner is required, whether any exceptions exist, and enforce it in both application and database constraints where supported.
+2. Cascading delete from TransportRoute to TransportMember and HostelRoom to HostelMember may erase operational history when a parent is deleted. Confirm retention/audit policy; prefer archival/deactivation or restrictive deletes for historical assignments unless an approved rule says otherwise.
+3. Cascading StudentAttendance deletion from Student and ExamMark deletion from ExamTerm can remove academic history. Confirm retention and student withdrawal/term archival requirements before carrying forward any cascade behavior.
+4. Promotion has several required cross-entity references, but mapping constraints alone do not prove that those references belong to the same tenant, student, class/session context or valid academic progression. Enforce aggregate consistency in a transaction.
+5. Invoice's required Student relation and optional PaymentMethod relation do not establish tenant ownership, fee calculation integrity, paid/void/refund lifecycle or immutable financial audit.
+
+### Cross-check against approved Phase 1 requirements
+- The Phase 1 register explicitly requires server-side tenant isolation across relationships, files, exports, cache and background jobs; Super Admin-only module allocation; explicit domain rules and negative cross-tenant tests.
+- It identifies unresolved attendance session/date and correction semantics, exam grading/publication/correction, promotion eligibility/transactionality, finance posting/reversal/period locking, library copy inventory, transport capacity/effective dates and hostel bed-level occupancy.
+- These are requirements gaps, not defects proven by runtime. Preserve them as decision/acceptance items in the fresh rebuild rather than guessing legacy behavior.
+
+### Verification boundary
+- Static EF6 mapping inspection only. No MySQL connection, generated SQL, database catalog, migration, cascade execution or transaction test was run.
+- No production data/schema was changed. No app code changed. Phase 0/1 remains OPEN.
