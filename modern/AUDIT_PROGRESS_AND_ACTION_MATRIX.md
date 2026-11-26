@@ -1427,3 +1427,61 @@ A structured, source-to-source comparison was performed between:
 - Static source/config inspection: **COMPLETED for the files listed above**.
 - Effective IIS authorization, anonymous direct-file request, ACLs, upload-helper internals, malware controls, upload limits and authenticated download flows: **NOT VERIFIED**.
 - No file upload, download, IIS runtime, browser, deployment or security test was run. No files, database or hosting configuration were changed.
+
+
+
+## Student/Guardian parent-child route and view-caller reconciliation (2026-11-26)
+
+### Scope and source evidence
+
+This pass reconciles the previously reviewed Student and Guardian controller methods with their MultiView Razor callers. It is a focused route-to-view trace, not a complete inventory of every MVC route or every role.
+
+- `SeekerGateway/Controllers/Users/StudentController.cs` (blob SHA `53303ee0b5e022e58b41e6d50f79f03f20830e97`).
+- `SeekerGateway/Controllers/Users/GuardianController.cs` (blob SHA `decac138edf3b4985e0eb52bb31129e662c27d7c`).
+- `SeekerGateway/Views/Student/MultiViewIndex.cshtml` (blob SHA `4aa463f01886d0b664183a4c18f9b6334ac655dc`).
+- `SeekerGateway/Views/Guardian/MultiViewIndex.cshtml` (blob SHA `ed4be3f15e9bfa3edf50edd50f26aacc634295b7`).
+- `SeekerGateway/Views/Student/Index.cshtml` (blob SHA `d1af0b1e87077f095657fa4329e0b36a7f9edaab`).
+- `SeekerGateway/Views/Guardian/Index.cshtml` (blob SHA `90858c48d8bee87064d1fa8b6435940169826cd7`).
+
+### Route and caller findings
+
+| Parent surface | Razor caller | Controller action / query | Static observation |
+|---|---|---|---|
+| Guardian multi-view | `Guardian/MultiViewIndex/{id}` renders `~/Guardian/StudentGetGrid/{ViewBag.IsWorking}` | `GuardianController.StudentGetGrid(int id=0)`; filters `Students` by `GuardianId == id` | The route parameter is used as the parent GuardianId. No authenticated-guardian-to-record ownership check is visible in this action. |
+| Student multi-view | Student MultiViewIndex renders child DataTables for attendance, exam attendance, marks, promotion, library membership, transport membership, hostel membership, documents and invoices | Corresponding StudentController child-grid actions filter by supplied StudentId | Each action uses the supplied parent ID for its child query. No tenant predicate or separate actor-to-student/resource ownership check is visible in the reviewed actions. |
+
+The Guardian view's DataTables source explicitly supplies `ViewBag.IsWorking` to `StudentGetGrid`; the Guardian MultiViewIndex action sets that value from the route id. This establishes the UI-to-action parameter flow, not authorization. A logged-in guardian's identity is not shown being compared with that route id in the child-grid action.
+
+### Sensitive response and parent/child integrity
+
+- `GuardianController.StudentGetGrid` serializes student name, contact/address, date of birth, role, email, **Password**, profile image, class/section, registration and roll information, discount, and audit metadata.
+- `GuardianController.GetGrid` also serializes Guardian.Password.
+- The previously reviewed Student and Guardian list/detail/create/edit surfaces expose password fields; the Student and Guardian detail views render Password, and their create/edit forms bind it. These are credential-disclosure and unsafe identity-model design findings; the correct modern design is never to return password hashes or secrets in read DTOs and to separate authentication credentials from student/guardian profiles.
+- Student child grids return academic, attendance, assessment, promotion, library, transport, hostel, document and invoice information. Parent record authorization must be performed before querying child resources; filtering only by a caller-provided numeric ID is not an authorization boundary.
+- Guardian child-grid access must prove the authenticated guardian is linked to the requested student and that both records belong to the active tenant. Staff access must use explicit role/resource policies, not the same untrusted route ID alone.
+
+### HTTP method, CSRF and failure handling observations
+
+- The child-grid actions are read actions returning JSON with `JsonRequestBehavior.AllowGet`; they are invoked as DataTables GET requests. They therefore need authentication, tenant scoping, resource ownership and safe response DTOs even though they do not mutate state.
+- The Student and Guardian delete flows use a GET confirmation action followed by a POST action with `[ValidateAntiForgeryToken]`. The reviewed POST actions perform direct `Find(id)` followed by physical deletion; no visible tenant/resource authorization or safe archival check is present. Anti-forgery validation alone does not establish authorization.
+- The Guardian Create/Edit/MultiViewIndex POST actions include anti-forgery validation, but accept full Guardian entities and use `EntityState.Modified` for edit paths. This creates over-posting/property-allowlisting and server-owned audit/role-field concerns. Their file upload path also uses the shared `~/Uploads` destination described above.
+- The reviewed child-grid GET methods materialize results with `ToArray()`; no paging/size bound is visible in these actions. Large tenant datasets may therefore cause avoidable memory and response-size pressure.
+- Error-path and authentication-filter behaviour must be assessed with the inherited BaseController and global MVC pipeline; this static trace does not claim that a particular request succeeds anonymously.
+
+### Required modern acceptance criteria
+
+1. Resolve the authenticated principal and trusted tenant context server-side; never accept a tenant, guardian, student or parent identity as proof of access merely because it appears in a route or form.
+2. For guardian portal access, require an active Guardian↔Student relationship in the same tenant for every child-resource query and operation; deny cross-guardian and cross-tenant IDs.
+3. For staff access, enforce explicit endpoint policies and resource-level permissions for student, guardian, attendance, exams, promotion, documents, transport, hostel, library and invoices.
+4. Return allowlisted DTOs with no password, password hash, token, secret or internal-only fields. Keep credentials in a dedicated identity subsystem.
+5. Replace unbounded child grids with server-side paging, bounded filters and tenant-scoped projections.
+6. Use explicit command DTOs and server-side assignment of tenant, ownership, role and audit fields. Avoid binding EF entities or marking a full posted entity Modified.
+7. Replace physical deletion of academic/financial identity records with approved deactivate/archive/retention workflows and preserve referential history.
+8. Add negative integration tests for anonymous access, another guardian's student ID, cross-tenant parent/child IDs, unauthorized staff roles, tampered child IDs, and sensitive-field absence in every JSON response.
+
+### Status and limitations
+
+- Controller-to-Razor parameter flow: **STATICALLY TRACED** for the listed Student/Guardian MultiView surfaces.
+- Guardian route-ID ownership check in the child-grid action: **NOT VISIBLE in reviewed action source**.
+- Effective inherited/global authorization, runtime reachability, actual response behaviour and cross-tenant exploitability: **NOT VERIFIED**.
+- No build, browser/AJAX, database, runtime, security or automated test was run. No application code or database was changed. This batch does not close the Student/Guardian controllers or Phase 0/1.
