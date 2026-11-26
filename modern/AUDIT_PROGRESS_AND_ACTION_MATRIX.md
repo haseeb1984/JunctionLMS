@@ -1367,3 +1367,28 @@ A follow-up compared the checked-in EF6 initial migration as a separate source o
 - The migration FK count and generated MySQL schema FK count now match (91 vs 91). Exact per-FK dependent table/column, principal table/column, nullability and delete-action equivalence is still **NOT VERIFIED**; count equality alone is insufficient.
 - A targeted scan found no explicit `CreateIndex`, `CREATE INDEX`, `ADD INDEX`, `UNIQUE KEY` or `UNIQUE INDEX` declarations in the inspected initial migration/schema. Primary-key/index metadata and any provider-generated indexes still need structured comparison.
 - No live MySQL schema introspection, migration execution, build or runtime test was performed.
+
+
+## EF6 initial migration vs generated MySQL schema: structural reconciliation (2026-11-26)
+
+A structured, source-to-source comparison was performed between:
+- `SeekerGateway.DataAccess/Migrations/201805071448126_initial.cs` (blob SHA `0ea8f531a3d7b62a908366717d9b8623e56c26b3`)
+- `database/mysql/01-create-schema.sql` (blob SHA `8c1a077959c788c444bbc388bc70e8421687ad24`)
+
+### Reconciled results
+
+- **Tables:** 61 migration `CreateTable` declarations and 61 MySQL `CREATE TABLE` declarations.
+- **Columns:** 544 migration column declarations and 544 MySQL column declarations. All table/column names matched in both directions; no missing column was detected by the parser.
+- **Nullability:** no difference detected across the 544 matched columns where the migration explicitly specifies nullability and the SQL declares `NULL` / `NOT NULL`.
+- **String lengths:** all parsed EF `maxLength` declarations matched corresponding SQL `VARCHAR(n)` lengths; no length discrepancy detected. The EF `MailText` string maps to SQL `LONGTEXT`, which is compatible with an unbounded string rather than a bounded `VARCHAR`.
+- **Decimal precision/scale:** all parsed EF decimal declarations (including default precision 18, scale 2 where omitted) matched SQL `DECIMAL(18,2)`; no precision/scale discrepancy detected.
+- **Foreign keys:** 91 migration FK declarations matched 91 SQL FK declarations by dependent table/column and principal table/column. No missing or extra FK was detected.
+- **Delete actions:** no difference detected between migration cascade flags and SQL `ON DELETE` actions across the 91 matched relationships.
+- **EF migration indexes:** 91 non-unique `.Index(...)` declarations were parsed, corresponding in count and FK-column placement to the 91 FK relationships. The generated SQL does not explicitly declare standalone `CREATE INDEX` statements. InnoDB can create supporting indexes automatically when foreign keys are added if a suitable index is absent; actual index names/definitions must still be confirmed from a live MySQL catalog before runtime claims.
+
+### Scope and confidence limits
+
+- This is a static comparison of the checked-in EF6 initial migration and checked-in generated SQL file, not a live database comparison.
+- The parser covers the migration's CreateTable/ForeignKey/Index patterns and SQL CREATE TABLE/ALTER TABLE FK patterns. Provider-generated DDL, collation/charset semantics, signedness, default expressions, temporal precision, generated columns, storage engine behaviour and actual MySQL catalog indexes were not runtime-verified.
+- No MySQL server/catalog query, schema import, migration execution, build or application test was run.
+- Outcome: **initial structural table/column/FK/nullability/string-length/decimal/cascade comparison PASS (static only)**; live-provider/runtime compatibility remains **NOT VERIFIED**.
