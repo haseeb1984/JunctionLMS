@@ -589,3 +589,40 @@ This section consolidates the source inventory and focused reviews recorded abov
 | Phase owner sign-off | **NOT REQUESTED / NOT GRANTED** | Owner reviews and approves the completed Phase 1 evidence package |
 
 **Phase 1 status remains IN PROGRESS.** This matrix does not approve or exclude any module beyond decisions already recorded, does not authorize application implementation ahead of the roadmap gates, and does not close Phase 1. No build, tests, database operation, migration, merge or deployment was performed for this reconciliation.
+
+
+## First-party endpoint, export, helper and integration surface reconciliation (2026-11-27)
+
+### Web API and route surface
+- Re-read `SeekerGateway/SeekerGateway.csproj` (65 MVC controller Compile entries; project targets .NET Framework 4.6.2), `App_Start/WebApiConfig.cs` and `Global.asax.cs` on the approved single working branch.
+- `Global.asax` registers `GlobalConfiguration.Configure(WebApiConfig.Register)`; `WebApiConfig` enables attribute routes and registers conventional `api/{controller}/{id}`.
+- Repository code search for `ApiController` and `HttpResponseMessage` returned no indexed matches. Combined with the 65 controller Compile entries (all previously inventoried as MVC Controller/BaseController classes), this provides evidence that no first-party Web API controller is present in that compiled controller set. It is **not** proof that no dynamically loaded, external, generated or otherwise unindexed endpoint exists.
+- No Web API authentication/authorization filters are registered in the inspected `WebApiConfig`. The API route registration alone does not establish an actual endpoint or its reachability. API endpoint inventory remains **NOT VERIFIED / NO CONTROLLER FOUND IN REVIEWED SOURCE SET**.
+
+### Exports, reports and downloads
+- Re-inspected Student and Invoice list views. Both configure DataTables Buttons with `copyHtml5`, `excelHtml5`, `csvHtml5`, `pdfHtml5` and `print`; sampled Role, User, Menu, Notice, Event and other list views show the same client-side export pattern.
+- The inspected export controls operate on the table data already returned to the browser; this is evidence of client-side table export, not a separately authorized server-side export/download endpoint.
+- The Student table explicitly includes a Password column and its corresponding grid projection was previously found to include Student.Password. Client-side export therefore inherits the sensitivity of the underlying grid response; hiding a column in the UI is not a data-access control.
+- Earlier targeted source searches did not locate a dedicated MVC FileResult/FileStreamResult/FileContentResult action. That search was not exhaustive across every action and compiled helper, so dedicated download coverage remains **OPEN**. Shared `~/Uploads` references and private-download authorization requirements remain in the existing upload audit.
+
+### Compiled helper dependency and external integration clues
+- The project references `packages/MicrosoftHelper/MicrosoftHelper.dll`; its XML documentation is present but does not include implementation source.
+- The XML documentation enumerates `StarkAjaxFormSubmiter` overloads, `StarkFileUploaderCSharp`, DataTable helpers, and `ExchangeRateFromAPI` / `GetMaxMindOmniData`. It describes exchange-rate conversion and IP-to-country lookup capabilities, but does not establish provider URLs, authentication, TLS behavior, data handling, error handling or whether these methods are called in active workflows.
+- The same helper XML documents legacy `System.Data.SqlClient.SqlConnection` helper methods. These are dependency capabilities only; their active call sites and runtime use have not been established.
+- Source-index searches for Hangfire, Quartz, BackgroundService, Task.Run, SmtpClient, SendGrid, Twilio, WhatsApp and HttpClient returned no indexed matches. The project package list reviewed does not show a dedicated background-job or messaging-provider package. This is **negative search evidence only**, not proof that no scheduled work, SMTP, HTTP integration or job exists (framework APIs, indirect dependencies, scripts and unindexed files may still be involved).
+- The legacy package manifest confirms ASP.NET Web API 5.0.0 and old OWIN/social-provider packages (Facebook, Google, Microsoft Account and Twitter). Package presence does not establish that OAuth providers are configured or usable; provider credentials/configuration and login flows remain unverified.
+
+### Modern acceptance and open traceability
+1. Build a definitive endpoint inventory from compiled and dynamically loaded assemblies, including MVC, API, static file middleware, webhooks and any future background workers.
+2. Define each export/download as an explicit server-side use case with tenant, actor, module, resource and field-level authorization; apply bounded queries, sensitive-field exclusion, audit events and retention controls.
+3. Treat client-side DataTables exports as disclosure of every field delivered in the grid response. DTO minimization must happen before data reaches the browser.
+4. Inventory every external integration by call site, provider, purpose, data classification, credentials/secrets, timeout/retry/idempotency, consent/legal basis, failure handling and tenant boundary.
+5. Do not carry forward helper DLL behavior by assumption. Replace legacy compiled helpers with owned, testable services only after the requirements and compatibility are approved.
+6. Add integration tests for unauthorized exports/downloads, cross-tenant files, sensitive columns, provider timeouts/retries and background-job tenant context once those features are in approved scope.
+
+### Status and verification boundary
+- Web API route registration: **CONFIRMED IN SOURCE**; first-party API controller: **NOT FOUND IN REVIEWED COMPILED MVC SOURCE / NOT EXHAUSTIVELY VERIFIED**.
+- Client-side export controls: **CONFIRMED IN SAMPLED VIEWS**; all views and server-side export/download endpoints: **OPEN**.
+- Compiled helper API names: **CONFIRMED FROM XML DOCUMENTATION**; helper implementation, call sites and provider behavior: **UNKNOWN / NOT VERIFIED**.
+- Background-job and messaging integration searches: **NO INDEXED MATCHES**; absence is not proven.
+- No build, runtime, HTTP, browser, database, upload/download or provider tests were run. No application code or database was changed. Phase 1 remains **IN PROGRESS**; no merge to `main` was performed.
