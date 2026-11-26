@@ -15,12 +15,12 @@ MySQL is the owner-approved initial database target, **not a claim that its EF C
 - `web` — React + TypeScript frontend
 
 ## Database configuration plan
-- PostgreSQL is the proposed first implementation for the modern rebuild.
-- MySQL must be supported for customers using common Linux/shared-hosting or managed MySQL plans.
-- Microsoft SQL Server must be supported for existing SQL Server deployments and legacy data migration.
-- Configure the provider and connection string through environment-specific configuration/secrets; never commit credentials.
-- Do not promise that a database provider is production-ready until migrations, CRUD behavior, concurrency, transaction behavior, and integration tests pass against that actual database engine.
-- MongoDB is not in the initial relational-provider scope; reconsider it only if a concrete use case justifies a separate data model and adapter.
+- **MySQL is the sole owner-approved initial database target.**
+- PostgreSQL, SQL Server and MongoDB are not approved implementation targets for this rebuild. Do not add provider packages, migrations or support claims for them without a separate owner decision.
+- No legacy database/sample-record migration is planned; create a fresh schema and controlled development seed data.
+- The selected EF Core 10 + MySQL provider must pass the Phase 3 compatibility spike before database-backed feature implementation is accepted. Verify supported .NET/EF versions, design-time and runtime connectivity, migrations, transactions, indexes, concurrency and representative critical queries in an isolated disposable database.
+- Configure provider and connection string through environment-specific configuration/secrets; never commit credentials.
+- Do not claim MySQL production readiness until provider-specific migrations and integration tests pass against MySQL.
 
 ## File-storage configuration plan
 Expose a storage provider setting with these modes:
