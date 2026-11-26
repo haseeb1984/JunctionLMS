@@ -1,12 +1,12 @@
 # Junction LMS — Audit Progress & Action-Level Coverage Matrix
 
-**As of:** 2026-10-25  
+**Last reconciled:** 2026-11-26  
 **Branch:** `work/legacy-mysql-local-setup`  
 **Purpose:** A truthful coverage ledger; source-file review is not the same as action-level verification.
 
 ## Progress percentage (estimate, not certification)
 
-Overall audit completion is currently estimated at **44%** using the explicit weighted model below. This is a project-management estimate, not a vulnerability score or proof of safety.
+The **44%** figure below is a historical estimate from 2026-10-25. It is not a current completion measure and must not be used as today's progress without a fresh evidence-based recalculation.
 
 | Workstream | Weight | Estimated completion | Weighted contribution |
 |---|---:|---:|---:|
@@ -15,7 +15,7 @@ Overall audit completion is currently estimated at **44%** using the explicit we
 | Build, database execution, integration/security and recovery verification | 30% | 0% | 0% |
 | **Total** | **100%** |  | **43.75% (rounded to 44%)** |
 
-Current baseline: **44% complete; 56% remains**. This is a weighted planning estimate, not a vulnerability score or assurance claim. Keep this single baseline consistent until documented evidence changes. Runtime verification is 0% because no build, DB migration, app runtime, integration/security or restore test has been executed.
+Historical baseline only: **44% as of 2026-10-25**. Current weighted completion: **NOT RECALCULATED**. Runtime verification remains **NOT RUN** based on the work recorded in this audit; no build, DB migration, app runtime, integration/security or restore test is evidenced.
 
 ## Focused high-risk Razor view review (2026-10-25)
 
@@ -48,7 +48,7 @@ Completed static full-file review of 12 files: `Env.cs`, `ModalDialogExtensions.
 
 ## Owner clarification — audit/documentation only
 
-The owner has approved the fresh rebuild direction. Phase 0 remains discovery/governance work: do not start feature implementation or database migrations until the Phase 0 exit gate is complete. Documentation and source-audit work continues.
+The owner has approved the fresh rebuild direction. Phase 0 remains discovery/governance work: do not start feature implementation or database migrations until the Phase 0 exit gate is complete. Continue all work on the single approved working branch `work/legacy-mysql-local-setup`; after a phase's full exit gate and evidence-backed sign-off, merge that phase into `main`, then continue the next phase on this same working branch. Do not create additional phase/feature branches. Documentation and source-audit work continues.
 
 During the previous turn, tenant-context and module-entitlement source files were added under `modern/api/JunctionLms.Api/Tenancy/` and `Modules/`, and `Program.cs` was changed. These changes were made prematurely relative to the clarified phase. Treat them as **unverified, unapproved implementation artifacts**, not owner-approved architecture and not evidence of working authentication, tenant isolation, or module allocation. Document their paths and limitations; do not extend them or silently present them as production-ready. No build or tests were run.
 
