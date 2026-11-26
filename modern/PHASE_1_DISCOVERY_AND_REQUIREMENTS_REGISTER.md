@@ -533,3 +533,8 @@ The actual controller paths have been resolved by listing the repository directo
 - The sampled grid actions commonly materialize full tables using `ToArray()` before projecting string-array JSON. Create/edit actions commonly bind ORM entities directly and may return exception messages. Modern endpoints require pagination, request DTO allowlists, tenant-scoped queries, server-side relationship validation and non-sensitive error responses.
 
 **Evidence boundary:** these are static source observations. No routes were invoked, no HTTP authorization tests were run, no email was sent, no file upload was executed, and no database was connected. Continue route-to-role-to-module-to-tenant mapping before assigning exposure or exploitability conclusions.
+
+
+## Governance clarification — single working branch and phase merge policy (2026-11-26)
+
+The owner’s explicit operating instruction is the controlling branch workflow: maintain exactly one working branch, `work/legacy-mysql-local-setup`, in addition to `main`. All phases continue on this same working branch; do not create separate phase/feature branches. A phase may be merged into `main` only after its complete exit gate is evidenced and the owner’s phase sign-off is obtained; then continue the next phase on the same working branch. No force-push/history rewrite, and no deletion or merge of historic branches without explicit approval. This clarifies DEC-014: no merge occurs before the applicable phase gate and owner sign-off.
