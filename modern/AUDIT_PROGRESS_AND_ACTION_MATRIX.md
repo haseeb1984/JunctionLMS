@@ -1321,3 +1321,37 @@ The checked-in `database/mysql/01-create-schema.sql` header describes a generate
 - Define owner XOR, tenant consistency, archival, immutable financial/academic history, and approved retention rules as requirement-level decisions before implementation.
 
 **Status:** static evidence documented; exhaustive relationship/schema reconciliation and runtime checks remain open. No application code, database, build, tests, phase closure or merge changed.
+
+
+## EF6 mapping inventory, MySQL FK reconciliation and upload-link follow-up (2026-11-26)
+
+### Mapping inventory and relationship comparison
+
+- Re-read `SeekerGateway.DataAccess/SeekerGateway.DataAccess.csproj` on `work/legacy-mysql-local-setup`. It registers **61** files under `Maping/*Map.cs`; all 61 registered mapping files were individually fetched for this pass. The project file blob SHA is `f5b3718afe8678f50de68a91c13b54e77cf1c6e1`.
+- The checked-in `database/mysql/01-create-schema.sql` is 889 lines and declares **61 CREATE TABLE** statements and **91 FOREIGN KEY** statements. Blob SHA remains `8c1a077959c788c444bbc388bc70e8421687ad24`.
+- A first-pass extraction of the 61 mapping files captured **88 explicit HasRequired/HasOptional foreign-key declarations**. This leaves a **3-declaration reconciliation gap** against the 91 SQL foreign keys. The extraction is not a proof that the three are absent from EF configuration; relationship patterns outside the extracted syntax and mapping conventions still need manual review. Do not call this a confirmed schema defect.
+- The 18 SQL foreign keys marked `ON DELETE CASCADE` correspond in count to the explicit `WillCascadeOnDelete(true)` declarations identified in the mappings reviewed in this pass. This count-level match is not a complete FK-by-FK semantic comparison.
+- Mapping table names, every FK principal/dependent column, required/optional nullability, unique constraints, indexes, defaults and generated provider SQL have **not** yet been exhaustively reconciled. No MySQL catalog introspection or migration execution was performed.
+- Confirmed high-impact cascade relationships from mappings and matching SQL declarations include:
+  - Class -> Section, Subject, ClassRoutine, Assignment and Syllabus (multiple class-owned academic records).
+  - ExamTerm -> ExamMark, ExamSchedule, ExamAttendance and ExamSuggestion.
+  - SalaryGrade -> SalaryPayment.
+  - TransportRoute -> TransportMember; HostelRoom -> HostelMember.
+  - Role -> RoleUser/MenuPermission and User -> RoleUser; Student -> StudentAttendance; User -> UserAttendance.
+- These are schema/mapping declarations, not evidence that a live database currently has the same constraints. Fresh modern design should preserve historical academic/financial records through archive/close/version workflows rather than relying on destructive parent deletion.
+
+### Legacy upload links and static-file serving
+
+- A repository search for `/Uploads/` found direct Razor image references and DataTables-generated image URLs across User, Student, Guardian, News, Event, Syllabus, Assignment, CertificateType, ExamSuggestion, LibraryBook, AppSetting, MyDocument and EmailAttachment views. This confirms the UI references files under a web-root-relative upload path; it does **not** establish whether IIS authorization or filesystem ACLs permit anonymous access.
+- The 13 controller upload call sites previously inventoried all pass `Server.MapPath("~/Uploads")` to the compiled `MicrosoftHelper.MSHelper.StarkFileUploaderCSharp` helper. The helper implementation is unavailable as first-party source; extension, MIME/signature, size, filename, overwrite and malware guarantees remain unknown.
+- `SeekerGateway/Web.config` blob SHA `2ac37e30891ab41bcbe26abcb29a7b378e3e8bc1` has a `staticContent` block and extensionless MVC handler configuration. The inspected lines contain no explicit `Uploads`-specific authorization or handler rule. This limited inspection does not prove the effective IIS authorization configuration or server-level rules.
+- Targeted source searches for `return File`, `FileResult`, `FilePathResult` and `FileStreamResult` did not establish a dedicated authenticated download controller. Search-index coverage is not exhaustive; route/configuration and all view-generated links still require a path-level pass.
+- Modern acceptance remains: private storage outside public web root, opaque storage keys, strict content/size/type validation, server-derived metadata, tenant/resource/actor authorization on every download, and explicit public-vs-private media classification.
+
+### Reconciliation outcome and remaining work
+
+- Inventory count: 61/61 EF mapping files registered and fetched; 61 SQL tables; 91 SQL FK declarations.
+- Relationship reconciliation: **OPEN** — 88 explicit mapping FK declarations extracted; three SQL declarations remain to reconcile, plus full column/nullability/index/unique/default comparison.
+- Cascade review: high-risk cascade paths documented; no runtime delete test or generated DDL verification.
+- Upload/download review: direct `/Uploads/` UI references confirmed; effective static-file access control and complete download route inventory remain **UNKNOWN / NOT VERIFIED**.
+- No application implementation, database changes, build, automated tests, runtime verification, phase closure or merge occurred in this batch.
