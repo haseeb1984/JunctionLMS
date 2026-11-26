@@ -1613,3 +1613,45 @@ Static review of:
 - Fail-open exception paths and AJAX-header bypass branch: **CONFIRMED IN SOURCE LOGIC**; runtime exploitability and downstream action reachability: **NOT VERIFIED**.
 - Effective IIS/authentication configuration, every controller inheritance/attribute combination, Web API endpoint inventory, tenant isolation and cache behaviour: **NOT VERIFIED**.
 - No build, browser, HTTP, database, runtime or security test run. No application code or database changed. Phase 0/1 remains OPEN.
+
+
+## Claims/session helper, Web API route and identity-context audit (2026-11-26)
+
+### Scope and evidence
+Static review of:
+- `SeekerGateway/Utility/Env.cs` (blob SHA `9d3fb8018cc634a1e619b2633ad48ebaca3f53ee`)
+- `SeekerGateway/Startup.cs` (blob SHA `8e2834ad4739b44534fb3a50fa2696d57aa00cb0`)
+- `SeekerGateway/App_Start/WebApiConfig.cs` (blob SHA `ed24fe45e433efeef6e9a0e4dce967163a7a7dc3`)
+- `SeekerGateway/Controllers/BaseIdentity/AccountController.cs` (blob SHA `5cb28b94f64cbd5be6f095a3393bebd2abf67568`)
+
+### Claims and principal resolution
+- `Env.GetUserInfo` reads `Thread.CurrentPrincipal` as `ClaimsPrincipal`; it returns values only for `ClaimTypes.Name`, `ClaimTypes.Sid` and `ClaimTypes.Role`. Its XML comment advertises company, email, role name, image and theme, but those cases are not implemented and return empty string.
+- `GetUserInfo` and `GetUserRoleOrUsername` use `SingleOrDefault()` over matching claims. Duplicate matching claims can throw; BaseController currently swallows such exceptions in its authorization catch, which compounds the fail-open concern.
+- Account login creates claims from the username, first RoleUser relation's RoleId and user ID, then signs in with the OWIN application cookie. No tenant identifier, membership status, permission version or session revocation/version claim is visible in this legacy claim construction.
+- Login's first RoleUser dereference can fail when no role assignment exists; deterministic multi-role selection is not implemented. The actual OWIN principal restoration on later requests and claim transformation behaviour were not runtime-tested.
+- Several Razor forms populate hidden AddedBy/ModifiedBy/FromUserId/ApprovedBy fields from Env claims. Hidden client-posted audit fields are not trusted evidence: the server must assign actor/audit values from the authenticated principal at command handling time.
+- `GetMenuBarPage` builds HTML by string concatenation from database menu text, icon and URL values, then returns `MvcHtmlString`. This bypasses normal Razor output encoding for those database-backed values. Stored XSS exploitability depends on who can edit those fields and their content; no runtime payload test was run.
+- `GetMenuBarPage` uses a per-user/per-role cache key but queries permission rows with `(RoleId == RoleId && UserId == null) || UserId == userId`; the user-specific side is not visibly constrained to the current role. No tenant predicate is visible. Cache staleness and resulting effective menu contents were not runtime-tested.
+- `Env.Encrypt/Decrypt` use DES with the fixed literal key `ZeroCool` also supplied as IV. DES is obsolete/weak and this construction provides no authenticated encryption. The repository review has not established all call sites or whether sensitive values are currently protected with this helper; treat usage and stored-data impact as **NOT VERIFIED**, not as proof of password storage format.
+
+### Web API surface
+- `WebApiConfig.Register` enables attribute routing and registers the conventional `api/{controller}/{id}` route.
+- `Global.asax` invokes `GlobalConfiguration.Configure(WebApiConfig.Register)`.
+- Repository code search for `ApiController` returned no matches on the indexed default branch; the modern branch-specific file fetches confirmed the WebApiConfig route, but no Web API controller class has yet been located. Search-index coverage is not exhaustive, so the endpoint inventory remains **NOT VERIFIED**.
+- No Web API authentication/authorization filter configuration is visible in the reviewed WebApiConfig file. This does not establish whether any API endpoints exist or are reachable.
+
+### Required modern acceptance
+1. Use framework-supported authenticated principal access; validate issuer, audience, signature, expiry and active account/tenant membership.
+2. Keep tenant membership and platform-vs-tenant role semantics explicit; never infer tenant identity from a client-supplied header, route, hidden field or menu.
+3. Use stable unique claim contracts and safely handle absent/duplicate claims; authorization must deny by default on resolution failure.
+4. Assign CreatedBy/UpdatedBy/ApprovedBy and tenant ownership server-side; remove client authority over audit fields.
+5. Render database-controlled menu content with context-appropriate encoding and allowlisted URLs/icons; never concatenate untrusted values into trusted HTML.
+6. Replace DES helper usage with modern authenticated encryption only where encryption is actually required; use adaptive password hashing for passwords, not reversible encryption. Inventory legacy call sites and data before any migration decision.
+7. Complete API controller/route discovery and apply explicit authentication, endpoint policies, tenant/resource authorization and CSRF strategy appropriate to the authentication mechanism.
+8. Add tests for malformed/duplicate/missing claims, disabled/revoked membership, cross-tenant claim tampering, forged audit fields, stored-XSS payloads, API anonymous access and stale permission caches.
+
+### Status and limitations
+- Env claims helper and HTML/cache/crypto implementation: **STATICALLY INSPECTED**.
+- Web API routing configured: **CONFIRMED IN SOURCE**; actual API controller/endpoint inventory: **NOT VERIFIED**.
+- DES call-site coverage, stored-data impact, OWIN principal lifecycle, claim uniqueness, effective authorization and XSS exploitability: **NOT VERIFIED**.
+- No build, browser, HTTP, database, runtime or security test run. No application code or database changed. Phase 0/1 remains OPEN.
