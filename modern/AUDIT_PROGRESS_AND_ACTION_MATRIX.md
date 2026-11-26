@@ -1355,3 +1355,15 @@ The checked-in `database/mysql/01-create-schema.sql` header describes a generate
 - Cascade review: high-risk cascade paths documented; no runtime delete test or generated DDL verification.
 - Upload/download review: direct `/Uploads/` UI references confirmed; effective static-file access control and complete download route inventory remain **UNKNOWN / NOT VERIFIED**.
 - No application implementation, database changes, build, automated tests, runtime verification, phase closure or merge occurred in this batch.
+
+
+### Correction to first-pass EF relationship count (same audit batch, 2026-11-26)
+
+A follow-up compared the checked-in EF6 initial migration as a separate source of truth:
+
+- `SeekerGateway.DataAccess/Migrations/201805071448126_initial.cs` contains **91** `.ForeignKey(...)` declarations (blob SHA `0ea8f531a3d7b62a908366717d9b8623e56c26b3`).
+- `database/mysql/01-create-schema.sql` contains **91** `FOREIGN KEY` declarations.
+- Therefore the earlier statement that there are only 88 EF relationships and three missing relationships was an **extraction-parser undercount**, not an established three-FK schema gap. It is withdrawn.
+- The migration FK count and generated MySQL schema FK count now match (91 vs 91). Exact per-FK dependent table/column, principal table/column, nullability and delete-action equivalence is still **NOT VERIFIED**; count equality alone is insufficient.
+- A targeted scan found no explicit `CreateIndex`, `CREATE INDEX`, `ADD INDEX`, `UNIQUE KEY` or `UNIQUE INDEX` declarations in the inspected initial migration/schema. Primary-key/index metadata and any provider-generated indexes still need structured comparison.
+- No live MySQL schema introspection, migration execution, build or runtime test was performed.
