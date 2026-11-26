@@ -1689,3 +1689,38 @@ Static review of:
 - Full action-by-action HTTP verb mapping and Razor/AJAX caller reconciliation: **OPEN**.
 - Effective IIS/OWIN authorization, deployed endpoint reachability, AJAX CSRF, tenant/resource access and runtime exploitability: **NOT VERIFIED**.
 - No build, browser, HTTP, database, runtime or automated security tests run. No application code or database changed. Phase 0/1 remains OPEN.
+
+
+## Action-method, HTTP verb and view-caller trace (combined batch, 2026-11-26)
+
+### Source evidence rechecked
+- `App_Start/FilterConfig.cs`: global filter registration adds only `HandleErrorAttribute`.
+- `App_Start/WebApiConfig.cs`: attribute routing enabled; conventional `api/{controller}/{id}` route registered.
+- `Global.asax.cs`: registers Web API, MVC filters/routes, bundles, anti-forgery claim identifier and Unity components.
+- `Controllers/BaseIdentity/BaseController.cs`: Initialize checks identity name; OnActionExecuting derives controller/action and checks cached menu permission entries. Both outer checks contain broad exception swallowing. If a menu URL is not found, the AJAX-request branch does not call the denial redirect. The implementation is therefore not a deny-by-default endpoint authorization policy.
+- `Controllers/BaseIdentity/AccountController.cs`: public action signatures include login GET/POST overloads, register GET/POST overloads, signout and unauthorized. This controller inherits MVC `Controller`, not BaseController.
+- `Views/Shared/_Layout.cshtml`: sign-out is rendered as a GET anchor to `/Account/signout`.
+- Representative business controllers inspected with line-level method signatures: Student, Invoice and ExamMark.
+
+### Action and request-method observations
+- Representative Student, Invoice and ExamMark controllers expose Index, GetGrid, Details, Create, Edit, Delete, DeleteConfirmed and MultiViewIndex actions, plus module-specific child-grid endpoints.
+- Create/Edit/DeleteConfirmed mutation overloads carry `[HttpPost]` and `[ValidateAntiForgeryToken]` in the inspected examples. Their GET form/display counterparts are unannotated GET-style overloads.
+- Read actions and JSON grids are commonly unannotated MVC actions. Student.GetGrid returns JSON with `JsonRequestBehavior.AllowGet`; its projection includes Student.Password. Invoice and ExamMark grids materialize full DbSets before projection; no paging/tenant predicates are visible in these inspected methods.
+- Student child-grid endpoints accept a caller-supplied student ID and query related rows. The earlier parent-child audit found no visible tenant or guardian/actor ownership check in those methods.
+- The route config uses conventional MVC routing (previously inspected `{controller}/{action}/{id}`) and the conventional Web API route. Attribute route registration alone does not mean API controllers exist.
+- No explicit `[Authorize]` attribute was found in the 65-controller scan. Global MVC filters do not add an authorization filter.
+
+### Findings / modern acceptance criteria
+1. Every modern endpoint must declare its HTTP method explicitly; mutations must not be reachable through GET.
+2. Enforce authentication and authorization through endpoint/resource policies, not menu presence, UI visibility, or AJAX headers.
+3. Resolve tenant and actor from trusted server-side identity; scope parent and child resources before querying or mutating.
+4. Replace full-table materialization with tenant-scoped, bounded pagination and credential-free DTO projections.
+5. Sign-out must be POST with CSRF protection. Verify all cookie-authenticated mutations, including multipart/AJAX requests, with actual integration tests.
+6. Maintain explicit action → route → HTTP verb → policy → tenant/resource rule → DTO/data classification → negative test traceability.
+7. API route configuration is not proof of a live API surface. Confirm endpoint assemblies/controllers and deployed route table before declaring the API inventory closed.
+
+### Status and limitations
+- Combined action-method trace: **COMPLETE FOR THE REPRESENTATIVE ACCOUNT, STUDENT, INVOICE AND EXAM-MARK FLOWS LISTED ABOVE**.
+- All-65 action-by-action method and caller matrix: **OPEN**; the previous 65-file attribute scan was class/attribute inventory, not a full action matrix.
+- AJAX token propagation, effective IIS/OWIN filters, deployed route reachability, anonymous access, tenant/resource authorization and runtime exploitability: **NOT VERIFIED**.
+- No build, browser, HTTP, database or runtime tests run. No app code/database changed. Phase 0/1 remains OPEN.
