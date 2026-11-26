@@ -6,6 +6,14 @@
 **Database target:** MySQL (provider/runtime support must pass the Phase 3 compatibility gate)  
 **Phase policy:** Strictly sequential; one phase at a time. No phase closes without implementation (where applicable), consolidated testing, audit, gap fixing, documentation, evidence and sign-off.
 
+## Owner continuity clarification — 2026-11-27
+
+The owner has clarified that the comprehensive legacy-project review/audit and the writing of the new requirements were completed before requesting the rebuild. Do not restart the legacy audit or repeat already completed requirements work merely because older status text below says discovery is incomplete. Treat the previously completed review and requirements as the project baseline.
+
+The current repository still contains historical/static evidence registers with incomplete or stale status labels. Reconcile those records against the existing approved requirements only where a specific contradiction or missing implementation-critical decision blocks progress. Do not represent static source checks as runtime verification. The next active engineering task is the Phase 3 technology compatibility spike (SDK/runtime, React toolchain, EF Core 10 + MySQL provider, isolated DB/migration and hosting profile). Any unresolved technical gate must be tested narrowly; it is not a reason to repeat the full legacy audit.
+
+This clarification records the owner's stated project history and direction; it does not claim that builds, migrations, runtime tests or modern application features have already passed.
+
 ## Mission
 
 Build Junction LMS as a new, secure, maintainable, multi-tenant school platform. The purchased legacy application is a **reference system** for discovering and preserving verified workflows and business rules; it is not the application runtime to incrementally modernize. Build a fresh schema. Do not migrate the legacy sample/demo database or its credentials.
@@ -247,7 +255,8 @@ Only after the current phase is 100% complete, audited, verified and signed off 
 
 ## Current status
 
-- Phase 0: IN PROGRESS — owner-approved architecture direction is being reconciled into canonical project documentation.
-- Phase 1: NOT STARTED as a formal phase; discovery evidence already exists but completeness and traceability remain open.
-- Application implementation: NOT STARTED under this approved roadmap.
-- Build, new database migrations, runtime and end-to-end verification for the modern rebuild: NOT RUN.
+- Phase 0: GOVERNANCE BASELINE RECORDED; reconcile only remaining documentation conflicts, do not restart discovery.
+- Phase 1 and Phase 2: OWNER-ATTESTED AS COMPLETED BEFORE THE REBUILD REQUEST; use existing audit and requirements as baseline. Targeted evidence reconciliation only where a concrete blocker exists.
+- Active next task: Phase 3 technology compatibility spike; no repeated full legacy review.
+- Modern application implementation: not yet started under this roadmap.
+- Modern build, isolated database migrations, runtime and end-to-end verification: NOT RUN.
