@@ -1655,3 +1655,37 @@ Static review of:
 - Web API routing configured: **CONFIRMED IN SOURCE**; actual API controller/endpoint inventory: **NOT VERIFIED**.
 - DES call-site coverage, stored-data impact, OWIN principal lifecycle, claim uniqueness, effective authorization and XSS exploitability: **NOT VERIFIED**.
 - No build, browser, HTTP, database, runtime or security test run. No application code or database changed. Phase 0/1 remains OPEN.
+
+
+## Controller inheritance and HTTP/authorization attribute inventory (2026-11-26)
+
+### Scope and method
+- Re-read the controller Compile entries in `SeekerGateway/SeekerGateway.csproj` on `work/legacy-mysql-local-setup`: **65 controller source entries**.
+- Fetched and statically inspected all 65 corresponding controller files in five batches. This is a source-level inventory of class inheritance and visible attributes, not a runtime route map.
+- Representative cross-cutting files rechecked: `App_Start/FilterConfig.cs`, `App_Start/WebApiConfig.cs`, `Global.asax.cs`, and the project file.
+
+### Inventory results
+- **62 of 65** controller source entries inherit `BaseController`.
+- The three exceptions are:
+  - `BaseIdentity/AccountController.cs` → `Controller`
+  - `BaseIdentity/LayoutController.cs` → `Controller`
+  - `BaseIdentity/BaseController.cs` → `Controller` (the base class itself)
+- Across the 65 fetched controller files, the attribute scan found **no visible `[Authorize]` or `[AllowAnonymous]` attributes**.
+- The Web API route configuration enables attribute routing and the conventional `api/{controller}/{id}` route. No fetched controller class was an `ApiController`; this inventory is consistent with no Web API controller among the 65 MVC project Compile entries. It does not rule out dynamically loaded/other assemblies or endpoints outside this project.
+- The CRUD-style controllers commonly show paired `[HttpPost]` and `[ValidateAntiForgeryToken]` attributes for create/edit/delete and related POST handlers. The scan does not establish complete CSRF protection for AJAX requests because the helper is a compiled dependency and browser/network behaviour has not been tested.
+- Explicit `[HttpGet]` attributes were not found in the scanned attribute set. Many read actions therefore rely on MVC's default action selection; exact verb acceptance must be established from each method signature and route/action map rather than inferred from this attribute scan.
+- This scan found no explicit endpoint-level authorization attributes. BaseController's menu/CRUD check is inherited application code, but prior source review identified fail-open exception handling and an AJAX-header branch that does not deny missing-menu-permission requests. AccountController and LayoutController do not inherit that code.
+
+### Security interpretation
+1. Do not treat the 62/65 BaseController inheritance ratio as proof that those actions are protected. The inherited authorization implementation is not a robust endpoint policy and has identified fail-open branches.
+2. AccountController's login/register/signout actions and LayoutController actions are outside BaseController initialization/action checks. Their effective exposure still depends on IIS, middleware and action behaviour, which was not tested.
+3. The absence of visible `[Authorize]` attributes means this source set has no explicit declarative MVC authorization boundary. Do not claim every route is anonymously reachable; that requires HTTP tests against a configured deployment.
+4. Anti-forgery attributes on sampled POST actions are useful evidence but do not authorize the actor, enforce tenant/resource ownership, or prove AJAX token propagation.
+5. Build a definitive action matrix from every public action method: route, verb, inherited filters, CSRF, actor policy, tenant scope, resource ownership, module entitlement, data sensitivity and negative test. Modern implementation must use explicit policies and deny-by-default resource authorization.
+
+### Status and limitations
+- Controller source inventory: **65/65 fetched and statically scanned**.
+- Inheritance counts and visible authorization attribute scan: **COMPLETE FOR THE 65 PROJECT COMPILE ENTRIES**.
+- Full action-by-action HTTP verb mapping and Razor/AJAX caller reconciliation: **OPEN**.
+- Effective IIS/OWIN authorization, deployed endpoint reachability, AJAX CSRF, tenant/resource access and runtime exploitability: **NOT VERIFIED**.
+- No build, browser, HTTP, database, runtime or automated security tests run. No application code or database changed. Phase 0/1 remains OPEN.
