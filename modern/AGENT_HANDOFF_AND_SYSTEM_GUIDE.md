@@ -2,6 +2,15 @@
 
 **Purpose:** Single starting point for any future engineer or AI agent. Read this file first, then the linked evidence documents before touching code. It records what is known, what is only suspected, what is decided, and what must happen next so discovery is not restarted from zero.
 
+## Owner continuity instruction — 2026-11-27
+
+The owner confirms that the comprehensive legacy-project review/audit and the writing of the new requirements were completed before the current rebuild request. **Do not restart the legacy review or re-run requirements discovery from zero.** Use the existing audit documents and approved requirements as the baseline. Investigate only a specific unresolved contradiction or implementation-critical gap.
+
+Older status entries in this handoff and linked historical audit reports are snapshots from earlier dates. Where they say Phase 0/1 is open or discovery is incomplete, read them as historical evidence status, not an instruction to repeat the entire audit. The current roadmap records the owner's clarification and identifies Phase 3 technology compatibility as the next engineering gate.
+
+The fresh rebuild direction remains React + TypeScript, ASP.NET Core targeting .NET 10, and MySQL as the sole approved initial database target. PostgreSQL/SQL Server/MongoDB support and legacy sample-data migration are not approved. The compatibility spike is still required; no SDK/runtime, provider, migration, build or end-to-end result may be claimed until actually run. Continue on the single working branch `work/legacy-mysql-local-setup`; do not create another branch.
+
+
 **Repository:** `haseeb1984/JunctionLMS`  
 **Single working branch:** `work/legacy-mysql-local-setup`  
 **Branch policy:** all phases use this branch; do not create phase/feature/documentation branches.  
