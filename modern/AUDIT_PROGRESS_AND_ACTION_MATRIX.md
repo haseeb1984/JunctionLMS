@@ -1392,3 +1392,38 @@ A structured, source-to-source comparison was performed between:
 - The parser covers the migration's CreateTable/ForeignKey/Index patterns and SQL CREATE TABLE/ALTER TABLE FK patterns. Provider-generated DDL, collation/charset semantics, signedness, default expressions, temporal precision, generated columns, storage engine behaviour and actual MySQL catalog indexes were not runtime-verified.
 - No MySQL server/catalog query, schema import, migration execution, build or application test was run.
 - Outcome: **initial structural table/column/FK/nullability/string-length/decimal/cascade comparison PASS (static only)**; live-provider/runtime compatibility remains **NOT VERIFIED**.
+
+
+## Upload/static-file exposure and IIS configuration trace (2026-11-26)
+
+### Evidence reviewed
+
+- `SeekerGateway/Web.config` (blob SHA `2ac37e30891ab41bcbe26abcb29a7b378e3e8bc1`):
+  - `system.web` sets `customErrors mode="Off"`, `compilation debug="true"`, and `trust level="Full"`.
+  - No `<authorization>` rule, `<location path="Uploads">` block, Uploads-specific handler, or Uploads-specific request-filtering rule appears in this application config.
+  - `system.webServer` defines extensionless MVC routing and a font MIME mapping; it does not establish a private-file endpoint.
+- `.vs/config/applicationhost.config` (blob SHA `b42acf3b30ef26c3e294734c6f8e82327f1e384d`):
+  - This is a local IIS Express configuration containing machine-specific site physical paths and local bindings.
+  - Its server-level configuration includes anonymous authentication enabled and an allow-all authorization entry. This is local development configuration evidence only; it does not prove production IIS configuration or effective authorization for the deployed application.
+  - Directory browsing is configured disabled in this checked-in IIS Express file. This does not prevent direct requests to known static file paths.
+- `.gitignore` (blob SHA `1bc915c5cb7185a9438de28a7b1a7dfe8c01ee7f`): no explicit `Uploads/` ignore rule was found. This is a repository hygiene gap to resolve in the rebuild; it does not prove uploaded files are currently tracked.
+- Representative detail views render stored file names directly under `~/Uploads/`:
+  - `Views/MyDocument/Details.cshtml` (blob SHA `48f510c7c93fa601d72e6da009c914a13fe6cb8e`)
+  - `Views/Assignment/Details.cshtml` (blob SHA `51e8312064149d9ff407331861aa1656d0b21c63`)
+  - `Views/EmailAttachment/Details.cshtml` (blob SHA `ba6f5ea27da0bf60de7d5d638abb43dfa4a98116`)
+  - Earlier inventory identified the same shared public-path pattern for profile images, news/events, syllabus/assignment files, certificates, exam suggestions, library covers, tenant logo/settings and document/email attachments.
+- Targeted repository searches for `return File(`, `FileResult`, `FilePathResult` and `FileStreamResult` returned no indexed matches. Search index coverage is not exhaustive; this is not proof that no download action exists.
+- The upload helper implementation remains in a compiled third-party `MicrosoftHelper` dependency. Its actual extension/MIME/content-signature checks, size limits, filename randomization, overwrite behaviour, path traversal resistance, malware scanning and error handling remain UNKNOWN / NOT VERIFIED.
+
+### Security interpretation
+
+- The source demonstrates shared `~/Uploads/` URL construction and direct static-image rendering. It does **not** establish whether those files are publicly retrievable in a deployed environment, because effective IIS configuration, physical folder ACLs, authentication inheritance and runtime requests have not been tested.
+- For student records, guardian data, employee documents and email attachments, public static hosting is not an acceptable target design. The modern rebuild must store private objects outside the web root (or in private object storage), issue opaque file IDs, and authorize every read against tenant + resource ownership + actor permissions. Publicly cacheable assets (if any) must be explicitly classified and separated from private records.
+- Rebuild upload acceptance criteria: allowlisted extensions and content types; inspect file signatures; enforce per-type size limits; generate server-side opaque names; prevent executable content from being served; malware scanning where supported; audit upload/download/delete; enforce tenant/resource access on every operation; safe retention/deletion and backup policy.
+- Add explicit ignore rules for local uploaded files and keep only safe, synthetic fixtures in version control. Do not add production uploads or personal records to the repository.
+
+### Status
+
+- Static source/config inspection: **COMPLETED for the files listed above**.
+- Effective IIS authorization, anonymous direct-file request, ACLs, upload-helper internals, malware controls, upload limits and authenticated download flows: **NOT VERIFIED**.
+- No file upload, download, IIS runtime, browser, deployment or security test was run. No files, database or hosting configuration were changed.
