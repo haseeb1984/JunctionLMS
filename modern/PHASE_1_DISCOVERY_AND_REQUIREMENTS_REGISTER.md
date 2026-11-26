@@ -663,3 +663,35 @@ All nine sampled list views configure browser-side DataTables buttons for Excel,
 - Direct `/Uploads/` references in seven sampled grids plus shared layout: **CONFIRMED**.
 - All list views, every JavaScript callback, all download endpoints and effective static-file authorization: **OPEN / NOT VERIFIED**.
 - No runtime/browser/HTTP/upload/download tests, build or database operations were performed. Phase 1 remains **IN PROGRESS**.
+
+## 14. Razor composition, nested-grid and client interaction trace (2026-11-27)
+
+**Scope and evidence:** Static source inspection on `work/legacy-mysql-local-setup`. This batch fetched the branch versions of `Views/Role/MultiViewIndex.cshtml` (blob `5ed77e37d6881cb814ed1f83ea1237b29230b258`), `Views/Student/MultiViewIndex.cshtml` (`4aa463f01886d0b664183a4c18f9b6334ac655dc`), `Views/Guardian/MultiViewIndex.cshtml` (`ed4be3f15e9bfa3edf50edd50f26aacc634295b7`), `Views/Visitor/MultiViewIndex.cshtml` (`0c9c630673c12db46a9d99ed319c56eb2e23c827`), `Views/Hostel/MultiViewIndex.cshtml` (`dc60250ad96d7ad02e142a82bb983fcbf5ddad8e`), `Views/EmailMember/MultiViewIndex.cshtml` (`67fa4c7225e41cf3e32cdcca248993bcc45fa1f6`), `Views/Home/Index.cshtml` (`0f61031ca9295c212f65518ea2d2da3f005387bc`), shared layout and shared header script files. Search results are used as discovery leads only; all cited view files above were fetched from the working branch.
+
+### Confirmed UI-to-endpoint relationships
+- Role multi-view contains seven nested grids: RoleUser, MenuPermission, User, Guardian, Student, Notice and Event, each calling a dedicated `GetGrid`-style action with `ViewBag.IsWorking` appended to the URL. Its create links load RoleUser, MenuPermission, User, Guardian, Student, Notice and Event forms through the custom `StarkAjaxLink` helper.
+- Student multi-view contains nine nested grids: StudentAttendance, ExamAttendance, ExamMark, Promotion, LibraryMember, TransportMember, HostelMember, MyDocument and Invoice. Each URL passes the current student route value; related create links use `StarkAjaxLink`. Student form also uses AJAX dropdown-create helpers for Guardian, Role, Gender, Classes and Section.
+- Guardian multi-view contains a Student child grid with the current guardian route value and an AJAX create link for Student; its dropdown-create helper is used for GuardianRelation and Role.
+- Hostel multi-view exposes a HostelRoom child tab; sampled Visitor and EmailMember multi-views have no additional child-grid tab.
+- These are UI route relationships only. They do not prove server-side ownership, tenant scoping, or authorization of parent/child records; previous controller audit recorded those as open risks.
+
+### Shared UI and JavaScript findings
+- Sampled multi-view pages invoke `Layout/DTMultiViewOtherCssJs`; the shared layout invokes `Layout/HeaderCssJs`. This confirms shared script injection points, not the helper's implementation.
+- `Views/Layout/HeaderCssJs.cshtml` installs global jQuery `ajaxSetup` callbacks that only show/hide the loader. No anti-forgery header injection is visible in that shared setup. The custom AJAX form/link/dropdown helpers are compiled in `MicrosoftHelper.dll`; multipart encoding, anti-forgery token transport, response parsing and failure behavior remain unknown.
+- `Views/Home/Index.cshtml` contains an app-authored `BindLastRegister(days)` function that POSTs `lastDay` to `/Home/LineChart`. This is a distinct dashboard data endpoint and must be included in API authorization, tenant-scoping, bounded aggregation and privacy review.
+- Searches for `$(document).ready`, `$.ajax(`, `XMLHttpRequest`, and custom AJAX helper call sites also returned vendor-library matches (jQuery, CKEditor, FullCalendar, unobtrusive AJAX and validation libraries). Those vendor hits are not evidence of app-owned business workflows. No complete app-owned JavaScript asset inventory has yet been established; inline Razor scripts and helper-generated behavior remain part of the surface.
+
+### Upload-form cross-reference and limitations
+- Targeted search for `type="file"` confirms browser upload controls in the Create/Edit views for User (profile picture and resume), Student and Guardian (profile picture), News and Event (image), Syllabus, Assignment, CertificateType, ExamSuggestion, LibraryBook (cover), MyDocument and EmailAttachment. The earlier controller/helper audit links these fields to `StarkFileUploaderCSharp` writing into `~/Uploads`; AppSetting logo and any additional upload entry points still require a complete branch-specific view/controller cross-reference.
+- Several Edit forms retain existing filenames through hidden `HideImage*` fields. Treat these as untrusted client input; modern update commands must preserve or replace stored object references server-side and must never accept a client-supplied storage path as authority.
+- Search for `@Html.Partial` and `RenderPartial` returned no indexed results. This is not proof that partial rendering is absent: search indexing and generated/helper-driven composition may omit matches. A repository-tree-backed complete `Views/**` enumeration is still outstanding.
+
+### Modern rebuild acceptance requirements
+1. Replace custom compiled AJAX helpers with explicit typed client/API contracts; make anti-forgery/CSRF behavior explicit where cookie authentication is used, and expose consistent validation/error/loading states.
+2. Every nested-grid request must derive tenant and actor from authenticated server context, verify parent-child ownership before querying, apply module/resource policy before data access, and enforce paging, sorting and field allow-lists. Never trust route IDs as authorization.
+3. Dashboard aggregates and exports must enforce the same tenant, role, module and data-visibility policies as the underlying records, with bounded queries and audit events where sensitive.
+4. Upload endpoints must validate authorization, size, extension and content signature; generate opaque server-side object keys; store private documents outside public web roots; scan/inspect where appropriate; and serve downloads/previews only through authorization-checked handlers. Public logos/marketing assets must be deliberately separated from private student/guardian/staff documents.
+5. Remove hidden filename/path authority and audit-field overposting; preserve existing objects only by resolving a server-owned record after authorization.
+6. Build and maintain a complete view/partial/component-to-endpoint matrix from a repository-tree inventory, including app-owned JavaScript, AJAX helpers, nested grids, dashboard widgets and all upload forms.
+
+**Verification status:** Static inspection only. No browser, HTTP, upload, download, anti-forgery, tenant-isolation or negative-authorization tests were run. No build/runtime/database operations were performed. Phase 1 remains IN PROGRESS; this batch does not authorize Phase 2, implementation, merge or deployment.
