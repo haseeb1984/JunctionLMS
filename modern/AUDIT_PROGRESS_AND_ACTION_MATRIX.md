@@ -1724,3 +1724,36 @@ Static review of:
 - All-65 action-by-action method and caller matrix: **OPEN**; the previous 65-file attribute scan was class/attribute inventory, not a full action matrix.
 - AJAX token propagation, effective IIS/OWIN filters, deployed route reachability, anonymous access, tenant/resource authorization and runtime exploitability: **NOT VERIFIED**.
 - No build, browser, HTTP, database or runtime tests run. No app code/database changed. Phase 0/1 remains OPEN.
+
+
+## Razor/AJAX caller and upload integration trace (combined batch, 2026-11-26)
+
+### Direct source evidence
+- `Views/Layout/HeaderCssJs.cshtml` configures global jQuery `ajaxSetup` only to show/hide the loader. No anti-forgery header or token injection is visible in this shared setup.
+- Representative Student and Invoice Create views include `@Html.AntiForgeryToken()`, use multipart `Html.BeginForm`, and invoke `@Html.StarkAjaxFormSubmiter(...)`. Student MultiViewIndex also includes an anti-forgery token and the same helper.
+- Representative controller mutation overloads use `[ValidateAntiForgeryToken]`. The helper implementation is in the referenced compiled `MicrosoftHelper.dll`; its request serialization, multipart transport, token inclusion and error handling are not available from the inspected source.
+- `Views/Student/MultiViewIndex.cshtml` binds Student.Password, RoleId and caller-editable hidden AddedBy/DateAdded/ModifiedBy/DateModified fields. The corresponding Student grid projection includes Password. This confirms a concrete sensitive-field UI/DTO exposure and audit-field overposting surface in the inspected flow.
+- `Views/Shared/_Layout.cshtml` renders configurable SchoolName and Footer through `Html.Raw`. Whether only trusted administrators can set these values, and whether they are sanitized on write, is not established by this view inspection.
+- The same shared layout directly references uploaded logo files under `~/Uploads`; earlier source inventory found multiple modules save user-provided files into that shared web-root directory.
+- Student MultiViewIndex links multiple related grids using a route ID from `ViewBag.IsWorking`. Corresponding controller methods query by supplied parent ID. This is a UI relationship, not proof of server-side parent ownership or tenant isolation.
+
+### Confirmed vs unknown
+- Confirmed: server-rendered forms contain anti-forgery tokens in the inspected samples; sampled mutation actions validate them; shared AJAX setup itself does not add a token header.
+- Unknown: whether the compiled AJAX helper serializes the hidden token correctly for standard and multipart requests; whether all forms use the same helper; effective CSRF protection on deployed endpoints. Do not label AJAX CSRF as either exploitable or verified until helper behavior and an HTTP integration test are available.
+- Confirmed: Student edit UI accepts role/password and client-supplied audit fields; server-side allow-listing and authorization are not visible in the inspected action.
+- Confirmed: `Html.Raw` is used for configurable SchoolName/Footer; exploitability depends on write permissions and sanitization, neither established here.
+- Confirmed: upload destinations are shared `~/Uploads`; helper's extension/content/size/random-name/path validation is unknown because implementation is in a compiled dependency.
+- No upload abuse, CSRF, stored-XSS, authorization or HTTP tests were executed.
+
+### Modern acceptance criteria
+1. Use framework-native antiforgery support on every cookie-authenticated state change; cover fetch/AJAX and multipart uploads with integration tests.
+2. Replace entity-bound forms with purpose-built request DTOs and explicit allow-lists; derive tenant, actor, role and audit timestamps server-side.
+3. Never return credential hashes/secrets in list/detail DTOs or render password fields in administrative grids.
+4. Encode configurable text by default; allow sanitized, policy-controlled rich text only where explicitly required.
+5. Store uploads outside the public web root or behind authorized download endpoints; validate extension, content signature, size, ownership, malware status and generated storage key.
+6. Test parent-child ownership and tenant isolation server-side; never trust a route ID or hidden field as authorization.
+
+### Status
+- Representative Razor/AJAX caller trace: **COMPLETE FOR STUDENT, INVOICE AND SHARED LAYOUT SAMPLES**.
+- All views/helper call paths: **OPEN**; compiled helper internals and complete view inventory remain unverified.
+- Runtime/HTTP/browser tests: **NOT RUN**. Phase 0/1 remains OPEN; no application code or database changed.
