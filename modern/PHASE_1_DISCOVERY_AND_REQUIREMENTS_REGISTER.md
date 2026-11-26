@@ -626,3 +626,40 @@ This section consolidates the source inventory and focused reviews recorded abov
 - Compiled helper API names: **CONFIRMED FROM XML DOCUMENTATION**; helper implementation, call sites and provider behavior: **UNKNOWN / NOT VERIFIED**.
 - Background-job and messaging integration searches: **NO INDEXED MATCHES**; absence is not proven.
 - No build, runtime, HTTP, browser, database, upload/download or provider tests were run. No application code or database was changed. Phase 1 remains **IN PROGRESS**; no merge to `main` was performed.
+
+
+## View-level grid, export and public-upload reference sweep (2026-11-27)
+
+### Sampled first-party list views rechecked on the working branch
+The following Razor list views were fetched directly from `work/legacy-mysql-local-setup` and their script/configuration references inspected:
+- `Views/Student/Index.cshtml` → `/Student/GetGrid`
+- `Views/Guardian/Index.cshtml` → `/Guardian/GetGrid`
+- `Views/User/Index.cshtml` → `/User/GetGrid/Admin`
+- `Views/Role/Index.cshtml` → `/Role/GetGrid`
+- `Views/EmailMessage/Index.cshtml` → `/EmailMessage/GetGrid`
+- `Views/MyDocument/Index.cshtml` → `/MyDocument/GetGrid`
+- `Views/LibraryBook/Index.cshtml` → `/LibraryBook/GetGrid`
+- `Views/Assignment/Index.cshtml` → `/Assignment/GetGrid`
+- `Views/EmailAttachment/Index.cshtml` → `/EmailAttachment/GetGrid`
+
+All nine sampled list views configure browser-side DataTables buttons for Excel, CSV, PDF and Print; the Student, Guardian, User and Role samples also expose Copy. These are concrete view-to-grid caller links, but not a complete inventory of all list views or all actions. The User grid's `Admin` route segment is a filter argument in the UI, not evidence of an authorization boundary.
+
+### Upload path exposure in rendered views
+- Student, Guardian, User, MyDocument, LibraryBook, Assignment and EmailAttachment sampled grids render image/file references using direct `/Uploads/` URLs.
+- Shared `_Layout.cshtml` renders the configured logo from `~/Uploads/@Env.GetSiteSettings().Logo`.
+- This confirms that at least these UI flows expect uploaded assets to be directly addressable under the web application path. It does not prove IIS/static-file runtime reachability or disclose the exact authorization behavior of a deployed server; those remain **NOT RUNTIME VERIFIED**.
+- Combined with previously inventoried controller upload writes to `Server.MapPath("~/Uploads")`, this establishes a legacy public-path coupling that the rebuild must not silently reproduce for private student, guardian, staff or document records.
+
+### Security and modern acceptance
+1. Grid response DTOs must exclude secrets and private fields before they reach the browser; browser column visibility/export configuration is not authorization.
+2. Private documents and sensitive profile files must use opaque storage keys and authorized download/preview endpoints; public static URLs are only for explicitly public assets.
+3. Each grid must apply tenant, actor, module and resource policies before query execution, with bounded server-side pagination and field minimization.
+4. Every export must inherit the same policy as the underlying report and record export actor, scope, time and data classification where required.
+5. Complete the path-level view-to-action matrix for every first-party view, including modal/partial views, AJAX callbacks, nested grids and upload forms.
+
+### Status
+- Nine high-value list-view caller paths: **STATICALLY INSPECTED**.
+- Client-side export configuration in those nine views: **CONFIRMED**.
+- Direct `/Uploads/` references in seven sampled grids plus shared layout: **CONFIRMED**.
+- All list views, every JavaScript callback, all download endpoints and effective static-file authorization: **OPEN / NOT VERIFIED**.
+- No runtime/browser/HTTP/upload/download tests, build or database operations were performed. Phase 1 remains **IN PROGRESS**.
