@@ -1,5 +1,6 @@
 using JunctionLms.MySqlCompatibility;
 using Microsoft.EntityFrameworkCore;
+using MySql.Data.MySqlClient;
 
 var connectionString = Environment.GetEnvironmentVariable("MYSQL_CONNECTION_STRING");
 if (string.IsNullOrWhiteSpace(connectionString))
@@ -32,18 +33,27 @@ try
 
         Console.WriteLine("PASS: insert, generated key, and query round-trip.");
 
+        var rollbackName = $"rollback-{Guid.NewGuid():N}";
         await using (var transaction = await db.Database.BeginTransactionAsync())
         {
             db.Probes.Add(new CompatibilityProbe
             {
-                Name = $"rollback-{Guid.NewGuid():N}",
+                Name = rollbackName,
                 Revision = 1
             });
             await db.SaveChangesAsync();
             await transaction.RollbackAsync();
         }
 
-        Console.WriteLine("PASS: transaction rollback.");
+        await using (var rollbackVerification = new CompatibilityDbContext(options))
+        {
+            if (await rollbackVerification.Probes.AnyAsync(item => item.Name == rollbackName))
+            {
+                throw new InvalidOperationException("A row written in the rolled-back transaction was persisted.");
+            }
+        }
+
+        Console.WriteLine("PASS: transaction rollback leaves no persisted row.");
 
         await using var first = new CompatibilityDbContext(options);
         await using var second = new CompatibilityDbContext(options);
@@ -71,9 +81,9 @@ try
             await duplicateContext.SaveChangesAsync();
             throw new InvalidOperationException("Unique index accepted a duplicate value.");
         }
-        catch (DbUpdateException)
+        catch (DbUpdateException exception) when (exception.InnerException is MySqlException { Number: 1062 })
         {
-            Console.WriteLine("PASS: unique index rejected duplicate value.");
+            Console.WriteLine("PASS: MySQL duplicate-entry error confirms the unique index rejected the value.");
         }
 
         await using (var cleanup = new CompatibilityDbContext(options))
