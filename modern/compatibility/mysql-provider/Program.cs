@@ -76,9 +76,12 @@ try
             Console.WriteLine("PASS: unique index rejected duplicate value.");
         }
 
-        probe.Revision = 2;
-        db.Probes.Remove(probe);
-        await db.SaveChangesAsync();
+        await using (var cleanup = new CompatibilityDbContext(options))
+        {
+            var persistedProbe = await cleanup.Probes.SingleAsync(item => item.Id == probe.Id);
+            cleanup.Probes.Remove(persistedProbe);
+            await cleanup.SaveChangesAsync();
+        }
     }
 
     Console.WriteLine("MYSQL EF CORE COMPATIBILITY SMOKE TEST PASSED.");
