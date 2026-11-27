@@ -274,3 +274,12 @@ Only after the current phase is 100% complete, audited, verified and signed off 
 - No production database, credentials, schema, or school data were changed.
 
 **Phase 3 remains IN PROGRESS.** Do not advance to feature implementation or mark provider compatibility complete until the CI execution and provider acceptance gate in `modern/compatibility/mysql-provider/COMPATIBILITY_SPIKE.md` are satisfied.
+
+
+### Follow-up engineering note — 2026-11-27
+
+- Corrected the modern CI path filters so changes under `modern/compatibility/**` also trigger the provider smoke job.
+- Added an EF Core model snapshot for the isolated probe migration.
+- Corrected probe cleanup to reload the row in a fresh DbContext so the concurrency token uses the persisted original value.
+- Re-ran the failed GitHub Actions jobs once. The retry queued but the subsequent PR run still ended with all jobs reporting failure and no step records. The run exposes no actionable compiler/test output; CI execution remains BLOCKED before steps, not a code-level failing test.
+- Provider project restore/compile/runtime and all API/web builds remain NOT VERIFIED.
