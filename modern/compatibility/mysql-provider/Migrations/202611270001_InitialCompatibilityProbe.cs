@@ -15,7 +15,7 @@ public sealed class InitialCompatibilityProbe : Migration
             columns: table => new
             {
                 Id = table.Column<long>(type: "bigint", nullable: false)
-                    .Annotation("MySQL:ValueGenerationStrategy", MySQL.EntityFrameworkCore.Metadata.MySQLValueGenerationStrategy.IdentityColumn),
+                    .Annotation("MySQL:ValueGenerationStrategy", MySql.EntityFrameworkCore.Metadata.MySQLValueGenerationStrategy.IdentityColumn),
                 Name = table.Column<string>(type: "varchar(128)", maxLength: 128, nullable: false),
                 Revision = table.Column<int>(type: "int", nullable: false)
             },
