@@ -260,3 +260,17 @@ Only after the current phase is 100% complete, audited, verified and signed off 
 - Active next task: Phase 3 technology compatibility spike; no repeated full legacy review.
 - Modern application implementation: not yet started under this roadmap.
 - Modern build, isolated database migrations, runtime and end-to-end verification: NOT RUN.
+
+
+## Phase 3 progress — MySQL / EF Core compatibility spike (2026-11-27)
+
+- Added a modern scaffold CI workflow for .NET 10 API build, React/TypeScript build, and an isolated MySQL 8.4 provider smoke test.
+- Added a separate compatibility-only project using the Oracle MySQL Connector/NET EF provider candidate `MySql.EntityFrameworkCore` 10.0.12. It is deliberately not referenced by the production API yet.
+- Added an isolated migration and smoke checks for connection/migration, generated key + CRUD round-trip, transaction rollback, optimistic concurrency and unique-index enforcement.
+- Static package metadata indicates EF Core 10 / .NET 10 compatibility for the candidate. Pomelo's current stable release evidence remains EF Core 9, so it is not the EF Core 10 candidate in this spike.
+- Provider package licensing/maintenance review remains open. Do not adopt the provider in production until review and runtime tests pass.
+- GitHub Actions runs created by the new workflow currently fail before any job step starts (0 steps). This is recorded as an Actions execution blocker; it is not evidence of a source compilation failure.
+- API build, web build, NuGet restore, MySQL migrations, CRUD, transaction and concurrency checks remain **NOT VERIFIED / NOT RUN** until a runner executes the jobs.
+- No production database, credentials, schema, or school data were changed.
+
+**Phase 3 remains IN PROGRESS.** Do not advance to feature implementation or mark provider compatibility complete until the CI execution and provider acceptance gate in `modern/compatibility/mysql-provider/COMPATIBILITY_SPIKE.md` are satisfied.
