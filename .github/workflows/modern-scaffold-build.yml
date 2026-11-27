@@ -5,6 +5,7 @@ on:
     paths:
       - "modern/api/**"
       - "modern/web/**"
+      - "modern/compatibility/**"
       - ".github/workflows/modern-scaffold-build.yml"
   push:
     branches:
