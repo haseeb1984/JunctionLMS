@@ -76,6 +76,7 @@ try
             Console.WriteLine("PASS: unique index rejected duplicate value.");
         }
 
+        probe.Revision = 2;
         db.Probes.Remove(probe);
         await db.SaveChangesAsync();
     }
