@@ -290,5 +290,6 @@ Only after the current phase is 100% complete, audited, verified and signed off 
 - This means no compiler, npm, provider restore or MySQL test output exists to diagnose. The root cause remains unknown; do not attribute it to source code or assume it is a GitHub billing/permission issue.
 - The workflow push path filter now includes `modern/compatibility/**`; the CI workflow file was re-fetched to verify the committed configuration.
 - The isolated MySQL harness now explicitly checks that a rolled-back insert is absent from a fresh context and treats only MySQL duplicate-entry error 1062 as the unique-index success case.
+- The isolated MySQL harness now verifies that the expected migration ID is recorded and that a second `MigrateAsync` call is idempotent; this assertion is authored but not executed because CI still has no job steps.
 - These are source/configuration corrections only. They have not been compiled or executed locally or in CI. API/web builds and provider runtime behavior remain **NOT VERIFIED / NOT RUN**.
 - The existing draft PR #6 still targets `work/phase-1-discovery`, not `main`. It has not been retargeted, merged or otherwise changed; no branch cleanup or merge was performed.
