@@ -72,7 +72,7 @@ CI checks are intended to verify:
 | Package licensing review | PENDING |
 | Production provider adoption | NOT APPROVED |
 
-The first modern scaffold workflow run failed before either build job executed (both jobs reported zero steps). This is an Actions execution/environment blocker, not evidence of a source-code build failure. The workflow must be rerun successfully before any build result can be recorded.
+Repeated modern scaffold workflow runs (including run IDs `45918511829` and `45919410351`) completed with every job reporting failure and no step records. The latest job-step lookup returned empty step arrays; fetching the associated logs returned `BlobNotFound`. The latest run was triggered by the existing pull request, not a manual dispatch. This establishes that no build/test command output is available; it does not establish whether the cause is repository Actions configuration, runner provisioning, billing/limits, or another platform-side condition. Do not label it a source-code failure or a successful test. API build, web build, NuGet restore, MySQL migrations, CRUD, transaction and concurrency checks remain **NOT VERIFIED / NOT RUN** until actual job steps execute.
 
 ## Acceptance gate
 
