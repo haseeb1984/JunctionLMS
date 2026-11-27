@@ -52,7 +52,7 @@ The harness uses a dedicated table named `__JunctionLmsCompatibilityProbe` and a
 CI checks are intended to verify:
 1. NuGet restore and compilation on .NET 10 / EF Core 10.
 2. Connection to a disposable MySQL 8.4 service.
-3. Migration application.
+3. Migration application, migration-history assertion and repeated-migrate idempotence.
 4. Insert, generated primary key and query round-trip.
 5. Transaction rollback.
 6. Optimistic concurrency conflict detection.
@@ -68,7 +68,7 @@ CI checks are intended to verify:
 | MySQL 8.4 CI service/job authored | IMPLEMENTED — workflow run not yet verified |
 | API build | NOT VERIFIED |
 | Web build | NOT VERIFIED |
-| MySQL migration / CRUD / transaction / concurrency / unique index | NOT RUN / NOT VERIFIED |
+| MySQL migration history / repeated-migrate idempotence / CRUD / transaction / concurrency / unique index | NOT RUN / NOT VERIFIED |
 | Package licensing review | PENDING |
 | Production provider adoption | NOT APPROVED |
 
