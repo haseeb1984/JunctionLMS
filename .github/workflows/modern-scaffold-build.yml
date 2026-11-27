@@ -1,0 +1,57 @@
+name: Modern scaffold build
+
+on:
+  pull_request:
+    paths:
+      - "modern/api/**"
+      - "modern/web/**"
+      - ".github/workflows/modern-scaffold-build.yml"
+  push:
+    branches:
+      - work/legacy-mysql-local-setup
+    paths:
+      - "modern/api/**"
+      - "modern/web/**"
+      - ".github/workflows/modern-scaffold-build.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  api-build:
+    name: ASP.NET Core API (.NET 10)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up .NET 10 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+
+      - name: Restore API
+        run: dotnet restore modern/api/JunctionLms.Api/JunctionLms.Api.csproj
+
+      - name: Build API
+        run: dotnet build modern/api/JunctionLms.Api/JunctionLms.Api.csproj --configuration Release --no-restore
+
+  web-build:
+    name: React and TypeScript web build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install web dependencies
+        working-directory: modern/web
+        run: npm install --no-audit --no-fund
+
+      - name: Build web application
+        working-directory: modern/web
+        run: npm run build
