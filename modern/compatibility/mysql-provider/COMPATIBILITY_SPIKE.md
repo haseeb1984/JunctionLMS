@@ -38,7 +38,7 @@ Sources:
 
 ### Risks / review gates
 
-- NuGet lists the package license as GPL-2.0-only WITH Universal-FOSS-exception-1.0. Legal/commercial distribution implications must be reviewed before production adoption.
+- NuGet lists the package license as GPL-2.0-only WITH Universal-FOSS-exception-1.0. Legal/commercial distribution implications must be reviewed before production adoption. The provider documentation also lists Memory-Optimized Tables as unsupported.
 - Microsoft's EF Core provider catalogue currently shows an older supported-major-version matrix for this provider than the NuGet package metadata. The CI compatibility test is required to validate the actual package/runtime/database combination.
 - Provider maintenance cadence, MySQL server-version support, migration behavior, transaction behavior, generated SQL, concurrency handling and known limitations remain subject to verification.
 - This spike uses MySQL 8.4 in CI. It does not imply MariaDB support or add another database target.
