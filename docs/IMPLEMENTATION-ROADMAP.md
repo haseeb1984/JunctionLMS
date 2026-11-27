@@ -283,3 +283,12 @@ Only after the current phase is 100% complete, audited, verified and signed off 
 - Corrected probe cleanup to reload the row in a fresh DbContext so the concurrency token uses the persisted original value.
 - Re-ran the failed GitHub Actions jobs once. The retry queued but the subsequent PR run still ended with all jobs reporting failure and no step records. The run exposes no actionable compiler/test output; CI execution remains BLOCKED before steps, not a code-level failing test.
 - Provider project restore/compile/runtime and all API/web builds remain NOT VERIFIED.
+
+### Follow-up CI evidence — 2026-11-27 (08:05 PKT)
+
+- Repeated runs `45918511829` and `45919410351` were inspected. The modern workflow's API, web and MySQL jobs all completed as failures with no step records; the available job-log fetch returned `BlobNotFound`.
+- This means no compiler, npm, provider restore or MySQL test output exists to diagnose. The root cause remains unknown; do not attribute it to source code or assume it is a GitHub billing/permission issue.
+- The workflow push path filter now includes `modern/compatibility/**`; the CI workflow file was re-fetched to verify the committed configuration.
+- The isolated MySQL harness now explicitly checks that a rolled-back insert is absent from a fresh context and treats only MySQL duplicate-entry error 1062 as the unique-index success case.
+- These are source/configuration corrections only. They have not been compiled or executed locally or in CI. API/web builds and provider runtime behavior remain **NOT VERIFIED / NOT RUN**.
+- The existing draft PR #6 still targets `work/phase-1-discovery`, not `main`. It has not been retargeted, merged or otherwise changed; no branch cleanup or merge was performed.
