@@ -18,7 +18,15 @@ try
     await using (var db = new CompatibilityDbContext(options))
     {
         await db.Database.MigrateAsync();
-        Console.WriteLine("PASS: provider connected and migration applied.");
+        var expectedMigration = "202611270001_InitialCompatibilityProbe";
+        var appliedMigrations = await db.Database.GetAppliedMigrationsAsync();
+        if (!appliedMigrations.Contains(expectedMigration, StringComparer.Ordinal))
+        {
+            throw new InvalidOperationException($"Expected migration '{expectedMigration}' was not recorded as applied.");
+        }
+
+        await db.Database.MigrateAsync();
+        Console.WriteLine("PASS: provider connected, migration recorded, and repeated migrate is idempotent.");
 
         var name = $"probe-{Guid.NewGuid():N}";
         var probe = new CompatibilityProbe { Name = name, Revision = 1 };
