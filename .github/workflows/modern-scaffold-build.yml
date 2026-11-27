@@ -55,3 +55,35 @@ jobs:
       - name: Build web application
         working-directory: modern/web
         run: npm run build
+
+  mysql-provider-smoke:
+    name: MySQL 8.4 and EF Core 10 compatibility
+    runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_ROOT_PASSWORD: root
+          MYSQL_DATABASE: junction_lms_compat
+          MYSQL_USER: junction_lms
+          MYSQL_PASSWORD: junction_lms_ci
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -uroot -proot"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=12
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up .NET 10 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+
+      - name: Run isolated provider compatibility smoke test
+        env:
+          MYSQL_CONNECTION_STRING: "Server=127.0.0.1;Port=3306;Database=junction_lms_compat;User ID=junction_lms;Password=junction_lms_ci;"
+        run: dotnet run --project modern/compatibility/mysql-provider/JunctionLms.MySqlCompatibility.csproj --configuration Release
