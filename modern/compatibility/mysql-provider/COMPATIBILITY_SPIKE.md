@@ -1,0 +1,84 @@
+# MySQL / EF Core provider compatibility spike
+
+**Status:** IN PROGRESS — implementation added; runtime verification pending  
+**Date:** 2026-11-27  
+**Scope:** Isolated disposable MySQL database only. This spike does not configure the production API or authorize production database changes.
+
+## Decision baseline
+
+- The initial rebuild database remains MySQL only.
+- The API target remains `net10.0`.
+- EF Core 10 is the target ORM major version for this spike.
+- Provider selection is not considered complete until the isolated CI test passes and package licensing/maintenance risks are reviewed.
+
+## Provider candidate findings
+
+### Oracle MySQL Connector/NET EF provider
+
+Candidate package: `MySql.EntityFrameworkCore` **10.0.12**.
+
+NuGet package metadata reports:
+- EF Core 10 target dependency: `Microsoft.EntityFrameworkCore >= 10.0.12` and relational package `>= 10.0.12`.
+- `.NET 10` is a compatible target framework.
+- Package description states support for EF Core 8, 9 and 10.
+- Provider configuration uses `UseMySQL(connectionString)`.
+
+Sources:
+- https://www.nuget.org/packages/MySql.EntityFrameworkCore/10.0.12
+- https://dev.mysql.com/doc/connector-net/en/connector-net-entityframework-core.html
+
+### Pomelo comparison
+
+The Pomelo release page currently identifies stable 9.0.0 as compatible with EF Core 9.0.x; its EF Core 10 work is tracked separately. It is therefore not selected as the EF Core 10 candidate for this spike.
+
+Sources:
+- https://github.com/PomeloFoundation/Pomelo.EntityFrameworkCore.MySql/releases
+- https://github.com/PomeloFoundation/Pomelo.EntityFrameworkCore.MySql/issues/2007
+- https://github.com/PomeloFoundation/Pomelo.EntityFrameworkCore.MySql/pulls/2047
+
+### Risks / review gates
+
+- NuGet lists the package license as GPL-2.0-only WITH Universal-FOSS-exception-1.0. Legal/commercial distribution implications must be reviewed before production adoption.
+- Microsoft's EF Core provider catalogue currently shows an older supported-major-version matrix for this provider than the NuGet package metadata. The CI compatibility test is required to validate the actual package/runtime/database combination.
+- Provider maintenance cadence, MySQL server-version support, migration behavior, transaction behavior, generated SQL, concurrency handling and known limitations remain subject to verification.
+- This spike uses MySQL 8.4 in CI. It does not imply MariaDB support or add another database target.
+
+## Isolated test harness
+
+Project: `modern/compatibility/mysql-provider/JunctionLms.MySqlCompatibility.csproj`
+
+The harness uses a dedicated table named `__JunctionLmsCompatibilityProbe` and a migration with a dedicated migration ID. It does not drop the database or modify school/production tables.
+
+CI checks are intended to verify:
+1. NuGet restore and compilation on .NET 10 / EF Core 10.
+2. Connection to a disposable MySQL 8.4 service.
+3. Migration application.
+4. Insert, generated primary key and query round-trip.
+5. Transaction rollback.
+6. Optimistic concurrency conflict detection.
+7. Unique-index enforcement.
+8. Cleanup of the probe row.
+
+## Current verification state
+
+| Check | Status |
+|---|---|
+| Package metadata and version compatibility review | COMPLETE (static source review) |
+| Isolated test project and migration authored | IMPLEMENTED — compile/runtime not yet verified |
+| MySQL 8.4 CI service/job authored | IMPLEMENTED — workflow run not yet verified |
+| API build | NOT VERIFIED |
+| Web build | NOT VERIFIED |
+| MySQL migration / CRUD / transaction / concurrency / unique index | NOT RUN / NOT VERIFIED |
+| Package licensing review | PENDING |
+| Production provider adoption | NOT APPROVED |
+
+The first modern scaffold workflow run failed before either build job executed (both jobs reported zero steps). This is an Actions execution/environment blocker, not evidence of a source-code build failure. The workflow must be rerun successfully before any build result can be recorded.
+
+## Acceptance gate
+
+Do not add the provider to the production API or begin DB-backed feature work until:
+- the CI runner executes all three jobs successfully;
+- package restore/build and MySQL 8.4 migration/behavior tests pass;
+- any provider-specific failures are fixed and retested;
+- licensing and maintenance risks are reviewed;
+- the outcome is recorded in the roadmap and approved architecture baseline.
