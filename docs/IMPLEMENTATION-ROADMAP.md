@@ -287,6 +287,7 @@ Only after the current phase is 100% complete, audited, verified and signed off 
 ### Follow-up CI evidence — 2026-11-27 (08:05 PKT)
 
 - Repeated runs `45918511829` and `45919410351` were inspected. The modern workflow's API, web and MySQL jobs all completed as failures with no step records; the available job-log fetch returned `BlobNotFound`.
+- Follow-up inspection found the same pre-step failure on both event types: PR run `45933166141` and push run `45933153709`. The PR Jobs API reports `runner_id: 0`, blank runner names and empty step arrays for all three jobs; the push jobs expose null steps and no log URLs. This proves the failure is not exclusive to the PR trigger, but the underlying Actions/runner cause remains unknown.
 - This means no compiler, npm, provider restore or MySQL test output exists to diagnose. The root cause remains unknown; do not attribute it to source code or assume it is a GitHub billing/permission issue.
 - The workflow push path filter now includes `modern/compatibility/**`; the CI workflow file was re-fetched to verify the committed configuration.
 - The isolated MySQL harness now explicitly checks that a rolled-back insert is absent from a fresh context and treats only MySQL duplicate-entry error 1062 as the unique-index success case.
