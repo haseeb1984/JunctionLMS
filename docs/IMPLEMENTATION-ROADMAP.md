@@ -294,3 +294,12 @@ Only after the current phase is 100% complete, audited, verified and signed off 
 - The isolated MySQL harness now verifies that the expected migration ID is recorded and that a second `MigrateAsync` call is idempotent; this assertion is authored but not executed because CI still has no job steps.
 - These are source/configuration corrections only. They have not been compiled or executed locally or in CI. API/web builds and provider runtime behavior remain **NOT VERIFIED / NOT RUN**.
 - The existing draft PR #6 still targets `work/phase-1-discovery`, not `main`. It has not been retargeted, merged or otherwise changed; no branch cleanup or merge was performed.
+
+
+### Follow-up CI evidence — 2026-11-29
+
+- Added `workflow_dispatch` to the modern scaffold workflow (commit `02b63f812b36bcf59a33842953bf45b7cc8e4d88`) so a manual run can be initiated from GitHub Actions UI. The connected integration did not expose a workflow-dispatch action, so no manual dispatch was made.
+- The resulting push run `46257220687` and PR run `46257224537` both failed before executing any job steps. Raw push job records show `runner_id: 0`, blank runner names and empty step arrays across API, web and MySQL jobs.
+- Retried the failed jobs on push run `46257220687` once. Attempt 2 also failed before steps, with the same zero-runner / empty-step evidence. Job-log retrieval returned `BlobNotFound`.
+- Repository Actions permissions could not be inspected through the connected GitHub integration. Root cause therefore remains **UNKNOWN**; do not assume billing, permission, runner quota or source-code failure.
+- API build, web build, NuGet restore and MySQL runtime compatibility remain **NOT RUN / NOT VERIFIED**. Phase 3 remains **IN PROGRESS / BLOCKED at CI execution**.
