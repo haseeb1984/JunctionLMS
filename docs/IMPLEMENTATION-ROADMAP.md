@@ -307,3 +307,14 @@ Only after the current phase is 100% complete, audited, verified and signed off 
 - Cross-workflow isolation check: the independent legacy SeekerGateway workflow also failed before steps on the same commit. Legacy PR run `46257292404` has `runner_id: 0`, blank runner name and `steps: []`. Therefore the failure is not isolated to the modern scaffold YAML; evidence is consistent with a repository-wide Actions runner/execution blocker. Exact cause remains unknown because repository Actions settings are not accessible through this integration.
 
 - Runner blocker owner checklist: `docs/GITHUB_ACTIONS_RUNNER_TROUBLESHOOTING.md` (commit `468e8fa858012a5d083fede64d4f03d0320463ed`).
+
+
+### Follow-up engineering note — 2026-11-29
+
+- Official MySQL Connector/NET documentation's current EF Core support matrix lists Connector/NET 26.10.0 with EF Core 10.0 on .NET 10 and requires MySQL Server 8.0 or later. The candidate package metadata remains consistent with this declared compatibility line. This is a vendor-documented compatibility check, not an executed build or runtime pass.
+- .NET's official support policy (updated 2026-11-10) lists .NET 10 as active LTS through 2028-11-14 and current patch 10.0.15. Keep CI and deployed runtime patches current.
+- Windows IIS hosting is documented by Microsoft via the ASP.NET Core Hosting Bundle. This establishes a supported deployment mechanism, not compatibility with an unspecified third-party shared-hosting plan. Actual target-host deployment remains NOT VERIFIED.
+- Package licensing remains pending legal/commercial distribution review. Provider adoption remains NOT APPROVED.
+- No GitHub Actions workflow-dispatch operation is exposed by the connected repository integration. The workflow has `workflow_dispatch`, but no manual run was triggered. Owner-side dispatch and runner execution are still required.
+- The pre-step runner failure remains unresolved; API/Web builds, restore and MySQL runtime checks remain NOT RUN / NOT VERIFIED. No feature phase is authorized to start.
+- Evidence: [MySQL provider compatibility spike](../modern/compatibility/mysql-provider/COMPATIBILITY_SPIKE.md); [runner troubleshooting checklist](GITHUB_ACTIONS_RUNNER_TROUBLESHOOTING.md).
