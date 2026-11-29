@@ -134,7 +134,7 @@ For each workflow capture actor/permission, preconditions, UI/API, validations, 
 
 ## 6. Action-level audit status and next work
 
-The current audit is **static source discovery, incomplete; no build or runtime tests claimed**. Existing focused documents cover identity/people and finance/documents/uploads. The controller inventory lists all 65 controller files and prioritizes the remaining action review. Academic actions were inspected in source (student attendance, exam marks, exam schedules, promotion, class routine), but the proposed standalone academic-review document was blocked and must not be described as committed unless checked and confirmed.
+The owner confirms Phase 1 legacy discovery and Phase 2 requirements work were completed before the rebuild request. Treat the committed audit reports, 65-controller inventory, action-level reviews, schema reconciliation, requirements register and workflow map as the accepted baseline; do not restart the audit or requirements process. These artifacts retain their evidence limits: static source review is not runtime verification, and no build, security test or live database result is implied. Reopen only a narrowly identified gap that blocks a specific implementation requirement.
 
 Academic requirements surfaced:
 - attendance status, duplicate prevention, corrections and audit history;
@@ -143,15 +143,7 @@ Academic requirements surfaced:
 - promotion eligibility, destination roll uniqueness and transactional bulk behavior;
 - tenant/guardian relationship authorization on every related record.
 
-Continue in this order:
-1. Inspect the actual tree and verify which docs currently exist on this branch.
-2. Complete action-by-action review of remaining accounting/fees/payroll, masters/settings, announcements/events/holidays, hostel, transport, library, notifications/email, reports/exports, delete actions and upload/download endpoints.
-3. Trace global filters, controller inheritance, route configuration, authorization checks, shared upload helpers, repository/service calls and background jobs before concluding whether an action is exposed or safe.
-4. Reconcile SQL schema, EF entities/maps, primary/foreign keys, nullability, indexes/unique constraints and seed dependencies. No database connection or writes are authorized by this audit.
-5. Convert findings into a route → actor/role → module entitlement → tenant/resource scope → input DTO → response fields → side effects → negative tests matrix.
-6. Resolve product-owner decisions before coding: tenant storage model (shared DB with tenant keys vs database per tenant), initial database/hosting profiles, first-release module/persona scope, academic grading/promotion rules, fee/refund/payroll rules, integrations, retention, RPO/RTO, and license/white-label rights.
-7. Only after discovery and architecture gates, implement the complete module slice with persistence, authorization, meaningful module/E2E tests and documentation; do not test every line or create redundant tests.
-8. Run only relevant, justified tests; record exact command, environment, result and evidence. Never state build/test success without executing it.
+Current next work is Phase 3 technology compatibility and architecture foundation, not more legacy discovery. Keep unresolved deployment, licensing or domain decisions as explicit gates for the relevant feature; do not reopen the completed requirements phase. Once Phase 3 passes and is signed off, proceed to the next approved implementation phase using the existing requirements and traceability records.
 
 Critical future negative tests: anonymous access; direct URL/API call without permission; cross-tenant CRUD/search/export/file access; guardian accessing an unlinked student; tenant admin trying to allocate a module or grant platform role; disabled module invoked through API/job/export/file; authorization-store outage; stale permission/session after revocation; upload spoofing; duplicate payment/retry; and database+file restore consistency.
 
