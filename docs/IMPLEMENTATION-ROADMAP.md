@@ -318,3 +318,14 @@ Only after the current phase is 100% complete, audited, verified and signed off 
 - No GitHub Actions workflow-dispatch operation is exposed by the connected repository integration. The workflow has `workflow_dispatch`, but no manual run was triggered. Owner-side dispatch and runner execution are still required.
 - The pre-step runner failure remains unresolved; API/Web builds, restore and MySQL runtime checks remain NOT RUN / NOT VERIFIED. No feature phase is authorized to start.
 - Evidence: [MySQL provider compatibility spike](../modern/compatibility/mysql-provider/COMPATIBILITY_SPIKE.md); [runner troubleshooting checklist](GITHUB_ACTIONS_RUNNER_TROUBLESHOOTING.md).
+
+
+
+## Phase 3 latest evidence — 2026-11-29
+
+- Latest recorded working-branch commit before this evidence update: `c50eb316d5b330b63eac2fa98be1bd5bb0973bcd`.
+- Modern CI push run `46258827223`, Modern PR run `46258832209`, and independent legacy PR run `46258832163` all failed before any job step was reported. Modern API, Web and MySQL jobs and the legacy build job returned `steps: null`; this is not evidence of a source build failure and does not identify the platform-side root cause.
+- A bounded static API preflight found the scaffold registers authorization without configuring an authentication scheme or invoking authentication middleware, and currently places authorization before tenant resolution/module entitlement middleware. These are architecture-foundation corrections required before protected business endpoints are introduced. No production endpoint or working tenant security is claimed.
+- The finding and required verification sequence are recorded in `modern/compatibility/mysql-provider/COMPATIBILITY_SPIKE.md`. No application code was changed because the Phase 3 execution gate remains blocked.
+- Phase 3 remains IN PROGRESS / BLOCKED. API/Web builds, NuGet restore, MySQL runtime/migration tests are NOT RUN / NOT VERIFIED; actual hosting remains NOT VERIFIED; provider production adoption remains NOT APPROVED.
+- Required unblock: owner-side GitHub Actions settings/runner investigation and one successful manual workflow run on `work/legacy-mysql-local-setup`. After the runner starts, resolve any actual compile/runtime failures, correct the API authentication/tenant middleware pipeline, and run focused security-negative tests before Phase 3 sign-off. Do not start Phase 4 until all Phase 3 exit criteria pass and owner sign-off is recorded.
