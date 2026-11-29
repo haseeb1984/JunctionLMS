@@ -23,7 +23,7 @@ This evidence points to a runner/job-start problem before repository commands ex
 
 Please check these in order and record the exact result. Do not broaden permissions or change billing/settings without understanding the current policy.
 
-1. Open the repository **Settings → Actions → General**.
+1. Open [repository Actions settings](https://github.com/haseeb1984/JunctionLMS/settings/actions) (**Settings → Actions → General**).
 2. Under **Actions permissions**, confirm GitHub Actions are enabled for this repository and check whether an organization/enterprise policy restricts this repository.
 3. Under **Workflow permissions**, confirm the repository policy permits the workflow's requested read-only repository access. The modern workflow currently declares only `contents: read`; do not grant write permissions for this build.
 4. Check whether the organization or enterprise has an Actions policy that blocks GitHub-hosted runners or restricts allowed runner types.
@@ -31,7 +31,7 @@ Please check these in order and record the exact result. Do not broaden permissi
    - The current workflow uses GitHub-hosted `ubuntu-latest` runners, not a self-hosted runner.
    - If self-hosted runners are required by policy, confirm an online runner exists with compatible labels and explicitly decide whether the workflow should be changed. Do not silently switch runner type.
 6. Check the account/organization Actions usage, spending limits, and any plan-level restrictions. Treat these as checks only; no billing or quota cause has been established by the run records.
-7. In **Actions → Modern scaffold build → Run workflow**, manually run the workflow on `work/legacy-mysql-local-setup`. Record the run URL and whether any job step starts.
+7. Open the [Modern scaffold build workflow page](https://github.com/haseeb1984/JunctionLMS/actions/workflows/modern-scaffold-build.yml), choose **Run workflow**, select `work/legacy-mysql-local-setup`, and start it manually. Record the run URL and whether any job step starts.
 8. If it still fails before steps, capture the run's **Annotations**, job page, and any GitHub-provided message. Share the exact text; do not share secrets or tokens.
 
 ## What not to change
