@@ -50,7 +50,7 @@ Sources:
 
 ## .NET 10 runtime and hosting evidence
 
-- As of 2026-11-29, .NET 10 is an active Long-Term Support release with support scheduled through 2028-11-14. The latest listed .NET 10 SDK patch is 10.0.404 and the latest listed ASP.NET Core runtime patch is 10.0.10. Keep CI on the supported `10.0.x` feature band and update security patches rather than pinning an obsolete patch.
+- As of 2026-11-29, .NET 10 is an active Long-Term Support release with support scheduled through 2028-11-14. Microsoft's support policy lists .NET 10.0.15 as the latest patch, released 2026-11-10. Keep CI and deployed runtimes on the supported `10.0.x` feature band and apply current servicing patches rather than pinning an obsolete patch.
 - Microsoft publishes ASP.NET Core/.NET 10 runtimes for Linux and Windows; Windows downloads include the ASP.NET Core Hosting Bundle for IIS. This supports the technical availability of common Linux/Windows hosting profiles, not proof that any particular shared-hosting, VPS or cloud account permits .NET 10 hosting.
 - Actual hosting acceptance remains open: record the intended provider/plan, OS image, architecture, reverse-proxy or IIS mode, process model, environment-variable/secret support, persistent file storage, outbound MySQL connectivity/TLS and deployment/rollback method, then run a deploy-and-health-check on that target.
 - The current repository has not supplied a confirmed target hosting plan/account or a live deployment test. Therefore hosting status remains NOT VERIFIED.
@@ -120,7 +120,12 @@ Do not add the provider to the production API or begin DB-backed feature work un
 ### Follow-up official compatibility and hosting review — 2026-11-29
 
 - Updated the official Connector/NET matrix: Connector/NET 26.10.0 lists EF Core 10.0 on .NET 10, and requires MySQL Server 8.0 or later. This is consistent with the isolated candidate package `MySql.EntityFrameworkCore` 10.0.12 (`+MySQL26.10.0`). It improves confidence in the selected candidate but is still vendor-declared compatibility, not executed proof.
-- Confirmed from the .NET support policy that .NET 10 is active LTS through 2028-11-14. The .NET 10 download page currently lists SDK 10.0.404 and ASP.NET Core Runtime 10.0.10. CI/runtime patch levels must be kept current.
+- Confirmed from Microsoft's support policy, last updated 2026-11-10, that .NET 10 remains active LTS through 2028-11-14 and its latest listed patch is 10.0.15 (released 2026-11-10). CI/runtime patch levels must be kept current.
 - Official Microsoft downloads document Linux and Windows ASP.NET Core runtime availability and the Windows IIS Hosting Bundle. No target hosting account/plan has been identified or deployed to, so actual hosting support remains NOT VERIFIED.
 - Package license remains `GPL-2.0-only WITH Universal-FOSS-exception-1.0` in NuGet metadata. No legal interpretation or commercial redistribution clearance is claimed; production adoption remains blocked pending review.
 - No source code, production API dependencies, production database, credentials or school data were changed by this review. No build or runtime test was run.
+
+
+### Servicing patch correction — 2026-11-29
+
+- The prior note naming SDK 10.0.404 / ASP.NET Core Runtime 10.0.10 as the latest patch was stale. Microsoft's current support-policy table lists .NET 10.0.15, released 2026-11-10. Use the current supported `10.0.x` servicing line; verify the exact SDK/runtime installer for the selected OS at deployment time. This correction is documentation-only and does not change the target framework.
