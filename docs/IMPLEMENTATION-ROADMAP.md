@@ -305,3 +305,5 @@ Only after the current phase is 100% complete, audited, verified and signed off 
 - API build, web build, NuGet restore and MySQL runtime compatibility remain **NOT RUN / NOT VERIFIED**. Phase 3 remains **IN PROGRESS / BLOCKED at CI execution**.
 
 - Cross-workflow isolation check: the independent legacy SeekerGateway workflow also failed before steps on the same commit. Legacy PR run `46257292404` has `runner_id: 0`, blank runner name and `steps: []`. Therefore the failure is not isolated to the modern scaffold YAML; evidence is consistent with a repository-wide Actions runner/execution blocker. Exact cause remains unknown because repository Actions settings are not accessible through this integration.
+
+- Runner blocker owner checklist: `docs/GITHUB_ACTIONS_RUNNER_TROUBLESHOOTING.md` (commit `468e8fa858012a5d083fede64d4f03d0320463ed`).
