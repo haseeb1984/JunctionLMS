@@ -1,7 +1,7 @@
 # GitHub Actions Runner Troubleshooting
 
 **Status:** Owner-side checks required  
-**Last evidence review:** 2026-11-29  
+**Last evidence review:** 2026-11-30  
 **Affected repository:** `haseeb1984/JunctionLMS`  
 **Affected working branch:** `work/legacy-mysql-local-setup`
 
@@ -54,3 +54,23 @@ The blocker is cleared only when a fresh workflow run shows actual job steps exe
 5. Record run URLs, commit SHA, job results and any remaining limitations in the compatibility report and implementation roadmap.
 
 Until those criteria pass, API/Web builds and MySQL runtime compatibility remain **NOT RUN / NOT VERIFIED**, and Phase 3 remains **IN PROGRESS**.
+
+
+## Evidence refresh — 2026-11-30
+
+Fresh runs on head `ca23938cc5d41b9f35a398b4a810e8808bd4a541`:
+
+| Workflow | Run | Jobs | Result |
+|---|---:|---|---|
+| Modern scaffold build | [46321919371](https://github.com/haseeb1984/JunctionLMS/actions/runs/46321919371) | API, Web, MySQL compatibility | All failed; each job returned `steps: null` |
+| Legacy SeekerGateway build | [46321919377](https://github.com/haseeb1984/JunctionLMS/actions/runs/46321919377) | Legacy build | Failed; no job steps available |
+
+Log retrieval for the latest Modern API job returned GitHub's `BlobNotFound` response. This is consistent with the absence of usable job-step logs; it does not reveal the runner provisioning root cause.
+
+Additional repository facts checked:
+- Repository metadata reports the connected account has repository **admin** permission and the default branch is `main`.
+- The working branch `work/legacy-mysql-local-setup` currently exists and is unprotected.
+- The existing open draft PR #6 still targets `work/phase-1-discovery`, not `main`. It was not retargeted, merged or otherwise changed; its historic base should be handled separately under the agreed one-working-branch/phase merge policy.
+- The GitHub Actions permissions endpoint could not be inspected through the connected integration. Therefore repository/org Actions policy, hosted-runner entitlement and billing/usage limits remain unverified. Admin permission alone does not prove any of those settings.
+
+No settings, billing, secrets, runner configuration, branch protection or PR target were changed. The workflow YAML currently requests only `contents: read` for the modern build and uses GitHub-hosted `ubuntu-latest` / `windows-latest` runners. The owner-side checklist above remains the required unblock.
