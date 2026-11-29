@@ -23,9 +23,14 @@ NuGet package metadata reports:
 - Package description states support for EF Core 8, 9 and 10.
 - Provider configuration uses `UseMySQL(connectionString)`.
 
+Additional current official documentation check (2026-11-29):
+- Connector/NET 26.10.0 explicitly maps EF Core 10.0 to .NET 10 and requires MySQL Server 8.0 or later. The package's 10.0.12+MySQL26.10.0 version metadata is consistent with that Connector/NET line.
+- NuGet lists 10.0.12 as published 2026-10-21 and records the license as `GPL-2.0-only WITH Universal-FOSS-exception-1.0`. This is package metadata, not a legal opinion or distribution clearance.
+
 Sources:
 - https://www.nuget.org/packages/MySql.EntityFrameworkCore/10.0.12
 - https://dev.mysql.com/doc/connector-net/en/connector-net-entityframework-core.html
+- https://dev.mysql.com/doc/connector-net/en/connector-net-versions.html
 
 ### Pomelo comparison
 
@@ -39,9 +44,21 @@ Sources:
 ### Risks / review gates
 
 - NuGet lists the package license as GPL-2.0-only WITH Universal-FOSS-exception-1.0. Legal/commercial distribution implications must be reviewed before production adoption. The provider documentation also lists Memory-Optimized Tables as unsupported.
-- Microsoft's EF Core provider catalogue currently shows an older supported-major-version matrix for this provider than the NuGet package metadata. The CI compatibility test is required to validate the actual package/runtime/database combination.
+- Official Connector/NET documentation now explicitly lists EF Core 10.0 on .NET 10 for Connector/NET 26.10.0. This resolves the earlier documentation-matrix discrepancy at the published compatibility-metadata level only; it does not replace restore, compile or runtime testing.
 - Provider maintenance cadence, MySQL server-version support, migration behavior, transaction behavior, generated SQL, concurrency handling and known limitations remain subject to verification.
 - This spike uses MySQL 8.4 in CI. It does not imply MariaDB support or add another database target.
+
+## .NET 10 runtime and hosting evidence
+
+- As of 2026-11-29, .NET 10 is an active Long-Term Support release with support scheduled through 2028-11-14. The latest listed .NET 10 SDK patch is 10.0.404 and the latest listed ASP.NET Core runtime patch is 10.0.10. Keep CI on the supported `10.0.x` feature band and update security patches rather than pinning an obsolete patch.
+- Microsoft publishes ASP.NET Core/.NET 10 runtimes for Linux and Windows; Windows downloads include the ASP.NET Core Hosting Bundle for IIS. This supports the technical availability of common Linux/Windows hosting profiles, not proof that any particular shared-hosting, VPS or cloud account permits .NET 10 hosting.
+- Actual hosting acceptance remains open: record the intended provider/plan, OS image, architecture, reverse-proxy or IIS mode, process model, environment-variable/secret support, persistent file storage, outbound MySQL connectivity/TLS and deployment/rollback method, then run a deploy-and-health-check on that target.
+- The current repository has not supplied a confirmed target hosting plan/account or a live deployment test. Therefore hosting status remains NOT VERIFIED.
+
+Sources:
+- https://dotnet.microsoft.com/en-us/platform/support/policy
+- https://dotnet.microsoft.com/en-us/download/dotnet/10.0
+- https://learn.microsoft.com/en-us/dotnet/core/install/windows
 
 ## Isolated test harness
 
@@ -63,13 +80,15 @@ CI checks are intended to verify:
 
 | Check | Status |
 |---|---|
-| Package metadata and version compatibility review | COMPLETE (static source review) |
+| Package metadata and version compatibility review | COMPLETE (static source review; Connector/NET 26.10 / EF Core 10 / .NET 10 matrix checked) |
 | Isolated test project and migration authored | IMPLEMENTED — compile/runtime not yet verified |
 | MySQL 8.4 CI service/job authored | IMPLEMENTED — workflow run not yet verified |
 | API build | NOT VERIFIED |
 | Web build | NOT VERIFIED |
 | MySQL migration history / repeated-migrate idempotence / CRUD / transaction / concurrency / unique index | NOT RUN / NOT VERIFIED |
-| Package licensing review | PENDING |
+| Package licensing review | PENDING — legal/commercial distribution approval required |
+| .NET 10 LTS lifecycle / published Linux+Windows runtime availability | COMPLETE (official documentation review only) |
+| Actual target hosting provider/plan deployment and health check | NOT VERIFIED |
 | Production provider adoption | NOT APPROVED |
 
 Modern scaffold workflow runs on both `pull_request` and `push` events have completed with every job reporting failure before any step executes. The latest observed pair is PR run `45933166141` and push run `45933153709`; the push run's three job records also expose `steps: null` and no log URLs. For the PR run, the GitHub Jobs API returned empty step arrays, `runner_id: 0`, and an empty runner name for all three jobs; log retrieval previously returned `BlobNotFound`. This confirms the issue is not limited to the PR trigger, but does not establish whether the cause is repository Actions configuration, runner provisioning, billing/limits, or another platform-side condition. Do not label it a source-code failure or a successful test. API build, web build, NuGet restore, MySQL migrations, CRUD, transaction and concurrency checks remain **NOT VERIFIED / NOT RUN** until actual job steps execute.
@@ -96,3 +115,12 @@ Do not add the provider to the production API or begin DB-backed feature work un
 - Additional isolation check: the independent legacy workflow `legacy-seekergateway-build.yml` also failed on the same push/PR event window. Legacy PR run `46257292404` has its sole job with `runner_id: 0`, blank runner name and an empty steps array; its log is unavailable. This shows the pre-step runner failure is not specific to the modern workflow definition. It is consistent with a repository-wide Actions execution/runner problem, but does not identify the underlying setting or platform cause.
 
 - Owner-side troubleshooting checklist added: [`docs/GITHUB_ACTIONS_RUNNER_TROUBLESHOOTING.md`](../../docs/GITHUB_ACTIONS_RUNNER_TROUBLESHOOTING.md), commit `468e8fa858012a5d083fede64d4f03d0320463ed`. It documents the observed no-runner evidence, safe Settings checks and criteria for clearing the blocker.
+
+
+### Follow-up official compatibility and hosting review — 2026-11-29
+
+- Updated the official Connector/NET matrix: Connector/NET 26.10.0 lists EF Core 10.0 on .NET 10, and requires MySQL Server 8.0 or later. This is consistent with the isolated candidate package `MySql.EntityFrameworkCore` 10.0.12 (`+MySQL26.10.0`). It improves confidence in the selected candidate but is still vendor-declared compatibility, not executed proof.
+- Confirmed from the .NET support policy that .NET 10 is active LTS through 2028-11-14. The .NET 10 download page currently lists SDK 10.0.404 and ASP.NET Core Runtime 10.0.10. CI/runtime patch levels must be kept current.
+- Official Microsoft downloads document Linux and Windows ASP.NET Core runtime availability and the Windows IIS Hosting Bundle. No target hosting account/plan has been identified or deployed to, so actual hosting support remains NOT VERIFIED.
+- Package license remains `GPL-2.0-only WITH Universal-FOSS-exception-1.0` in NuGet metadata. No legal interpretation or commercial redistribution clearance is claimed; production adoption remains blocked pending review.
+- No source code, production API dependencies, production database, credentials or school data were changed by this review. No build or runtime test was run.
