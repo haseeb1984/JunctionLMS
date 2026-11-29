@@ -92,3 +92,5 @@ Do not add the provider to the production API or begin DB-backed feature work un
 - A read of the repository Actions permissions endpoint was not available through the connected GitHub integration, so the underlying platform/account configuration remains unknown. Do not infer a billing, permission, runner quota or source-code cause.
 - `workflow_dispatch` is now configured, but this integration did not expose a workflow-dispatch action; no manual dispatch was performed.
 - API/Web builds, NuGet restore and MySQL runtime tests remain **NOT RUN / NOT VERIFIED**. The CI blocker remains before job steps.
+
+- Additional isolation check: the independent legacy workflow `legacy-seekergateway-build.yml` also failed on the same push/PR event window. Legacy PR run `46257292404` has its sole job with `runner_id: 0`, blank runner name and an empty steps array; its log is unavailable. This shows the pre-step runner failure is not specific to the modern workflow definition. It is consistent with a repository-wide Actions execution/runner problem, but does not identify the underlying setting or platform cause.
