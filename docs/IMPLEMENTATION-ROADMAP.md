@@ -1,6 +1,6 @@
 # Junction LMS — Fresh Rebuild Implementation Roadmap
 
-**Status:** Phase 0 in progress  
+**Status:** Phase 3 IN PROGRESS / BLOCKED at GitHub Actions job startup  
 **Architecture direction:** Owner-approved fresh modern rebuild  
 **Working branch:** `work/legacy-mysql-local-setup`  
 **Database target:** MySQL (provider/runtime support must pass the Phase 3 compatibility gate)  
