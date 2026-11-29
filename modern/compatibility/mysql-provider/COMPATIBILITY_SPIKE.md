@@ -94,3 +94,5 @@ Do not add the provider to the production API or begin DB-backed feature work un
 - API/Web builds, NuGet restore and MySQL runtime tests remain **NOT RUN / NOT VERIFIED**. The CI blocker remains before job steps.
 
 - Additional isolation check: the independent legacy workflow `legacy-seekergateway-build.yml` also failed on the same push/PR event window. Legacy PR run `46257292404` has its sole job with `runner_id: 0`, blank runner name and an empty steps array; its log is unavailable. This shows the pre-step runner failure is not specific to the modern workflow definition. It is consistent with a repository-wide Actions execution/runner problem, but does not identify the underlying setting or platform cause.
+
+- Owner-side troubleshooting checklist added: [`docs/GITHUB_ACTIONS_RUNNER_TROUBLESHOOTING.md`](../../docs/GITHUB_ACTIONS_RUNNER_TROUBLESHOOTING.md), commit `468e8fa858012a5d083fede64d4f03d0320463ed`. It documents the observed no-runner evidence, safe Settings checks and criteria for clearing the blocker.
