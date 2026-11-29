@@ -147,3 +147,13 @@ Do not add the provider to the production API or begin DB-backed feature work un
 - A repository lookup for `modern/web/package-lock.json` returned GitHub 404 (file absent). Therefore the dependency graph is not lockfile-pinned and CI does not use `npm ci`; installs may resolve different compatible package versions over time. This is a reproducibility gap, not proof of a current build failure.
 - Do not hand-author or guess a lockfile. Generate it with the intended npm version using a successful dependency resolution, commit it, then change CI to `npm ci --no-audit --no-fund` and verify a clean build. This work remains pending because the current Actions jobs do not start and no verified npm dependency-resolution environment is available in this workflow.
 - Static configuration review only; TypeScript compilation and Vite production build remain **NOT RUN / NOT VERIFIED**.
+
+
+### CI runner recheck after web reproducibility review — 2026-11-29
+
+- The documentation-only commit `3f799fba3aa67efbf1e95e1360b96701193cd727` triggered Modern scaffold run `46258513824` and independent legacy workflow run `46258513820`.
+- Modern run jobs (API, Web and MySQL compatibility) all concluded `failure`; GitHub's jobs response returned `steps: null` and `logs_url: null` for all three. The legacy job had the same no-step/no-log result.
+- This is further evidence that the failure occurs before workflow steps and is not specific to the modern build definition. It still does not establish the platform/account root cause.
+- No retry was initiated: without job steps or logs, another retry would not test the source changes or provide new diagnostic evidence. Owner-side Actions settings/runner investigation and a manual workflow dispatch remain outstanding.
+- The missing npm lockfile remains an identified reproducibility gap; no lockfile was fabricated and no npm build was claimed.
+- API build, Web build, package restore and MySQL runtime tests remain **NOT RUN / NOT VERIFIED**. Phase 3 remains open and blocked.
