@@ -332,3 +332,6 @@ Only after the current phase is 100% complete, audited, verified and signed off 
 
 
 - API security foundation checklist added: [Phase 3 API security foundation checklist](PHASE3_API_SECURITY_FOUNDATION_CHECKLIST.md). It records the observed missing authentication registration/middleware, the tenant-aware authorization ordering dependency, fail-closed module-entitlement baseline, and concrete negative/integration test IDs. This is a design/test artifact only; implementation and execution remain pending CI recovery.
+
+
+- CI evidence refresh (2026-11-30): Modern workflow run [46259518576](https://github.com/haseeb1984/JunctionLMS/actions/runs/46259518576) and independent legacy run [46259518593](https://github.com/haseeb1984/JunctionLMS/actions/runs/46259518593), both on head `a0a99f38ae9eff98edbf0dbba3e1707e46e0b155`, again failed with all jobs reporting `steps: null`. No compiler, restore, database or test step ran; root cause remains unknown. The API security foundation test/design checklist and this evidence are recorded in [PHASE3_API_SECURITY_FOUNDATION_CHECKLIST.md](PHASE3_API_SECURITY_FOUNDATION_CHECKLIST.md). Phase 3 remains BLOCKED; no Phase 4 work or merge.
