@@ -1,0 +1,56 @@
+# GitHub Actions Runner Troubleshooting
+
+**Status:** Owner-side checks required  
+**Last evidence review:** 2026-11-29  
+**Affected repository:** `haseeb1984/JunctionLMS`  
+**Affected working branch:** `work/legacy-mysql-local-setup`
+
+## Why this runbook exists
+
+The modern scaffold workflow and the independent legacy workflow have both produced failed jobs before any job step ran. The available job records show `runner_id: 0`, an empty `runner_name`, and `steps: []`. Job-log retrieval returned `BlobNotFound`.
+
+Observed examples:
+
+| Workflow | Run | Event | Job evidence |
+|---|---:|---|---|
+| Modern scaffold build | `46257287093` | push | API, Web and MySQL jobs failed before steps |
+| Modern scaffold build | `46257292497` | pull request | API, Web and MySQL jobs failed before steps |
+| Legacy SeekerGateway build | `46257292404` | pull request | Single build job: `runner_id: 0`, empty steps |
+
+This evidence points to a runner/job-start problem before repository commands execute. It does **not** identify the cause. It is not evidence of a C#, TypeScript, NuGet, npm or MySQL test failure.
+
+## Owner checks in GitHub
+
+Please check these in order and record the exact result. Do not broaden permissions or change billing/settings without understanding the current policy.
+
+1. Open the repository **Settings → Actions → General**.
+2. Under **Actions permissions**, confirm GitHub Actions are enabled for this repository and check whether an organization/enterprise policy restricts this repository.
+3. Under **Workflow permissions**, confirm the repository policy permits the workflow's requested read-only repository access. The modern workflow currently declares only `contents: read`; do not grant write permissions for this build.
+4. Check whether the organization or enterprise has an Actions policy that blocks GitHub-hosted runners or restricts allowed runner types.
+5. Check the repository/organization **Actions → Runners** page:
+   - The current workflow uses GitHub-hosted `ubuntu-latest` runners, not a self-hosted runner.
+   - If self-hosted runners are required by policy, confirm an online runner exists with compatible labels and explicitly decide whether the workflow should be changed. Do not silently switch runner type.
+6. Check the account/organization Actions usage, spending limits, and any plan-level restrictions. Treat these as checks only; no billing or quota cause has been established by the run records.
+7. In **Actions → Modern scaffold build → Run workflow**, manually run the workflow on `work/legacy-mysql-local-setup`. Record the run URL and whether any job step starts.
+8. If it still fails before steps, capture the run's **Annotations**, job page, and any GitHub-provided message. Share the exact text; do not share secrets or tokens.
+
+## What not to change
+
+- Do not add repository or organization secrets for this runner issue.
+- Do not grant `contents: write` or broader token permissions; the build does not need them.
+- Do not enable unrestricted third-party actions as a speculative fix.
+- Do not switch to self-hosted runners without owner approval and a security/maintenance plan.
+- Do not change billing, plan, organization policy or branch protections based only on `runner_id: 0`.
+- Do not merge the existing draft PR #6. It targets the historic `work/phase-1-discovery` branch rather than `main` and is unrelated to resolving runner provisioning.
+
+## Verification criteria
+
+The blocker is cleared only when a fresh workflow run shows actual job steps executing. After that:
+
+1. Confirm API restore/build completes.
+2. Confirm web dependency install/build completes.
+3. Confirm the isolated MySQL 8.4 / EF Core 10 compatibility smoke test completes against its disposable CI database.
+4. Inspect and resolve any actual build/test failures.
+5. Record run URLs, commit SHA, job results and any remaining limitations in the compatibility report and implementation roadmap.
+
+Until those criteria pass, API/Web builds and MySQL runtime compatibility remain **NOT RUN / NOT VERIFIED**, and Phase 3 remains **IN PROGRESS**.
