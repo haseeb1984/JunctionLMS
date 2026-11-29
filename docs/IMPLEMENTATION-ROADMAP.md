@@ -46,7 +46,7 @@ See [ADR-006 — Fresh Modern Rebuild](../modern/ADR-006-FRESH-MODERN-REBUILD.md
 
 ## Sequential phases
 
-### Phase 0 — Governance, architecture decision and repository baseline (IN PROGRESS)
+### Phase 0 — Governance, architecture decision and repository baseline (RECORDED)
 
 Deliverables:
 - Owner-approved fresh rebuild direction recorded in ADR-006.
@@ -60,9 +60,9 @@ Exit gate:
 - Current working branch and relevant repository baseline are confirmed.
 - No unresolved governance conflict remains.
 
-### Phase 1 — Complete legacy system discovery
+### Phase 1 — Legacy system discovery (OWNER-ATTESTED COMPLETE; existing audit artifacts are baseline)
 
-Inventory and cross-reference first-party projects, dependencies, routes, MVC/Web API endpoints, controllers/actions/HTTP verbs, views, JavaScript entry points, models, EF mappings, DbSets, SQL tables/keys/constraints, uploads/downloads, exports, background processes, integrations, roles, permissions and workflows.
+Completion basis: the owner confirms that the legacy review/audit was completed before the rebuild request. Use the committed inventory, controller/action reviews, schema reconciliation, identity/authorization and workflow evidence as the accepted discovery baseline. Do not restart this work. Historical source/runtime limitations remain recorded in those artifacts and do not need to be re-audited unless a concrete implementation blocker or contradiction is found.
 
 For every discovered surface record: source evidence, purpose, actor, input/output, side effects, data sensitivity, tenant/resource ownership, dependencies, current behavior, unknowns and modern disposition.
 
@@ -76,11 +76,11 @@ Exit gate:
 - Traceability from each in-scope legacy surface to a documented requirement, retained behavior, approved exclusion or open question.
 - No unexplained critical workflow or data-domain gap.
 
-### Phase 2 — Product requirements, roles, workflows and security baseline
+### Phase 2 — Product requirements, roles, workflows and security baseline (OWNER-ATTESTED COMPLETE; approved requirements are baseline)
 
-Define the approved product scope and release priorities. Map every role to actions and resources; do not infer permissions from role names or menu visibility. Document platform Super Admin versus tenant roles, tenant membership, guardian/student relationships, module entitlement, data classification, retention, account lifecycle, recovery, audit requirements and all cross-tenant boundaries.
+Completion basis: the owner confirms that the new requirements were written before the rebuild request. Treat the existing approved requirements, architecture decision and security/tenancy audit documents as baseline. Do not repeat requirements discovery. A specific unresolved business rule may still block its dependent feature; resolve it narrowly when that implementation is reached, without reopening Phase 2 wholesale.
 
-Define end-to-end acceptance journeys for each in-scope module, including positive, negative, validation, failure and correction paths. Separate school fee collection from Junction SaaS subscription billing.
+Preserve the approved acceptance journeys and distinctions already recorded in the requirements register and system flow map, including separate school fee collection and Junction SaaS subscription billing.
 
 Tests/evidence:
 - Role/action/resource/module matrix.
