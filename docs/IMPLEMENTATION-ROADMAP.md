@@ -303,3 +303,5 @@ Only after the current phase is 100% complete, audited, verified and signed off 
 - Retried the failed jobs on push run `46257220687` once. Attempt 2 also failed before steps, with the same zero-runner / empty-step evidence. Job-log retrieval returned `BlobNotFound`.
 - Repository Actions permissions could not be inspected through the connected GitHub integration. Root cause therefore remains **UNKNOWN**; do not assume billing, permission, runner quota or source-code failure.
 - API build, web build, NuGet restore and MySQL runtime compatibility remain **NOT RUN / NOT VERIFIED**. Phase 3 remains **IN PROGRESS / BLOCKED at CI execution**.
+
+- Cross-workflow isolation check: the independent legacy SeekerGateway workflow also failed before steps on the same commit. Legacy PR run `46257292404` has `runner_id: 0`, blank runner name and `steps: []`. Therefore the failure is not isolated to the modern scaffold YAML; evidence is consistent with a repository-wide Actions runner/execution blocker. Exact cause remains unknown because repository Actions settings are not accessible through this integration.
