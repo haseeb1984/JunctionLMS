@@ -129,3 +129,12 @@ Do not add the provider to the production API or begin DB-backed feature work un
 ### Servicing patch correction — 2026-11-29
 
 - The prior note naming SDK 10.0.404 / ASP.NET Core Runtime 10.0.10 as the latest patch was stale. Microsoft's current support-policy table lists .NET 10.0.15, released 2026-11-10. Use the current supported `10.0.x` servicing line; verify the exact SDK/runtime installer for the selected OS at deployment time. This correction is documentation-only and does not change the target framework.
+
+
+### Latest CI runner recheck — 2026-11-29
+
+- Commit `4df7a40252221b2f584b44817b3eaae68930f8b1` has a completed PR-associated Modern scaffold build run `46258036589` with conclusion `failure`. Its three jobs (ASP.NET Core API, React/TypeScript web, and MySQL 8.4 / EF Core 10 compatibility) all report `steps: null` and no log URL.
+- The independent legacy workflow on the same commit has run `46258036574`, also concluded `failure`; its single build job likewise reports `steps: null` and no log URL.
+- These latest job summaries provide no executed-step evidence. They do not identify the underlying cause. Do not infer runner quota, billing, permissions, account configuration or a source-code defect from this response alone.
+- API/Web builds, package restore, and MySQL runtime compatibility tests remain **NOT RUN / NOT VERIFIED**. No retry was initiated because the jobs again failed without step execution; repeating retries without an owner-side Actions configuration check would add no useful evidence.
+- The latest commit and job records were checked through the connected GitHub integration on 2026-11-29. No application source, production dependency, database, credential or school data was changed by this recheck.
