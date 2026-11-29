@@ -1,6 +1,7 @@
 name: Modern scaffold build
 
 on:
+  workflow_dispatch:
   pull_request:
     paths:
       - "modern/api/**"
