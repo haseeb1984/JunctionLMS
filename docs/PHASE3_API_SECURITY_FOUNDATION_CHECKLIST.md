@@ -64,3 +64,14 @@ The exact middleware arrangement must be confirmed against the selected ASP.NET 
 ## Current execution status
 
 The repository's Modern and independent legacy GitHub Actions workflows have repeatedly failed before job steps start (job records have no executed steps/logs). Therefore this checklist is a static design/test plan only. No API build, authentication integration test or tenant-isolation test is claimed as run or passed. Do not begin protected feature implementation until CI execution is restored and the foundation is implemented and verified.
+
+
+## CI evidence refresh — 2026-11-30
+
+A fresh repository Actions read after the checklist commits found:
+
+- Modern scaffold workflow run [46259518576](https://github.com/haseeb1984/JunctionLMS/actions/runs/46259518576), head SHA `a0a99f38ae9eff98edbf0dbba3e1707e46e0b155`: API, Web and MySQL jobs all completed with failure and `steps: null`.
+- Independent legacy workflow run [46259518593](https://github.com/haseeb1984/JunctionLMS/actions/runs/46259518593), same head SHA: build job completed with failure and `steps: null`.
+- These are pull-request runs associated with PR #6. They still provide no executed step, compiler output or application test result. The platform/runner root cause remains unknown.
+- The working branch currently points to `a0a99f38ae9eff98edbf0dbba3e1707e46e0b155`. No workflow dispatch was possible through the connected GitHub actions.
+- Consequently all build, restore, MySQL runtime and API security tests remain NOT RUN / NOT VERIFIED. This refresh changes evidence only; it does not pass or close any Phase 3 gate.
