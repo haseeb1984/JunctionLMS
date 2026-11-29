@@ -138,3 +138,12 @@ Do not add the provider to the production API or begin DB-backed feature work un
 - These latest job summaries provide no executed-step evidence. They do not identify the underlying cause. Do not infer runner quota, billing, permissions, account configuration or a source-code defect from this response alone.
 - API/Web builds, package restore, and MySQL runtime compatibility tests remain **NOT RUN / NOT VERIFIED**. No retry was initiated because the jobs again failed without step execution; repeating retries without an owner-side Actions configuration check would add no useful evidence.
 - The latest commit and job records were checked through the connected GitHub integration on 2026-11-29. No application source, production dependency, database, credential or school data was changed by this recheck.
+
+
+### React/TypeScript dependency reproducibility check — 2026-11-29
+
+- Reviewed `modern/web/package.json`, `tsconfig.json`, `vite.config.ts` and the modern scaffold workflow on the working branch.
+- The web build script is `tsc -b && vite build`; CI selects Node.js 22 and invokes `npm install --no-audit --no-fund` followed by `npm run build`.
+- A repository lookup for `modern/web/package-lock.json` returned GitHub 404 (file absent). Therefore the dependency graph is not lockfile-pinned and CI does not use `npm ci`; installs may resolve different compatible package versions over time. This is a reproducibility gap, not proof of a current build failure.
+- Do not hand-author or guess a lockfile. Generate it with the intended npm version using a successful dependency resolution, commit it, then change CI to `npm ci --no-audit --no-fund` and verify a clean build. This work remains pending because the current Actions jobs do not start and no verified npm dependency-resolution environment is available in this workflow.
+- Static configuration review only; TypeScript compilation and Vite production build remain **NOT RUN / NOT VERIFIED**.
