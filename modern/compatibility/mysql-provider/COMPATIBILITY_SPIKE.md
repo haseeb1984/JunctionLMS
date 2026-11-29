@@ -157,3 +157,14 @@ Do not add the provider to the production API or begin DB-backed feature work un
 - No retry was initiated: without job steps or logs, another retry would not test the source changes or provide new diagnostic evidence. Owner-side Actions settings/runner investigation and a manual workflow dispatch remain outstanding.
 - The missing npm lockfile remains an identified reproducibility gap; no lockfile was fabricated and no npm build was claimed.
 - API build, Web build, package restore and MySQL runtime tests remain **NOT RUN / NOT VERIFIED**. Phase 3 remains open and blocked.
+
+
+
+### Current CI and API foundation preflight — 2026-11-29
+
+- Rechecked the latest working-branch commit `c50eb316d5b330b63eac2fa98be1bd5bb0973bcd`. Modern workflow push run `46258827223`, Modern PR run `46258832209`, and independent legacy PR run `46258832163` all concluded `failure`.
+- The three Modern jobs (API, Web and MySQL compatibility) and the legacy build job all report `steps: null`. No source build, package restore or database test execution is evidenced. These repeated results still do not identify the runner/platform root cause.
+- A bounded static preflight of `modern/api/JunctionLms.Api/Program.cs` found that the scaffold registers authorization but no authentication scheme and does not call `UseAuthentication()`. It also orders `UseAuthorization()` before the tenant-resolution and module-entitlement middleware. The current scaffold has no real protected business endpoints, so this is not evidence of an exploitable live endpoint; it is a foundation defect that must be resolved before protected APIs are introduced. Authentication must establish the principal first, and trusted tenant context must be resolved before any authorization policy that depends on it.
+- The existing tenant/module middleware files remain preliminary scaffold artifacts, not accepted security controls. Do not treat their presence as verified multi-tenancy or module enforcement.
+- This finding is recorded for the Phase 3 architecture-foundation checklist. No code-order change is made while the Phase 3 compatibility gate remains blocked; once CI execution is restored, correct the middleware/authentication pipeline and add focused authenticated/unauthenticated, missing/invalid tenant, cross-tenant and disabled-module negative tests before any feature endpoint is added.
+- Current status remains: API/Web build, NuGet restore and MySQL 8.4 runtime tests **NOT RUN / NOT VERIFIED**; hosting deployment **NOT VERIFIED**; provider adoption **NOT APPROVED**; Phase 3 **IN PROGRESS / BLOCKED**.
