@@ -82,3 +82,13 @@ Do not add the provider to the production API or begin DB-backed feature work un
 - any provider-specific failures are fixed and retested;
 - licensing and maintenance risks are reviewed;
 - the outcome is recorded in the roadmap and approved architecture baseline.
+
+
+### Follow-up CI evidence — 2026-11-29
+
+- Added the `workflow_dispatch` trigger to `.github/workflows/modern-scaffold-build.yml` in commit `02b63f812b36bcf59a33842953bf45b7cc8e4d88`. The same commit triggered fresh push and PR runs.
+- Fresh push run `46257220687` again completed with all three jobs failing before any steps. The raw Jobs API shows `runner_id: 0`, blank `runner_name`, and `steps: []` for each job. PR run `46257224537` has the same no-step failure pattern.
+- A controlled retry of failed jobs on push run `46257220687` was accepted (attempt 2) but again completed with all three jobs failing before steps; the retry job records also show `runner_id: 0`, blank runner names and empty steps. Log retrieval returns `BlobNotFound`.
+- A read of the repository Actions permissions endpoint was not available through the connected GitHub integration, so the underlying platform/account configuration remains unknown. Do not infer a billing, permission, runner quota or source-code cause.
+- `workflow_dispatch` is now configured, but this integration did not expose a workflow-dispatch action; no manual dispatch was performed.
+- API/Web builds, NuGet restore and MySQL runtime tests remain **NOT RUN / NOT VERIFIED**. The CI blocker remains before job steps.
