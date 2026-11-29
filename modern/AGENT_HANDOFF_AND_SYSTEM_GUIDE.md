@@ -14,11 +14,11 @@ The fresh rebuild direction remains React + TypeScript, ASP.NET Core targeting .
 **Repository:** `haseeb1984/JunctionLMS`  
 **Single working branch:** `work/legacy-mysql-local-setup`  
 **Branch policy:** all phases use this branch; do not create phase/feature/documentation branches.  
-**Current work is documentation/source discovery only.** Do not merge to `main`, deploy production, connect to production systems, migrate live data, or make production database changes without explicit owner approval.
+**Current active work: Phase 3 technology compatibility spike — IN PROGRESS / BLOCKED at GitHub Actions job startup.** The isolated MySQL provider harness and modern CI workflow are authored but have not executed. Do not begin feature implementation or claim runtime compatibility until the gate passes. Do not merge to `main`, deploy production, connect to production systems, migrate live data, or make production database changes without explicit owner approval.
 
 ## 0. Current owner instruction — mandatory phase boundary
 
-The owner has approved the **fresh modern rebuild** using React + TypeScript, ASP.NET Core targeting .NET 10, and MySQL as the initial database target. The accepted decision is recorded in `ADR-006-FRESH-MODERN-REBUILD.md`. **Phase 0 remains in progress**: continue discovery, resolve documentation conflicts and complete its exit gate before feature implementation or database migrations begin. MySQL EF Core provider compatibility and .NET 10 hosting/runtime support remain explicit verification gates. This approval settles the strategy direction; it does not declare the application implemented or runtime-verified.
+The owner has approved the **fresh modern rebuild** using React + TypeScript, ASP.NET Core targeting .NET 10, and MySQL as the initial database target. The accepted decision is recorded in `ADR-006-FRESH-MODERN-REBUILD.md`. The owner also confirms that the legacy audit and requirements work were completed before the rebuild request; use those artifacts as the baseline and do not restart them. Phase 0 governance baseline is recorded. **Current active phase: Phase 3 — technology compatibility spike, IN PROGRESS / BLOCKED at CI job startup.** The provider candidate, isolated harness and CI workflow are authored, but builds and MySQL runtime checks remain NOT RUN / NOT VERIFIED. Do not start feature implementation until Phase 3's compatibility, hosting and CI exit gates pass and the phase is signed off.
 
 The discovery branch currently contains premature, unverified tenant-context/module-entitlement implementation files from earlier turns. They are documented in `SYSTEM_ANALYSIS_AND_REBUILD_BLUEPRINT.md`; do not treat them as verified or owner-approved architecture. No build/tests were run.
 
