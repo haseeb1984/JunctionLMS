@@ -42,7 +42,7 @@ public sealed class AuthenticationFoundationTests : IClassFixture<WebApplication
     }
 
     [Fact]
-    public async Task Authentication_cookie_has_required_security_flags()
+    public void Authentication_cookie_has_required_security_flags()
     {
         var options = _factory.Services
             .GetRequiredService<IOptionsMonitor<CookieAuthenticationOptions>>()
