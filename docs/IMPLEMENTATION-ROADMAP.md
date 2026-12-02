@@ -355,3 +355,20 @@ Only after the current phase is 100% complete, audited, verified and signed off 
 - Web dependency install and production build: PASS.
 - MySQL service container initialized, checkout and .NET SDK setup passed; isolated provider smoke-test step is still IN PROGRESS at the latest check. No MySQL runtime result is claimed.
 - Phase 3 remains IN PROGRESS. Do not start Phase 4 until MySQL runtime checks, hosting-profile evidence, authentication/tenant middleware foundation work and all remaining exit-gate evidence are complete.
+
+
+### Phase 3 compatibility smoke test — PASS (2026-12-02)
+
+Modern workflow run [46825050381](https://github.com/haseeb1984/JunctionLMS/actions/runs/46825050381) completed successfully for all three jobs. Its logs show checkout of merge commit 297ccb11859fe67ee40c79d3aec42a77ca17b9fe, containing working-branch commit d2318bc440d98a1480e024b1a2a570279d3ba002 merged into PR #6's historic base.
+
+- ASP.NET Core API: NuGet restore PASS; Release build PASS.
+- React/TypeScript: npm dependency install PASS; production build PASS.
+- MySQL 8.4 / EF Core 10 isolated smoke test PASS:
+  - Provider connected; migration was recorded; repeated migrate was idempotent.
+  - Insert, generated key and query round-trip passed.
+  - Transaction rollback left no persisted row.
+  - Optimistic concurrency conflict was detected.
+  - Duplicate entry was rejected by the MySQL unique index.
+  - Log ended with MYSQL EF CORE COMPATIBILITY SMOKE TEST PASSED.
+- The provider compatibility smoke gate is now technically PASS for this isolated MySQL 8.4 test environment. It does not prove every production workload or hosting profile, and does not resolve the package licensing/commercial distribution review.
+- Remaining Phase 3 gates: provider licensing/maintenance disposition, selected hosting profile(s) and actual deploy/health check, API authentication-provider decision/implementation and tenant-before-authorization pipeline, and the remaining architecture-foundation checklist/tests. Phase 3 remains IN PROGRESS; no Phase 4 work or main merge is authorized.
