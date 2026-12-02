@@ -1,6 +1,6 @@
 # ADR-0001: Initial authentication and identity architecture (proposal)
 
-- Status: PROPOSED — owner approval required; no provider or implementation is selected.
+- Status: APPROVED — owner approved Option A on 2026-12-02. The approval selects ASP.NET Core Identity with first-party secure cookies as the direction; it does not approve an external IdP or waive the required implementation/security gates.
 - Date: 2026-12-02
 - Scope: Phase 3 architecture decision for the fresh Junction LMS rebuild.
 - Constraints: React + TypeScript; ASP.NET Core .NET 10; MySQL initial database; modular monolith; tenant isolation; local/on-prem, VPS/web hosting, and Azure/cloud deployments.
@@ -33,9 +33,9 @@ Advantages: specialist identity lifecycle and federation capabilities; appropria
 
 Limitations: adds vendor/service dependency, configuration and operational cost; pricing and availability vary by hosting model; self-hosting adds a separate critical service to patch, back up, monitor, and secure. No current owner requirement or hosting decision establishes this as necessary.
 
-## Provisional recommendation
+## Approved decision
 
-Prefer Option A for the initial browser-based LMS, subject to owner approval and a focused .NET 10 + MySQL implementation spike. Keep authentication behind ASP.NET Core authentication schemes and application abstractions so a standards-based external OIDC provider can be added later without rewriting tenant authorization.
+Use Option A for the initial browser-based LMS: ASP.NET Core Identity for account management with first-party secure HttpOnly cookies for browser sessions. The account store and Identity EF Core migrations remain subject to the focused .NET 10 + MySQL implementation spike and provider licensing/maintenance disposition. Keep authentication behind ASP.NET Core authentication schemes and application abstractions so a standards-based external OIDC provider can be added later without rewriting tenant authorization.
 
 Do not add OpenIddict, Keycloak, Entra External ID, Auth0, or another external IdP unless a verified requirement demands it. Do not treat ASP.NET Core Identity API proprietary bearer tokens as a general-purpose OAuth/OIDC server.
 
@@ -62,9 +62,9 @@ Do not add OpenIddict, Keycloak, Entra External ID, Auth0, or another external I
 - Document secret/key storage, rotation, backup/restore, incident response, and account recovery.
 - Record package licensing and supported-version review.
 
-## Owner decision required
+## Approval record
 
-Approve or reject the provisional Option A recommendation. If rejected, identify the required capability that makes a separate IdP or authorization server necessary (for example enterprise SSO, multiple first-party applications, mobile clients, or third-party API consumers). This proposal alone does not authorize implementation.
+Owner approved Option A on 2026-12-02. This authorizes the team to proceed with the approved architecture and its bounded implementation/security spike. It does not authorize production deployment, adoption of an unreviewed database provider license, or introduction of an external IdP. If future requirements establish enterprise SSO, multiple independent clients, mobile clients, or third-party API consumers, record a separate decision before adding an authorization server or external IdP.
 
 ## References
 
