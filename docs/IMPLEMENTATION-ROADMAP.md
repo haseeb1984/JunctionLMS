@@ -346,3 +346,12 @@ Only after the current phase is 100% complete, audited, verified and signed off 
 - Updated `modern/api/JunctionLms.Api/JunctionLms.Api.csproj` from `Microsoft.AspNetCore.OpenApi 10.0.0` to `10.0.15` in commit `7b238290e7e5fb4b98c07b80847853d64ffd2498`. This is a narrowly scoped security/servicing fix. The new dependency graph still requires CI restore/build verification.
 - At the latest observation, the MySQL job had completed runner setup but was still initializing its MySQL service container; the compatibility smoke-test step had not started. MySQL provider runtime compatibility remains NOT RUN / NOT VERIFIED.
 - No merge to `main`, branch creation, production database operation, or production dependency adoption occurred. Phase 3 remains IN PROGRESS and cannot close until the current working-branch CI run, MySQL runtime checks, hosting verification, security foundation checklist and remaining Phase 3 gates are completed.
+
+
+### Phase 3 CI update — run 46825050381 (2026-12-02)
+
+- This run was created for commit d2318bc440d98a1480e024b1a2a570279d3ba002; checkout log confirms merge commit 297ccb11859fe67ee40c79d3aec42a77ca17b9fe containing that commit merged into PR #6's historic base. Results therefore validate the current working-branch changes as included in that PR merge, but do not change PR #6's base or authorize merging it.
+- API NuGet restore: PASS. API Release build: PASS.
+- Web dependency install and production build: PASS.
+- MySQL service container initialized, checkout and .NET SDK setup passed; isolated provider smoke-test step is still IN PROGRESS at the latest check. No MySQL runtime result is claimed.
+- Phase 3 remains IN PROGRESS. Do not start Phase 4 until MySQL runtime checks, hosting-profile evidence, authentication/tenant middleware foundation work and all remaining exit-gate evidence are complete.
