@@ -188,3 +188,20 @@ Do not add the provider to the production API or begin DB-backed feature work un
 - React/TypeScript dependency installation and production build: **PASS**.
 - MySQL 8.4 service container initialization, repository checkout and .NET 10 SDK setup: **PASS**. The isolated provider smoke-test command remains **IN PROGRESS** at the latest check; migration/CRUD/rollback/concurrency/unique-index outcomes are not yet available.
 - This confirms the API package update resolves the NU1903 restore blocker in the tested merge ref. It does not complete provider compatibility acceptance.
+
+
+### Isolated MySQL 8.4 / EF Core 10 test result — PASS (2026-12-02)
+
+Workflow run [46825050381](https://github.com/haseeb1984/JunctionLMS/actions/runs/46825050381) completed the isolated compatibility smoke test successfully against the disposable MySQL 8.4 service (server version 8.4.13).
+
+Verified by actual CI log output:
+1. Provider connected, migration recorded, repeated migrate idempotent.
+2. Insert, generated key and query round-trip.
+3. Transaction rollback left no persisted row.
+4. Optimistic concurrency conflict detected.
+5. MySQL duplicate-entry error confirmed unique-index enforcement.
+6. Harness ended with MYSQL EF CORE COMPATIBILITY SMOKE TEST PASSED.
+
+The same run also passed API NuGet restore + Release build and React/TypeScript dependency install + production build. The API uses Microsoft.AspNetCore.OpenApi 10.0.15 after the transitive Microsoft.OpenApi advisory fix.
+
+**Scope:** This is a PASS for the dedicated compatibility harness and disposable MySQL 8.4 environment only. It is not a production schema migration, production API DB integration, full query/performance proof, MariaDB support claim, or hosting deployment. Provider production adoption remains subject to licensing/commercial distribution and maintenance review. Phase 3 remains open until the remaining foundation and hosting gates are verified.
