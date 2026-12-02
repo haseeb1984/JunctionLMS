@@ -1,0 +1,103 @@
+using JunctionLms.Api.Modules;
+using JunctionLms.Api.Tenancy;
+using Microsoft.AspNetCore.Http;
+
+namespace JunctionLms.Tests;
+
+public sealed class TenantModuleEntitlementMiddlewareTests
+{
+    [Fact]
+    public async Task Module_endpoint_fails_closed_when_tenant_context_is_missing()
+    {
+        var store = new RecordingEntitlementStore(enabled: true);
+        var nextCalled = false;
+        var middleware = new TenantModuleEntitlementMiddleware(_ =>
+        {
+            nextCalled = true;
+            return Task.CompletedTask;
+        });
+        var context = CreateContext();
+        var tenantContext = new FakeTenantContext(Guid.Empty, isResolved: false);
+
+        await middleware.InvokeAsync(context, tenantContext, store);
+
+        Assert.Equal(StatusCodes.Status403Forbidden, context.Response.StatusCode);
+        Assert.False(nextCalled);
+        Assert.Equal(0, store.CallCount);
+    }
+
+    [Fact]
+    public async Task Module_endpoint_fails_closed_when_entitlement_is_disabled()
+    {
+        var tenantId = Guid.NewGuid();
+        var store = new RecordingEntitlementStore(enabled: false);
+        var nextCalled = false;
+        var middleware = new TenantModuleEntitlementMiddleware(_ =>
+        {
+            nextCalled = true;
+            return Task.CompletedTask;
+        });
+        var context = CreateContext();
+        var tenantContext = new FakeTenantContext(tenantId, isResolved: true);
+
+        await middleware.InvokeAsync(context, tenantContext, store);
+
+        Assert.Equal(StatusCodes.Status403Forbidden, context.Response.StatusCode);
+        Assert.False(nextCalled);
+        Assert.Equal(1, store.CallCount);
+        Assert.Equal(tenantId, store.LastTenantId);
+        Assert.Equal("attendance", store.LastModuleKey);
+    }
+
+    [Fact]
+    public async Task Module_endpoint_continues_only_when_authoritative_store_enables_it()
+    {
+        var store = new RecordingEntitlementStore(enabled: true);
+        var nextCalled = false;
+        var middleware = new TenantModuleEntitlementMiddleware(_ =>
+        {
+            nextCalled = true;
+            return Task.CompletedTask;
+        });
+
+        await middleware.InvokeAsync(
+            CreateContext(),
+            new FakeTenantContext(Guid.NewGuid(), isResolved: true),
+            store);
+
+        Assert.True(nextCalled);
+        Assert.Equal(1, store.CallCount);
+    }
+
+    private static DefaultHttpContext CreateContext()
+    {
+        var context = new DefaultHttpContext();
+        context.Response.Body = new MemoryStream();
+        context.SetEndpoint(new Endpoint(
+            _ => Task.CompletedTask,
+            new EndpointMetadataCollection(new RequireModuleAttribute("attendance")),
+            "module-test"));
+        return context;
+    }
+
+    private sealed class FakeTenantContext(Guid tenantId, bool isResolved) : ITenantContext
+    {
+        public Guid TenantId { get; } = tenantId;
+        public bool IsResolved { get; } = isResolved;
+    }
+
+    private sealed class RecordingEntitlementStore(bool enabled) : ITenantModuleEntitlementStore
+    {
+        public int CallCount { get; private set; }
+        public Guid LastTenantId { get; private set; }
+        public string? LastModuleKey { get; private set; }
+
+        public ValueTask<bool> IsEnabledAsync(Guid tenantId, string moduleKey, CancellationToken cancellationToken)
+        {
+            CallCount++;
+            LastTenantId = tenantId;
+            LastModuleKey = moduleKey;
+            return ValueTask.FromResult(enabled);
+        }
+    }
+}
