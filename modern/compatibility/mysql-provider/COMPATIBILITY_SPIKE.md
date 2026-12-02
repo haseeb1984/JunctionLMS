@@ -179,3 +179,12 @@ Do not add the provider to the production API or begin DB-backed feature work un
 - The API project dependency was updated from `Microsoft.AspNetCore.OpenApi 10.0.0` to `10.0.15` in commit `7b238290e7e5fb4b98c07b80847853d64ffd2498`. NuGet metadata for 10.0.15 specifies Microsoft.OpenApi >=2.13.0 and <3.0.0; the advisory fixes the affected 2.x line at 2.7.5. This should move the dependency graph onto a patched version, but it remains unverified until the current working-branch restore/build passes.
 - The MySQL job had started its hosted runner but was still initializing its service container at the last check. Migration/CRUD/rollback/concurrency/unique-index smoke tests remain NOT RUN / NOT VERIFIED.
 - Provider production adoption remains NOT APPROVED; licensing/maintenance review and actual MySQL runtime verification are still mandatory.
+
+
+### Current CI verification update — run 46825050381 (2026-12-02)
+
+- Run is associated with commit d2318bc440d98a1480e024b1a2a570279d3ba002; its API/Web job logs show checkout of merge commit 297ccb11859fe67ee40c79d3aec42a77ca17b9fe, which includes the working-branch changes merged into PR #6's historic base.
+- API NuGet restore and Release build: **PASS**.
+- React/TypeScript dependency installation and production build: **PASS**.
+- MySQL 8.4 service container initialization, repository checkout and .NET 10 SDK setup: **PASS**. The isolated provider smoke-test command remains **IN PROGRESS** at the latest check; migration/CRUD/rollback/concurrency/unique-index outcomes are not yet available.
+- This confirms the API package update resolves the NU1903 restore blocker in the tested merge ref. It does not complete provider compatibility acceptance.
