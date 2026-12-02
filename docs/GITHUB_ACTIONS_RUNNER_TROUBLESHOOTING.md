@@ -101,3 +101,16 @@ Modern run [46825050381](https://github.com/haseeb1984/JunctionLMS/actions/runs/
 - MySQL job: container initialization, checkout and .NET SDK setup completed; isolated compatibility smoke-test step remains **IN PROGRESS** at the latest poll.
 
 The earlier runner-startup failure is not reproducing in this run. The API package security fix is now verified by successful restore/build on the PR merge containing the working-branch commit. The MySQL runtime gate is still pending. These results do not authorize merging PR #6 or main.
+
+
+### Final result for run 46825050381 — 2026-12-02
+
+All three Modern scaffold jobs completed successfully:
+
+- API: NuGet restore and Release build PASS.
+- Web: npm install and Vite/TypeScript production build PASS.
+- MySQL: service health check, .NET 10 setup and isolated compatibility command PASS.
+
+The MySQL log explicitly records successful migration application and repeated-migrate idempotence, insert/generated-key/query round-trip, transaction rollback, optimistic concurrency detection, and unique-index duplicate rejection, ending with MYSQL EF CORE COMPATIBILITY SMOKE TEST PASSED.
+
+The previous no-step runner-startup symptom is cleared for this run. The API dependency update to Microsoft.AspNetCore.OpenApi 10.0.15 is verified by successful restore/build. The run checks out merge commit 297ccb11859fe67ee40c79d3aec42a77ca17b9fe, which contains working-branch commit d2318bc440d98a1480e024b1a2a570279d3ba002 merged into PR #6's historic base. Do not infer that PR #6 has been merged or change its target. No main merge was performed.
