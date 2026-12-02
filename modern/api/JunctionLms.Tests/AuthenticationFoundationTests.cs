@@ -5,7 +5,6 @@ using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Antiforgery;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Authorization.Infrastructure;
-using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.DependencyInjection;
@@ -72,13 +71,13 @@ public sealed class AuthenticationFoundationTests : IClassFixture<WebApplication
 
         var loginContext = new DefaultHttpContext();
         await options.Events.OnRedirectToLogin(new RedirectContext<CookieAuthenticationOptions>(
-            loginContext, scheme, options));
+            loginContext, scheme, options, new AuthenticationProperties(), "/login"));
         Assert.Equal(StatusCodes.Status401Unauthorized, loginContext.Response.StatusCode);
         Assert.False(loginContext.Response.Headers.ContainsKey("Location"));
 
         var deniedContext = new DefaultHttpContext();
         await options.Events.OnRedirectToAccessDenied(new RedirectContext<CookieAuthenticationOptions>(
-            deniedContext, scheme, options));
+            deniedContext, scheme, options, new AuthenticationProperties(), "/forbidden"));
         Assert.Equal(StatusCodes.Status403Forbidden, deniedContext.Response.StatusCode);
         Assert.False(deniedContext.Response.Headers.ContainsKey("Location"));
     }
