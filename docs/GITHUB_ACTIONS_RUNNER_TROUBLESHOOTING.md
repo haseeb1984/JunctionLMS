@@ -89,3 +89,15 @@ A controlled rerun of Modern run [46321919371](https://github.com/haseeb1984/Jun
 The advisory identifies Microsoft.OpenApi 2.x versions below 2.7.5 as affected and 2.7.5+ as patched. Microsoft.AspNetCore.OpenApi 10.0.15 is a .NET 10 package whose dependency range selects Microsoft.OpenApi 2.13.0 or later below 3.0.0. The API project reference was updated from 10.0.0 to 10.0.15 in commit `7b238290e7e5fb4b98c07b80847853d64ffd2498`. The fix is not considered verified until a working-branch restore/build succeeds and the resolved package graph is inspected.
 
 The runner-startup blocker is therefore no longer reproducing in this rerun. Do not infer that all CI configuration problems are permanently resolved; verify the push-triggered run for the current working branch. No settings, billing, secrets, branch protections, PR targets, or main-branch contents were changed.
+
+
+### 2026-12-02 follow-up — current fix verification run
+
+Modern run [46825050381](https://github.com/haseeb1984/JunctionLMS/actions/runs/46825050381), associated with commit d2318bc440d98a1480e024b1a2a570279d3ba002, has actual runner execution. The API and Web logs both show checkout of merge commit 297ccb11859fe67ee40c79d3aec42a77ca17b9fe, which merges the current working-branch commit into PR #6's historic base.
+
+- API NuGet restore: **PASS**.
+- API Release build: **PASS**.
+- Web npm install and production build: **PASS**.
+- MySQL job: container initialization, checkout and .NET SDK setup completed; isolated compatibility smoke-test step remains **IN PROGRESS** at the latest poll.
+
+The earlier runner-startup failure is not reproducing in this run. The API package security fix is now verified by successful restore/build on the PR merge containing the working-branch commit. The MySQL runtime gate is still pending. These results do not authorize merging PR #6 or main.
