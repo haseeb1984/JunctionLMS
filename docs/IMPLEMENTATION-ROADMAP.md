@@ -335,3 +335,14 @@ Only after the current phase is 100% complete, audited, verified and signed off 
 
 
 - CI evidence refresh (2026-11-30): Modern workflow run [46259518576](https://github.com/haseeb1984/JunctionLMS/actions/runs/46259518576) and independent legacy run [46259518593](https://github.com/haseeb1984/JunctionLMS/actions/runs/46259518593), both on head `a0a99f38ae9eff98edbf0dbba3e1707e46e0b155`, again failed with all jobs reporting `steps: null`. No compiler, restore, database or test step ran; root cause remains unknown. The API security foundation test/design checklist and this evidence are recorded in [PHASE3_API_SECURITY_FOUNDATION_CHECKLIST.md](PHASE3_API_SECURITY_FOUNDATION_CHECKLIST.md). Phase 3 remains BLOCKED; no Phase 4 work or merge.
+
+
+## Phase 3 CI execution recovery and dependency security fix — 2026-12-02
+
+- A controlled rerun of Modern workflow run [46321919371](https://github.com/haseeb1984/JunctionLMS/actions/runs/46321919371) was accepted. Unlike prior attempts, hosted runners started and emitted real step logs. This resolves the previously observed pre-step runner-startup symptom for this attempt; it does not establish why earlier attempts failed.
+- Important scope limitation: the rerun was associated with the existing PR #6 and checked out merge ref `f4617aa78763335fee22003e43687233da7dac6f` (PR #6 merge), not the current working-branch HEAD. Treat these results as diagnostic evidence only, not as verification of the current working branch.
+- Web job completed successfully: dependency installation and `npm run build` passed on that PR merge ref.
+- API job reached `.NET 10 SDK 10.0.404` and NuGet restore, then failed with NU1903 because transitive `Microsoft.OpenApi 2.0.0` is affected by GHSA-v5pm-xwqc-g5wc. API build was skipped. The advisory's patched 2.x line begins at 2.7.5; Microsoft.AspNetCore.OpenApi 10.0.15 targets .NET 10 and depends on Microsoft.OpenApi 2.13.0 or later in the 2.x line.
+- Updated `modern/api/JunctionLms.Api/JunctionLms.Api.csproj` from `Microsoft.AspNetCore.OpenApi 10.0.0` to `10.0.15` in commit `7b238290e7e5fb4b98c07b80847853d64ffd2498`. This is a narrowly scoped security/servicing fix. The new dependency graph still requires CI restore/build verification.
+- At the latest observation, the MySQL job had completed runner setup but was still initializing its MySQL service container; the compatibility smoke-test step had not started. MySQL provider runtime compatibility remains NOT RUN / NOT VERIFIED.
+- No merge to `main`, branch creation, production database operation, or production dependency adoption occurred. Phase 3 remains IN PROGRESS and cannot close until the current working-branch CI run, MySQL runtime checks, hosting verification, security foundation checklist and remaining Phase 3 gates are completed.
