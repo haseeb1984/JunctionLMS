@@ -168,3 +168,14 @@ Do not add the provider to the production API or begin DB-backed feature work un
 - The existing tenant/module middleware files remain preliminary scaffold artifacts, not accepted security controls. Do not treat their presence as verified multi-tenancy or module enforcement.
 - This finding is recorded for the Phase 3 architecture-foundation checklist. No code-order change is made while the Phase 3 compatibility gate remains blocked; once CI execution is restored, correct the middleware/authentication pipeline and add focused authenticated/unauthenticated, missing/invalid tenant, cross-tenant and disabled-module negative tests before any feature endpoint is added.
 - Current status remains: API/Web build, NuGet restore and MySQL 8.4 runtime tests **NOT RUN / NOT VERIFIED**; hosting deployment **NOT VERIFIED**; provider adoption **NOT APPROVED**; Phase 3 **IN PROGRESS / BLOCKED**.
+
+
+### CI execution recovery and API dependency advisory — 2026-12-02
+
+- Controlled rerun of Modern run `46321919371` started hosted runners and executed workflow steps, unlike the previous no-step failures.
+- This run was associated with existing PR #6 and checked out merge ref `f4617aa78763335fee22003e43687233da7dac6f`, not the current working-branch HEAD. Its results are diagnostic only.
+- Web dependency installation and production build passed on that PR merge ref.
+- API restore failed with NU1903 on transitive `Microsoft.OpenApi 2.0.0` (GHSA-v5pm-xwqc-g5wc); the API build did not run.
+- The API project dependency was updated from `Microsoft.AspNetCore.OpenApi 10.0.0` to `10.0.15` in commit `7b238290e7e5fb4b98c07b80847853d64ffd2498`. NuGet metadata for 10.0.15 specifies Microsoft.OpenApi >=2.13.0 and <3.0.0; the advisory fixes the affected 2.x line at 2.7.5. This should move the dependency graph onto a patched version, but it remains unverified until the current working-branch restore/build passes.
+- The MySQL job had started its hosted runner but was still initializing its service container at the last check. Migration/CRUD/rollback/concurrency/unique-index smoke tests remain NOT RUN / NOT VERIFIED.
+- Provider production adoption remains NOT APPROVED; licensing/maintenance review and actual MySQL runtime verification are still mandatory.
