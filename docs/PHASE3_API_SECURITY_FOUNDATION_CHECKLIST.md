@@ -1,6 +1,6 @@
 # Phase 3 — API authentication, tenant and module security foundation
 
-**Status:** DESIGN / STATIC REVIEW ONLY — implementation and tests pending CI recovery  
+**Status:** DESIGN COMPLETE; implementation and tests PENDING authentication-mechanism decision  
 **Date:** 2026-11-29  
 **Scope:** Modern ASP.NET Core API scaffold only. This checklist is not a claim of implemented or verified security.
 
@@ -75,3 +75,13 @@ A fresh repository Actions read after the checklist commits found:
 - These are pull-request runs associated with PR #6. They still provide no executed step, compiler output or application test result. The platform/runner root cause remains unknown.
 - The working branch currently points to `a0a99f38ae9eff98edbf0dbba3e1707e46e0b155`. No workflow dispatch was possible through the connected GitHub actions.
 - Consequently all build, restore, MySQL runtime and API security tests remain NOT RUN / NOT VERIFIED. This refresh changes evidence only; it does not pass or close any Phase 3 gate.
+
+
+## CI recovery update — 2026-12-02
+
+- CI execution is now working for the Modern scaffold. Run [46825050381](https://github.com/haseeb1984/JunctionLMS/actions/runs/46825050381) passed the API restore/build, Web production build and isolated MySQL 8.4 / EF Core 10 compatibility smoke test.
+- This removes the prior CI availability blocker for implementing and testing this checklist.
+- No authentication scheme has been selected or configured. The product requirements/architecture must establish the approved identity issuer and credential model before adding token validation, signing keys, issuer/audience values or cookie/session behavior. Do not hard-code secrets or invent a local identity provider.
+- The middleware-order issue remains present in Program.cs: authorization currently executes before tenant resolution, and no authentication middleware is configured. No security behavior is claimed as implemented or tested.
+- Next Phase 3 work is to reconcile the approved identity requirements, document the authentication decision, implement authentication → tenant resolution → tenant-aware authorization → module entitlement ordering, and add the listed negative integration tests. Keep module entitlements fail-closed until the authoritative platform-managed store exists.
+- CI result validates only the existing scaffold builds and isolated MySQL probe; it does not validate authentication, tenant isolation, module entitlements, production database integration or hosting.
