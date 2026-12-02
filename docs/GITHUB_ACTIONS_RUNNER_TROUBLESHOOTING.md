@@ -74,3 +74,18 @@ Additional repository facts checked:
 - The GitHub Actions permissions endpoint could not be inspected through the connected integration. Therefore repository/org Actions policy, hosted-runner entitlement and billing/usage limits remain unverified. Admin permission alone does not prove any of those settings.
 
 No settings, billing, secrets, runner configuration, branch protection or PR target were changed. The workflow YAML currently requests only `contents: read` for the modern build and uses GitHub-hosted `ubuntu-latest` / `windows-latest` runners. The owner-side checklist above remains the required unblock.
+
+
+## 2026-12-02 — successful runner startup and newly exposed build finding
+
+A controlled rerun of Modern run [46321919371](https://github.com/haseeb1984/JunctionLMS/actions/runs/46321919371) was accepted and actual hosted-runner steps executed. The jobs API reported:
+
+- Web: setup, checkout, Node.js setup, npm dependency installation and production build all completed successfully.
+- API: runner setup, checkout and .NET 10 SDK setup completed; NuGet restore failed with NU1903 because transitive `Microsoft.OpenApi 2.0.0` is flagged by GHSA-v5pm-xwqc-g5wc. API build was skipped.
+- MySQL: runner setup completed; MySQL service container initialization was still in progress at the last observation. The provider smoke-test step had not started.
+
+**Important:** This rerun belongs to existing PR #6. The API log shows checkout of merge ref `f4617aa78763335fee22003e43687233da7dac6f`, so these results are diagnostic and are not a verification run for current branch `work/legacy-mysql-local-setup`.
+
+The advisory identifies Microsoft.OpenApi 2.x versions below 2.7.5 as affected and 2.7.5+ as patched. Microsoft.AspNetCore.OpenApi 10.0.15 is a .NET 10 package whose dependency range selects Microsoft.OpenApi 2.13.0 or later below 3.0.0. The API project reference was updated from 10.0.0 to 10.0.15 in commit `7b238290e7e5fb4b98c07b80847853d64ffd2498`. The fix is not considered verified until a working-branch restore/build succeeds and the resolved package graph is inspected.
+
+The runner-startup blocker is therefore no longer reproducing in this rerun. Do not infer that all CI configuration problems are permanently resolved; verify the push-triggered run for the current working branch. No settings, billing, secrets, branch protections, PR targets, or main-branch contents were changed.
