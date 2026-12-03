@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.Antiforgery;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Authorization.Infrastructure;
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 using System.Net.Http.Json;
@@ -98,7 +99,10 @@ public sealed class AuthenticationFoundationTests : IClassFixture<AuthenticatedW
     [Fact]
     public async Task Authenticated_client_can_obtain_antiforgery_request_token_and_secure_cookie()
     {
-        using var client = _factory.CreateClient();
+        using var client = _factory.CreateClient(new WebApplicationFactoryClientOptions
+        {
+            BaseAddress = new Uri("https://localhost")
+        });
 
         var response = await client.GetAsync("/security/antiforgery-token");
 
