@@ -6,18 +6,18 @@ using Microsoft.AspNetCore.Antiforgery;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Authorization.Infrastructure;
 using Microsoft.AspNetCore.Http;
-using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
+using System.Net.Http.Json;
 using System.Security.Claims;
 
 namespace JunctionLms.Tests;
 
-public sealed class AuthenticationFoundationTests : IClassFixture<WebApplicationFactory<Program>>
+public sealed class AuthenticationFoundationTests : IClassFixture<AuthenticatedWebApplicationFactory>
 {
-    private readonly WebApplicationFactory<Program> _factory;
+    private readonly AuthenticatedWebApplicationFactory _factory;
 
-    public AuthenticationFoundationTests(WebApplicationFactory<Program> factory)
+    public AuthenticationFoundationTests(AuthenticatedWebApplicationFactory factory)
     {
         _factory = factory;
     }
@@ -93,6 +93,25 @@ public sealed class AuthenticationFoundationTests : IClassFixture<WebApplication
         Assert.Equal(CookieSecurePolicy.Always, options.Cookie.SecurePolicy);
         Assert.Equal(SameSiteMode.Strict, options.Cookie.SameSite);
         Assert.Equal("/", options.Cookie.Path);
+    }
+
+    [Fact]
+    public async Task Authenticated_client_can_obtain_antiforgery_request_token_and_secure_cookie()
+    {
+        using var client = _factory.CreateClient();
+
+        var response = await client.GetAsync("/security/antiforgery-token");
+
+        Assert.Equal(System.Net.HttpStatusCode.OK, response.StatusCode);
+        var payload = await response.Content.ReadFromJsonAsync<AntiforgeryTokenResponse>();
+        Assert.False(string.IsNullOrWhiteSpace(payload?.RequestToken));
+
+        var cookie = Assert.Single(response.Headers.GetValues("Set-Cookie"));
+        Assert.Contains("__Host-JunctionLms.Antiforgery=", cookie, StringComparison.Ordinal);
+        Assert.Contains("secure", cookie, StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("httponly", cookie, StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("samesite=strict", cookie, StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("path=/", cookie, StringComparison.OrdinalIgnoreCase);
     }
 
     [Fact]
@@ -217,6 +236,8 @@ public sealed class AuthenticationFoundationTests : IClassFixture<WebApplication
             return ValueTask.FromResult(isActiveMember);
         }
     }
+
+    private sealed record AntiforgeryTokenResponse(string RequestToken);
 
     private sealed record TenantMiddlewareResult(int StatusCode, bool NextCalled, TenantContext TenantContext);
 }
