@@ -6,7 +6,7 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace JunctionLms.Tests;
 
-internal sealed class AuthenticatedWebApplicationFactory : WebApplicationFactory<Program>
+public sealed class AuthenticatedWebApplicationFactory : WebApplicationFactory<Program>
 {
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
@@ -14,13 +14,13 @@ internal sealed class AuthenticatedWebApplicationFactory : WebApplicationFactory
         {
             services.AddAuthentication(options =>
             {
-                options.DefaultScheme = TestAuthenticationHandler.Scheme;
-                options.DefaultAuthenticateScheme = TestAuthenticationHandler.Scheme;
-                options.DefaultChallengeScheme = TestAuthenticationHandler.Scheme;
-                options.DefaultForbidScheme = TestAuthenticationHandler.Scheme;
+                options.DefaultScheme = TestAuthenticationHandler.TestScheme;
+                options.DefaultAuthenticateScheme = TestAuthenticationHandler.TestScheme;
+                options.DefaultChallengeScheme = TestAuthenticationHandler.TestScheme;
+                options.DefaultForbidScheme = TestAuthenticationHandler.TestScheme;
             })
             .AddScheme<AuthenticationSchemeOptions, TestAuthenticationHandler>(
-                TestAuthenticationHandler.Scheme,
+                TestAuthenticationHandler.TestScheme,
                 _ => { });
         });
     }
