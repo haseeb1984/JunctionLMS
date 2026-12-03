@@ -1,6 +1,8 @@
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Antiforgery;
 using JunctionLms.Api.Modules;
+using JunctionLms.Api.Security;
 using JunctionLms.Api.Tenancy;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -58,9 +60,10 @@ if (app.Environment.IsDevelopment())
     app.MapOpenApi();
 }
 
-// Authentication must run before tenant resolution. Tenant context must be
-// established before authorization policies evaluate tenant-scoped resources.
+// Authentication must run before CSRF and tenant checks. Tenant context must
+// be established before authorization policies evaluate tenant-scoped resources.
 app.UseAuthentication();
+app.UseMiddleware<AntiforgeryValidationMiddleware>();
 app.UseTenantResolution();
 app.UseAuthorization();
 app.UseTenantModuleEntitlements();
@@ -83,6 +86,15 @@ app.MapGet("/", () => Results.Ok(new
 .AllowAnonymous()
 .WithName("ApiRoot")
 .WithTags("Operations");
+
+app.MapGet("/security/antiforgery-token", (IAntiforgery antiforgery, HttpContext context) =>
+{
+    var tokens = antiforgery.GetAndStoreTokens(context);
+    return Results.Ok(new { requestToken = tokens.RequestToken });
+})
+.RequireAuthorization()
+.WithName("GetAntiforgeryToken")
+.WithTags("Security");
 
 app.Run();
 
