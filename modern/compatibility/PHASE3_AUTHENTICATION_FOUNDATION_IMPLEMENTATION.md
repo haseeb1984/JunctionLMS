@@ -1,6 +1,6 @@
-# Phase 3 — Authentication foundation implementation record
+# Phase 3 — Authentication and tenant security foundation record
 
-Date: 2026-12-02
+Date: 2026-12-03
 Branch: work/legacy-mysql-local-setup
 Decision: ADR-0001 approved by owner on 2026-12-02 (ASP.NET Core Identity + first-party secure cookies).
 
@@ -10,33 +10,35 @@ Decision: ADR-0001 approved by owner on 2026-12-02 (ASP.NET Core Identity + firs
 - Configured an HttpOnly, Secure-only, SameSite=Lax __Host- authentication cookie, root path, eight-hour expiry and sliding expiration.
 - Configured API-friendly authentication challenge/forbid responses (401/403; no HTML redirects).
 - Added a fallback authorization policy requiring an authenticated user.
-- Registered antiforgery services with the X-CSRF-TOKEN request header and a Secure, HttpOnly, SameSite=Strict __Host- antiforgery cookie.
-- Corrected middleware order to authentication → tenant resolution → authorization → module entitlement.
+- Added an authenticated GET endpoint at /security/antiforgery-token. It stores the antiforgery cookie and returns the request token for the X-CSRF-TOKEN header.
+- Added middleware that validates antiforgery tokens on authenticated unsafe methods (POST, PUT, PATCH, DELETE and other non-safe methods); failed validation returns HTTP 400 before endpoint execution. Safe methods bypass validation; unauthenticated requests continue to authorization and are not converted into CSRF errors.
+- Configured the antiforgery cookie as Secure-only, HttpOnly, SameSite=Strict and Path=/.
+- Corrected middleware order to authentication → antiforgery validation → tenant resolution → authorization → module entitlement.
+- Added a server-side ITenantMembershipStore contract. Tenant resolution now requires a stable authenticated user identifier and validates the claimed tenant against this store before resolving request tenant context. Request-supplied X-Tenant-ID is not used as authority.
+- Registered a deny-all membership store by default. This deliberately blocks all tenant-scoped endpoints until an authoritative persistent membership store is implemented; it is a secure bootstrap, not production membership functionality.
 - Explicitly marked only the health and root informational endpoints anonymous.
 - Removed permissive cross-origin CORS configuration. The approved browser architecture uses same-origin /api routing/proxying; do not introduce credentialed cross-origin cookies without a separate security review.
 
 ## Automated verification evidence
 
-Workflow run #93 (46834780082) on commit 8851585e5828aae0ac517e6122e2c823c531a124 completed:
-- ASP.NET Core API (.NET 10) build: PASS.
-- React and TypeScript web build: PASS.
-- MySQL 8.4 / EF Core 10 compatibility smoke test: PASS.
-- API authentication and tenancy tests: FAIL at compile time because the two RedirectContext test instances omitted required AuthenticationProperties and target URL constructor arguments.
-
-The test-constructor issue was corrected in commit 8e67be07bf6a768d7f4ea3da063d11f76bdbb651. A successful rerun of the corrected test suite is still required; the authentication foundation remains NOT VERIFIED until then.
+- Workflow run #93 (46834780082): API build PASS; React/TypeScript build PASS; MySQL 8.4 / EF Core 10 compatibility PASS. API tests initially failed at compile time due to missing RedirectContext constructor arguments.
+- Corrected baseline verification in workflow run #98 (46838234061): all four jobs PASS, including API authentication/tenancy tests, API build, web build and MySQL provider smoke test.
+- CSRF middleware tests were added for safe methods, invalid token rejection, valid token continuation and unauthenticated requests. Latest membership tests cover active membership, inactive/nonmember rejection, missing stable user identifier and ignored spoofed tenant header.
+- A later workflow run #102 (47088769181) passed all four jobs for the preceding middleware/API update. The subsequent tenant-membership implementation and its latest test changes were committed after that run and still require a CI run on the current branch head. Do not treat the latest membership tests as verified until that run completes.
 
 ## Deliberate non-claims / remaining work
 
-- This is the authentication pipeline foundation, not a complete sign-in system. There are no Identity user tables/store, registration, invitation, login, logout, password reset, email verification, MFA, session-revocation endpoints, or antiforgery-token issuance endpoint yet.
+- This is the security pipeline foundation, not a complete sign-in system. There are no Identity user tables/store, registration, invitation, login, logout, password reset, email verification, MFA, or session-revocation endpoints yet.
 - No authentication cookie can be issued through a user-facing sign-in flow until the ASP.NET Core Identity store and credential workflows are implemented.
-- The MySQL EF Core provider package licensing/maintenance review is still a prerequisite before production adoption of that provider for Identity persistence.
-- The current tenant middleware still reads tenant_id from the authenticated principal. A later identity implementation must issue that claim only from verified active tenant membership, never from untrusted request input. Multi-membership tenant switching needs an explicit server-side membership validation flow.
-- The current module entitlement store is deny-all bootstrap behavior; no module should be exposed until a persistent, platform-admin-controlled entitlement store is implemented and tested.
+- The MySQL EF Core provider package licensing/maintenance review remains a prerequisite before production adoption of that provider for Identity persistence.
+- The deny-all tenant membership store is intentionally nonfunctional for tenant access. It must be replaced only by a tested, authoritative persistent membership implementation; never by trusting a tenant claim alone.
+- The current module entitlement store is also deny-all bootstrap behavior; no module should be exposed until a persistent, platform-admin-controlled entitlement store is implemented and tested.
 - Secure-only cookies require HTTPS, including local development. Do not weaken the __Host- cookie security flags to make plain HTTP work.
 
-## Remaining verification and implementation
+## Remaining Phase 3 gates
 
-- Required tests: anonymous fallback denial; explicit anonymous health/root; authenticated API success; unauthenticated challenge returns 401 without redirect; authorization forbid returns 403 without redirect; cookie flags and expiry; antiforgery validation on unsafe methods; tenant context resolved before authorization; cross-tenant membership spoofing denied; module entitlement fail-closed.
-- Implement antiforgery token issuance and enforce token validation on unsafe methods before claiming CSRF protection is active.
-- Implement server-side active tenant membership validation before tenant identity claims are trusted.
-- Until the corrected test suite passes and remaining security controls are implemented and verified, Phase 3 remains open.
+- Run CI against the current branch head and fix any failures. Latest tenant membership changes are NOT VERIFIED until this passes.
+- Add an end-to-end test for antiforgery token issuance, cookie storage, missing/invalid token rejection and valid token acceptance through the real API pipeline.
+- Implement and test the persistent tenant membership store, including active/inactive status, user-to-tenant boundaries, multi-tenant membership selection, revocation behavior and concurrency. Current deny-all store must remain until this is ready.
+- Complete the MySQL provider legal/licensing and maintenance/support review before selecting it for Identity persistence.
+- Only after these gates should Identity persistence and credential workflows be implemented. Phase 3 remains IN PROGRESS.
