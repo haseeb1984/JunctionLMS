@@ -103,7 +103,8 @@ public sealed class AuthenticationFoundationTests : IClassFixture<WebApplication
         Assert.False(anonymous.NextCalled);
 
         var invalidPrincipal = new ClaimsPrincipal(new ClaimsIdentity(
-            [new Claim(ClaimTypes.Name, "user"), new Claim("tenant_id", "not-a-guid")],
+            [new Claim(ClaimTypes.Name, "user"), new Claim(ClaimTypes.NameIdentifier, "user-1"),
+             new Claim("tenant_id", "not-a-guid")],
             CookieAuthenticationDefaults.AuthenticationScheme));
         var invalid = await InvokeTenantMiddlewareAsync(invalidPrincipal);
         Assert.Equal(StatusCodes.Status403Forbidden, invalid.StatusCode);
@@ -111,24 +112,65 @@ public sealed class AuthenticationFoundationTests : IClassFixture<WebApplication
     }
 
     [Fact]
-    public async Task Tenant_resolution_uses_only_the_authenticated_tenant_claim()
+    public async Task Tenant_resolution_requires_active_server_side_membership_and_ignores_spoofed_header()
     {
         var tenantId = Guid.NewGuid();
+        var membershipStore = new RecordingTenantMembershipStore(isActiveMember: true);
         var principal = new ClaimsPrincipal(new ClaimsIdentity(
-            [new Claim(ClaimTypes.Name, "user"), new Claim("tenant_id", tenantId.ToString())],
+            [new Claim(ClaimTypes.Name, "user"), new Claim(ClaimTypes.NameIdentifier, "user-1"),
+             new Claim("tenant_id", tenantId.ToString())],
             CookieAuthenticationDefaults.AuthenticationScheme));
 
-        var result = await InvokeTenantMiddlewareAsync(principal, headerTenantId: Guid.NewGuid().ToString());
+        var result = await InvokeTenantMiddlewareAsync(
+            principal,
+            headerTenantId: Guid.NewGuid().ToString(),
+            membershipStore: membershipStore);
 
         Assert.Equal(StatusCodes.Status200OK, result.StatusCode);
         Assert.True(result.NextCalled);
         Assert.True(result.TenantContext.IsResolved);
         Assert.Equal(tenantId, result.TenantContext.TenantId);
+        Assert.Equal("user-1", membershipStore.LastUserId);
+        Assert.Equal(tenantId, membershipStore.LastTenantId);
+    }
+
+    [Fact]
+    public async Task Tenant_resolution_rejects_inactive_or_nonmember_tenant()
+    {
+        var tenantId = Guid.NewGuid();
+        var membershipStore = new RecordingTenantMembershipStore(isActiveMember: false);
+        var principal = new ClaimsPrincipal(new ClaimsIdentity(
+            [new Claim(ClaimTypes.NameIdentifier, "user-2"), new Claim("tenant_id", tenantId.ToString())],
+            CookieAuthenticationDefaults.AuthenticationScheme));
+
+        var result = await InvokeTenantMiddlewareAsync(principal, membershipStore: membershipStore);
+
+        Assert.Equal(StatusCodes.Status403Forbidden, result.StatusCode);
+        Assert.False(result.NextCalled);
+        Assert.False(result.TenantContext.IsResolved);
+        Assert.Equal(1, membershipStore.CallCount);
+    }
+
+    [Fact]
+    public async Task Tenant_resolution_rejects_principal_without_stable_user_identifier()
+    {
+        var tenantId = Guid.NewGuid();
+        var membershipStore = new RecordingTenantMembershipStore(isActiveMember: true);
+        var principal = new ClaimsPrincipal(new ClaimsIdentity(
+            [new Claim("tenant_id", tenantId.ToString())],
+            CookieAuthenticationDefaults.AuthenticationScheme));
+
+        var result = await InvokeTenantMiddlewareAsync(principal, membershipStore: membershipStore);
+
+        Assert.Equal(StatusCodes.Status403Forbidden, result.StatusCode);
+        Assert.False(result.NextCalled);
+        Assert.Equal(0, membershipStore.CallCount);
     }
 
     private static async Task<TenantMiddlewareResult> InvokeTenantMiddlewareAsync(
         ClaimsPrincipal principal,
-        string? headerTenantId = null)
+        string? headerTenantId = null,
+        RecordingTenantMembershipStore? membershipStore = null)
     {
         var context = new DefaultHttpContext();
         context.User = principal;
@@ -151,8 +193,29 @@ public sealed class AuthenticationFoundationTests : IClassFixture<WebApplication
             return Task.CompletedTask;
         });
 
-        await middleware.InvokeAsync(context, tenantContext);
+        await middleware.InvokeAsync(
+            context,
+            tenantContext,
+            membershipStore ?? new RecordingTenantMembershipStore(isActiveMember: true));
         return new TenantMiddlewareResult(context.Response.StatusCode, nextCalled, tenantContext);
+    }
+
+    private sealed class RecordingTenantMembershipStore(bool isActiveMember) : ITenantMembershipStore
+    {
+        public int CallCount { get; private set; }
+        public string? LastUserId { get; private set; }
+        public Guid LastTenantId { get; private set; }
+
+        public ValueTask<bool> IsActiveMemberAsync(
+            string userId,
+            Guid tenantId,
+            CancellationToken cancellationToken)
+        {
+            CallCount++;
+            LastUserId = userId;
+            LastTenantId = tenantId;
+            return ValueTask.FromResult(isActiveMember);
+        }
     }
 
     private sealed record TenantMiddlewareResult(int StatusCode, bool NextCalled, TenantContext TenantContext);
