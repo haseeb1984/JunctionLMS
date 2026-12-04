@@ -119,6 +119,76 @@ public sealed class AuthenticationFoundationTests : IClassFixture<AuthenticatedW
     }
 
     [Fact]
+    public async Task Authenticated_unsafe_request_without_csrf_token_is_rejected_by_http_pipeline()
+    {
+        using var client = _factory.CreateClient(new WebApplicationFactoryClientOptions
+        {
+            BaseAddress = new Uri("https://localhost"),
+            HandleCookies = true
+        });
+
+        using var response = await client.PostAsync(
+            "/security/antiforgery-token",
+            new StringContent(string.Empty));
+
+        Assert.Equal(System.Net.HttpStatusCode.BadRequest, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task Authenticated_unsafe_request_with_invalid_csrf_token_is_rejected_by_http_pipeline()
+    {
+        using var client = _factory.CreateClient(new WebApplicationFactoryClientOptions
+        {
+            BaseAddress = new Uri("https://localhost"),
+            HandleCookies = true
+        });
+
+        var tokenResponse = await client.GetAsync("/security/antiforgery-token");
+        Assert.Equal(System.Net.HttpStatusCode.OK, tokenResponse.StatusCode);
+
+        using var request = new HttpRequestMessage(
+            HttpMethod.Post,
+            "/security/antiforgery-token")
+        {
+            Content = new StringContent(string.Empty)
+        };
+        request.Headers.Add("X-CSRF-TOKEN", "definitely-not-a-valid-token");
+
+        using var response = await client.SendAsync(request);
+
+        Assert.Equal(System.Net.HttpStatusCode.BadRequest, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task Authenticated_unsafe_request_with_cookie_and_matching_csrf_token_passes_validation()
+    {
+        using var client = _factory.CreateClient(new WebApplicationFactoryClientOptions
+        {
+            BaseAddress = new Uri("https://localhost"),
+            HandleCookies = true
+        });
+
+        var tokenResponse = await client.GetAsync("/security/antiforgery-token");
+        Assert.Equal(System.Net.HttpStatusCode.OK, tokenResponse.StatusCode);
+        var payload = await tokenResponse.Content.ReadFromJsonAsync<AntiforgeryTokenResponse>();
+        Assert.False(string.IsNullOrWhiteSpace(payload?.RequestToken));
+
+        using var request = new HttpRequestMessage(
+            HttpMethod.Post,
+            "/security/antiforgery-token")
+        {
+            Content = new StringContent(string.Empty)
+        };
+        request.Headers.Add("X-CSRF-TOKEN", payload!.RequestToken);
+
+        using var response = await client.SendAsync(request);
+
+        // The mapped endpoint is GET-only. A 405 proves the request passed
+        // authentication and antiforgery middleware and reached endpoint routing.
+        Assert.Equal(System.Net.HttpStatusCode.MethodNotAllowed, response.StatusCode);
+    }
+
+    [Fact]
     public async Task Tenant_resolution_rejects_anonymous_and_invalid_tenant_claims()
     {
         var anonymous = await InvokeTenantMiddlewareAsync(new ClaimsPrincipal(new ClaimsIdentity()));
