@@ -91,6 +91,16 @@ jobs:
           MYSQL_CONNECTION_STRING: "Server=127.0.0.1;Port=3306;Database=junction_lms_compat;User ID=junction_lms;Password=junction_lms_ci;"
         run: dotnet run --project modern/compatibility/mysql-provider/JunctionLms.MySqlCompatibility.csproj --configuration Release
 
+      - name: Create isolated Microting provider database
+        run: |
+          mysql --host=127.0.0.1 --port=3306 --user=root --password=root \
+            --execute="CREATE DATABASE junction_lms_microting_compat CHARACTER SET utf8mb4; GRANT ALL PRIVILEGES ON junction_lms_microting_compat.* TO 'junction_lms'@'%'; FLUSH PRIVILEGES;"
+
+      - name: Run isolated Microting EF Core 10 provider evaluation
+        env:
+          MYSQL_CONNECTION_STRING: "Server=127.0.0.1;Port=3306;Database=junction_lms_microting_compat;User ID=junction_lms;Password=junction_lms_ci;"
+        run: dotnet run --project modern/compatibility/mysql-provider-microting/JunctionLms.MySqlMicrotingCompatibility.csproj --configuration Release
+
   api-tests:
     name: API authentication and tenancy tests
     runs-on: ubuntu-latest
