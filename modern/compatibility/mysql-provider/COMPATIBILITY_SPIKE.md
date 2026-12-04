@@ -205,3 +205,47 @@ Verified by actual CI log output:
 The same run also passed API NuGet restore + Release build and React/TypeScript dependency install + production build. The API uses Microsoft.AspNetCore.OpenApi 10.0.15 after the transitive Microsoft.OpenApi advisory fix.
 
 **Scope:** This is a PASS for the dedicated compatibility harness and disposable MySQL 8.4 environment only. It is not a production schema migration, production API DB integration, full query/performance proof, MariaDB support claim, or hosting deployment. Provider production adoption remains subject to licensing/commercial distribution and maintenance review. Phase 3 remains open until the remaining foundation and hosting gates are verified.
+
+## Additional EF Core 10 provider candidate — Microting fork (2026-12-04)
+
+A second MySQL-only provider candidate has been identified for isolated evaluation because the Oracle Connector/NET package's GPL/Universal-FOSS-Exception license remains a commercial-use legal gate.
+
+Candidate: `Microting.EntityFrameworkCore.MySql` **10.0.14**.
+
+Public-source findings checked 2026-12-04:
+- NuGet identifies package version 10.0.14 as MIT-licensed, published 2026-10-29, and targeting EF Core 10 / .NET 10. It depends on MySqlConnector >= 2.6.2.
+- The provider source repository is `microting/Pomelo.EntityFrameworkCore.MySql`, explicitly marked as forked from `PomeloFoundation/Pomelo.EntityFrameworkCore.MySql`. The fork's README documents the EF Core 10 and .NET 10 compatibility line and a rebranded assembly/namespace.
+- The original Pomelo repository README now says that Pomelo supports EF Core 9 and earlier and directs EF Core 10+ users to Microting.
+- The fork's README describes the package as a fast-moving version intended to follow .NET releases and directs feature requests to the originating repository. This means the MIT license is a promising legal alternative, but does not by itself establish commercial support, security response commitments, long-term governance or supply-chain assurance.
+- Its published compatibility matrix reports MySQL 8.4 testing. This is vendor/repository documentation, not Junction LMS runtime evidence.
+
+Sources:
+- https://www.nuget.org/packages/Microting.EntityFrameworkCore.MySql/10.0.14
+- https://github.com/microting/Pomelo.EntityFrameworkCore.MySql
+- https://github.com/PomeloFoundation/Pomelo.EntityFrameworkCore.MySql
+
+### Isolated evaluation work
+
+A second disposable-database harness was added under `modern/compatibility/mysql-provider-microting/` using package 10.0.14. It is deliberately separate from the Oracle Connector/NET harness and is not referenced by the production API. The CI workflow now runs both providers against separate databases on the same disposable MySQL 8.4 service.
+
+The Microting harness is designed to check:
+1. .NET 10 / EF Core 10 restore and compilation.
+2. Migration application, history recording and repeated-migrate idempotence.
+3. Generated-key insert and query round-trip.
+4. Transaction rollback.
+5. Optimistic concurrency conflict detection.
+6. Unique-index enforcement and probe-row cleanup.
+
+Status at authoring: **IMPLEMENTED; CI RUNTIME VERIFICATION PENDING**. The package is not selected for production and no production provider dependency has changed. Its dependency closure, package signing/provenance, maintainer/security response, release process, known limitations and commercial support expectations still require review.
+
+### Decision gate
+
+Do not automatically replace the Oracle provider with Microting. Compare both candidates using:
+- Successful CI execution of the same isolated MySQL 8.4 smoke-test contract.
+- Exact transitive dependency and license inventory (including MySqlConnector and EF Core).
+- Repository governance, maintainer continuity, security advisory/patch process and support expectations.
+- Release provenance, package signing and source-to-package correspondence.
+- Any behavior differences or provider-specific limitations.
+
+The Microting candidate may remove the identified GPL licensing uncertainty if the exact package and all transitive licenses are confirmed MIT/permissive, but that determination requires a full dependency and legal review. Production adoption remains **NOT APPROVED** pending evidence and owner approval.
+
