@@ -29,7 +29,7 @@ Decision: ADR-0001 approved by owner on 2026-12-02 (ASP.NET Core Identity + firs
 - Added an integration test for authenticated antiforgery token issuance and Secure/HttpOnly/SameSite cookie attributes.
 - Latest tenant membership tests cover active membership, inactive/nonmember rejection, missing stable user identifier and ignored spoofed tenant header.
 - Workflow run #128 (47096966622) completed successfully with all four jobs PASS: API build, API authentication/tenancy tests, React/TypeScript build and MySQL 8.4 / EF Core 10 compatibility smoke test.
-- Workflow run #130 (47315966212), for commit 5d3ffbd0bb261fccfee8d4be6b7de916461fe0e7, verified the latest HTTP-pipeline CSRF tests: API authentication/tenancy test job PASS (23 passed, 0 failed), API build PASS and React/TypeScript build PASS. MySQL compatibility job was still running at the time of this record; the full run is not yet recorded as complete.
+- Workflow run #130 (47315966212), for commit 5d3ffbd0bb261fccfee8d4be6b7de916461fe0e7, verified the latest HTTP-pipeline CSRF tests: API authentication/tenancy test job PASS (23 passed, 0 failed), API build PASS and React/TypeScript build PASS. The full run subsequently completed successfully (conclusion: success).
 
 ## Deliberate non-claims / remaining work
 
@@ -42,7 +42,7 @@ Decision: ADR-0001 approved by owner on 2026-12-02 (ASP.NET Core Identity + firs
 
 ## Remaining Phase 3 gates
 
-- Complete and record the full CI run #130, including the MySQL compatibility job; API/authentication/tenancy and web/API build jobs have passed.
+- Complete and record the full CI run #130, including the MySQL compatibility job; All four jobs in run #130 are now PASS: API build, API authentication/tenancy tests (23 passed, 0 failed), React/TypeScript build and MySQL 8.4 / EF Core 10 compatibility smoke test.
 - Implement and test the persistent tenant membership store, including active/inactive status, user-to-tenant boundaries, multi-tenant membership selection, revocation behavior and concurrency. Keep the deny-all store until an authoritative implementation is ready.
 - Complete the MySQL provider legal/licensing and maintenance/support review before selecting it for Identity or tenant-membership persistence.
 - Only after these gates should Identity persistence and credential workflows be implemented. Phase 3 remains IN PROGRESS.
