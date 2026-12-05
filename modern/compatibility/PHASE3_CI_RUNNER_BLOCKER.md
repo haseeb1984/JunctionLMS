@@ -21,6 +21,9 @@ For the latest commit, GitHub's job records showed all four modern jobs and the 
 
 A subsequent run for commit `4ca2456099b488d7c52b77243815b0223f883f75` also completed with all four modern jobs failing (run `47545465533`) and the legacy workflow failing (run `47545465563`). The modern job records again had no logs URL; the step endpoint for the API job returned an empty array and downloading its logs returned `BlobNotFound`. This repeats the same evidence gap after the isolated Identity prototype and its CI step were added; it does not establish whether the new prototype compiles or passes.
 
+
+The workflow commit `aeec08369c6868330921be88cbe9d03a086db74c` produced push run `47545513651` and pull-request runs `47545517152` / `47545517427`; all four modern jobs in the push run completed as failures. Job records again had no logs URLs. This does not reveal whether the new Identity package metadata gate or the Identity smoke prototype executed.
+
 ## What this does and does not establish
 
 This is evidence that the workflows did not provide normal step-level execution evidence. It is **not** evidence that a particular .NET test, npm build, MySQL test, or legacy MSBuild command failed. No failing command or compiler diagnostic is available from these records.
