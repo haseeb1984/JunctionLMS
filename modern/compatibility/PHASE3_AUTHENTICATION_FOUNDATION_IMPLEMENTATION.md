@@ -107,3 +107,18 @@ CI workflow run: [#171](https://github.com/haseeb1984/JunctionLMS/actions/runs/4
 - Test commit: `4a7c677dfbd0d452274555f9cce7998dcd4093c8`.
 - CI #187 https://github.com/haseeb1984/JunctionLMS/actions/runs/47486402809 completed successfully: API build, API authentication/tenancy tests, React/TypeScript build, and isolated MySQL 8.4/Microting EF Core 10 compatibility all PASS.
 - The newly added default-store test is covered by CI #191, which was queued/running at documentation time; do not mark that individual test verified until its workflow completes.
+
+
+## Host-only cookie configuration verification — 2026-12-05
+
+- Added explicit authentication-cookie option assertions for the `__Host-` requirements: `Domain` is unset, `Path=/`, Secure-only transport and HttpOnly; also verifies the cookie is marked essential and retains SameSite=Lax and the configured eight-hour sliding lifetime.
+- Added antiforgery-cookie option assertions for no `Domain`, root path, Secure-only, HttpOnly and SameSite=Strict.
+- Test commit: `d1103b4f9b95ce7ff1b4bb44fa3b7fbba886577b`.
+- CI workflow #195: https://github.com/haseeb1984/JunctionLMS/actions/runs/47486641189 — all four jobs completed successfully: API authentication/tenancy tests, ASP.NET Core API build, React/TypeScript web build, and isolated MySQL 8.4 / EF Core 10 Microting compatibility and package signature checks.
+- The CI result verifies configuration-level invariants. There is not yet a user-facing sign-in flow that emits an authentication cookie; do not describe cookie issuance, login or session lifecycle as implemented.
+
+## Current Phase 3 status
+
+- The default tenant-membership deny-all test and host-only cookie configuration tests have passed their respective CI runs (#191 and #195).
+- The API remains an authentication/security foundation only; persistent Identity and tenant-membership stores remain gated by the written Microting licensing/dependency and maintenance/support qualification.
+- Phase 3 remains IN PROGRESS. No Phase 4 work or merge to main is authorized by this verification.
