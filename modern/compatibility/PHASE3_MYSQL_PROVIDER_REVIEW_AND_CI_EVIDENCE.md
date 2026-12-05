@@ -88,3 +88,17 @@ Qualification conclusion:
 - Production database schema creation/migration and customer data operations remain prohibited without explicit deployment authorization, backup and rollback planning.
 - Persistent tenant membership and ASP.NET Core Identity persistence may proceed only after the licensing/support qualification gate is documented as satisfied and the relevant implementation/test slice is ready.
 - Phase 3 remains IN PROGRESS. Phase 4 must not start until all Phase 3 exit criteria, evidence, documentation, audit gaps and owner sign-off are complete.
+
+
+## 7. Enforced dependency license-metadata gate — 2026-12-05
+
+The dependency inventory script now supports `--fail-on-missing`. In this mode, any resolved NuGet package without an explicit `license` element in its installed nuspec (including a missing nuspec or empty license element) causes a non-zero exit. The CI provider job invokes the script with this flag, so an incomplete metadata inventory can no longer silently pass.
+
+Evidence on exact commit `a3319f76343c16fad4d1e23708a88715964a56db`:
+- Modern workflow run #47526335942: all four jobs PASS. Its MySQL job confirms the isolated legacy provider check, Microting build and runtime evaluation, enforced dependency license-metadata gate, and NuGet package signature verification all PASS.
+- Run: https://github.com/haseeb1984/JunctionLMS/actions/runs/47526335942
+- A second duplicate modern run #47526339259 was still running at the time of this documentation update; the completed run above is already on the exact same commit SHA.
+- Legacy workflow run #47526339265: PASS on the same exact commit.
+- The metadata gate checks presence of declared metadata only. It does not parse/validate SPDX expressions, adjudicate license compatibility, inspect bundled notices/source obligations, or replace legal review of SaaS and on-premise distribution.
+
+This is an automated-control improvement, not closure of the legal gate. Provider legal review, support/maintenance risk acceptance, and written contingency/exit strategy remain outstanding. Phase 3 remains IN PROGRESS; production Identity/tenant persistence remains gated and Phase 4 is not authorized.
