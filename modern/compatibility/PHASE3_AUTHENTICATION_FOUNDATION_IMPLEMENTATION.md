@@ -89,3 +89,12 @@ CI workflow run: [#171](https://github.com/haseeb1984/JunctionLMS/actions/runs/4
 - The implementation was correct; the test was tightened to assert the semantic directives `CacheControl.NoStore` and `CacheControl.NoCache` rather than exact header serialization.
 - Corrected test commit: `6a9fac7281d0364872c4ef45667d0d0bd6ba0f33`.
 - Corrected CI workflow #183: https://github.com/haseeb1984/JunctionLMS/actions/runs/47486276452 — queued at documentation time. Previous run #179 API test job failed (24 passed, 1 failed); do not mark this change as verified until #183 completes.
+
+
+## Tenant membership cancellation propagation — 2026-12-05
+
+- Added an integration-foundation unit test proving `TenantResolutionMiddleware` forwards `HttpContext.RequestAborted` unchanged to `ITenantMembershipStore.IsActiveMemberAsync`.
+- This prevents a future persistent membership lookup from continuing unnecessary database work after the client disconnects or the request is cancelled.
+- Test commit: `aa29e8bfe842daff45893fc27be82b2132dd1c03`.
+- CI verification for preceding cache-control correction: workflow #183 https://github.com/haseeb1984/JunctionLMS/actions/runs/47486276452 — all four jobs PASS, including API tests and MySQL/Microting compatibility.
+- The cancellation-propagation test is a subsequent commit and its own CI run has not yet been observed; treat this new test as pending verification until CI reports its result.
