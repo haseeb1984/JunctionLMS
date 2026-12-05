@@ -65,7 +65,23 @@ The owner has selected Microting as the preferred provider, but this does not es
 
 Do not claim an SLA or guaranteed support entitlement without a written agreement.
 
-## 5. Implementation boundary and remaining gates
+## 5. Public package and upstream-maintenance evidence — 2026-12-05
+
+Reviewed the published NuGet package pages and linked upstream project description:
+
+- [Microting.EntityFrameworkCore.MySql 10.0.14 on NuGet](https://www.nuget.org/packages/Microting.EntityFrameworkCore.MySql/10.0.14) lists MIT licensing, targets `net10.0`, and declares `Microsoft.EntityFrameworkCore.Relational >= 10.0.14` and `MySqlConnector >= 2.6.2`.
+- The same package page records the package as built on MySqlConnector and directs bug reports/contributions to its originating GitHub repository. NuGet explicitly says the NuGet Team does not support this client and directs users to the maintainers.
+- The package's published disclaimer describes this as a fast-moving package intended to follow the .NET release cycle, says it does not intend to implement new features, and directs feature requests to the originating GitHub repository. This is a material support/roadmap limitation and must be included in the production risk assessment.
+- [Microting.EntityFrameworkCore.MySql 11.0.0 on NuGet](https://www.nuget.org/packages/Microting.EntityFrameworkCore.MySql/11.0.0) was published on 2026-11-17, but targets `net11.0`, EF Core Relational 11.x and MySqlConnector 3.x. It is not a drop-in update for Junction's current .NET 10 / EF Core 10 target. The selected 10.0.14 remains the relevant tested package line for this target at this review date.
+- NuGet's package metadata is useful for license and declared dependency screening, but it does not establish the exact legal status of every transitive dependency, a security-response SLA, or contractual support.
+
+Qualification conclusion:
+- Technical target alignment is evidenced for .NET 10 / EF Core 10 in the isolated CI harness.
+- Published package licensing is MIT, subject to full resolved dependency-closure review.
+- Upstream support is not contractually established. The package disclaimer narrows feature-development expectations; support and security-response terms remain unverified.
+- Keep production Identity/tenant persistence integration gated until the legal review and an explicit support/maintenance risk decision are documented. Do not infer vendor SLA from NuGet publication, downloads, or a successful CI run.
+
+## 6. Implementation boundary and remaining gates
 
 - Microting 10.0.14 is the selected preferred provider.
 - The isolated compatibility project remains the technical proof and must stay separate from production application configuration until the integration slice is ready.
