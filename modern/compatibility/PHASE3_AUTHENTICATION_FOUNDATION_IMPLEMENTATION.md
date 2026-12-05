@@ -98,3 +98,12 @@ CI workflow run: [#171](https://github.com/haseeb1984/JunctionLMS/actions/runs/4
 - Test commit: `aa29e8bfe842daff45893fc27be82b2132dd1c03`.
 - CI verification for preceding cache-control correction: workflow #183 https://github.com/haseeb1984/JunctionLMS/actions/runs/47486276452 — all four jobs PASS, including API tests and MySQL/Microting compatibility.
 - The cancellation-propagation test is a subsequent commit and its own CI run has not yet been observed; treat this new test as pending verification until CI reports its result.
+
+
+## Default tenant-membership fail-closed verification — 2026-12-05
+
+- Added a service-registration test resolving the actual default `ITenantMembershipStore` from the application service provider and asserting that an arbitrary user/tenant pair is denied.
+- This guards against accidental replacement of the secure bootstrap implementation with permissive behavior before authoritative persistent membership storage is approved and implemented.
+- Test commit: `4a7c677dfbd0d452274555f9cce7998dcd4093c8`.
+- CI #187 https://github.com/haseeb1984/JunctionLMS/actions/runs/47486402809 completed successfully: API build, API authentication/tenancy tests, React/TypeScript build, and isolated MySQL 8.4/Microting EF Core 10 compatibility all PASS.
+- The newly added default-store test is covered by CI #191, which was queued/running at documentation time; do not mark that individual test verified until its workflow completes.
