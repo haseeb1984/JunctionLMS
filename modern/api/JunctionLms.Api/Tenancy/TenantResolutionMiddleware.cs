@@ -24,20 +24,32 @@ internal sealed class TenantResolutionMiddleware(RequestDelegate next)
             return;
         }
 
-        var tenantClaim = httpContext.User.FindFirst("tenant_id")?.Value;
-        if (!Guid.TryParse(tenantClaim, out var tenantId) || tenantId == Guid.Empty)
+        // A tenant selector must be unambiguous. Multiple tenant_id claims can
+        // otherwise make authorization depend on claim ordering.
+        var tenantClaims = httpContext.User.FindAll("tenant_id").ToArray();
+        if (tenantClaims.Length != 1
+            || !Guid.TryParse(tenantClaims[0].Value, out var tenantId)
+            || tenantId == Guid.Empty)
         {
             httpContext.Response.StatusCode = StatusCodes.Status403Forbidden;
             return;
         }
 
-        var userId = httpContext.User.FindFirst(ClaimTypes.NameIdentifier)?.Value
-            ?? httpContext.User.FindFirst("sub")?.Value;
-        if (string.IsNullOrWhiteSpace(userId))
+        // NameIdentifier and sub are accepted as stable user identifiers, but
+        // conflicting or repeated values fail closed instead of choosing one.
+        var userIdentifiers = httpContext.User
+            .FindAll(ClaimTypes.NameIdentifier)
+            .Concat(httpContext.User.FindAll("sub"))
+            .Select(claim => claim.Value)
+            .Distinct(StringComparer.Ordinal)
+            .ToArray();
+        if (userIdentifiers.Length != 1 || string.IsNullOrWhiteSpace(userIdentifiers[0]))
         {
             httpContext.Response.StatusCode = StatusCodes.Status403Forbidden;
             return;
         }
+
+        var userId = userIdentifiers[0];
 
         var isActiveMember = await membershipStore.IsActiveMemberAsync(
             userId,
