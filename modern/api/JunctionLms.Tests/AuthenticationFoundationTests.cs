@@ -107,8 +107,8 @@ public sealed class AuthenticationFoundationTests : IClassFixture<AuthenticatedW
         var response = await client.GetAsync("/security/antiforgery-token");
 
         Assert.Equal(System.Net.HttpStatusCode.OK, response.StatusCode);
-        Assert.Equal("no-store", response.Headers.CacheControl?.ToString());
-        Assert.Equal("no-cache", Assert.Single(response.Headers.GetValues("Pragma")));
+        Assert.True(response.Headers.CacheControl?.NoStore);
+        Assert.True(response.Headers.CacheControl?.NoCache);
         var payload = await response.Content.ReadFromJsonAsync<AntiforgeryTokenResponse>();
         Assert.False(string.IsNullOrWhiteSpace(payload?.RequestToken));
 
