@@ -69,6 +69,48 @@ public sealed class TenantModuleEntitlementMiddlewareTests
         Assert.Equal(1, store.CallCount);
     }
 
+    [Fact]
+    public async Task Endpoint_without_module_requirement_continues_without_entitlement_lookup()
+    {
+        var store = new RecordingEntitlementStore(enabled: true);
+        var nextCalled = false;
+        var middleware = new TenantModuleEntitlementMiddleware(_ =>
+        {
+            nextCalled = true;
+            return Task.CompletedTask;
+        });
+        var context = new DefaultHttpContext();
+        context.Response.Body = new MemoryStream();
+        context.SetEndpoint(new Endpoint(
+            _ => Task.CompletedTask,
+            new EndpointMetadataCollection(),
+            "unrestricted-test"));
+
+        await middleware.InvokeAsync(
+            context,
+            new FakeTenantContext(Guid.NewGuid(), isResolved: true),
+            store);
+
+        Assert.True(nextCalled);
+        Assert.Equal(0, store.CallCount);
+    }
+
+    [Fact]
+    public async Task Module_entitlement_lookup_receives_request_aborted_token()
+    {
+        using var cancellation = new CancellationTokenSource();
+        var store = new RecordingEntitlementStore(enabled: true);
+        var context = CreateContext();
+        context.RequestAborted = cancellation.Token;
+
+        await new TenantModuleEntitlementMiddleware(_ => Task.CompletedTask).InvokeAsync(
+            context,
+            new FakeTenantContext(Guid.NewGuid(), isResolved: true),
+            store);
+
+        Assert.Equal(cancellation.Token, store.LastCancellationToken);
+    }
+
     private static DefaultHttpContext CreateContext()
     {
         var context = new DefaultHttpContext();
@@ -91,12 +133,14 @@ public sealed class TenantModuleEntitlementMiddlewareTests
         public int CallCount { get; private set; }
         public Guid LastTenantId { get; private set; }
         public string? LastModuleKey { get; private set; }
+        public CancellationToken LastCancellationToken { get; private set; }
 
         public ValueTask<bool> IsEnabledAsync(Guid tenantId, string moduleKey, CancellationToken cancellationToken)
         {
             CallCount++;
             LastTenantId = tenantId;
             LastModuleKey = moduleKey;
+            LastCancellationToken = cancellationToken;
             return ValueTask.FromResult(enabled);
         }
     }
