@@ -18,6 +18,9 @@ The following GitHub Actions runs were created for the branch and completed as f
 
 For the latest commit, GitHub's job records showed all four modern jobs and the legacy build job as completed failures. Their recorded start and completion timestamps were approximately one to two seconds apart. The job-step endpoint returned empty step arrays, the job records had no logs URL, and the job-log download endpoint returned `BlobNotFound`.
 
+
+A subsequent run for commit `4ca2456099b488d7c52b77243815b0223f883f75` also completed with all four modern jobs failing (run `47545465533`) and the legacy workflow failing (run `47545465563`). The modern job records again had no logs URL; the step endpoint for the API job returned an empty array and downloading its logs returned `BlobNotFound`. This repeats the same evidence gap after the isolated Identity prototype and its CI step were added; it does not establish whether the new prototype compiles or passes.
+
 ## What this does and does not establish
 
 This is evidence that the workflows did not provide normal step-level execution evidence. It is **not** evidence that a particular .NET test, npm build, MySQL test, or legacy MSBuild command failed. No failing command or compiler diagnostic is available from these records.
