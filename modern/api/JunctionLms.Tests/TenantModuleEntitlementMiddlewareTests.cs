@@ -114,6 +114,24 @@ public sealed class TenantModuleEntitlementMiddlewareTests
     }
 
     [Fact]
+    public async Task Module_endpoint_does_not_continue_when_entitlement_store_fails()
+    {
+        var nextCalled = false;
+        var middleware = new TenantModuleEntitlementMiddleware(_ =>
+        {
+            nextCalled = true;
+            return Task.CompletedTask;
+        });
+
+        await Assert.ThrowsAsync<InvalidOperationException>(() => middleware.InvokeAsync(
+            CreateContext(),
+            new FakeTenantContext(Guid.NewGuid(), isResolved: true),
+            new ThrowingEntitlementStore()));
+
+        Assert.False(nextCalled);
+    }
+
+    [Fact]
     public async Task Module_entitlement_lookup_receives_request_aborted_token()
     {
         using var cancellation = new CancellationTokenSource();
@@ -144,6 +162,15 @@ public sealed class TenantModuleEntitlementMiddlewareTests
     {
         public Guid TenantId { get; } = tenantId;
         public bool IsResolved { get; } = isResolved;
+    }
+
+    private sealed class ThrowingEntitlementStore : ITenantModuleEntitlementStore
+    {
+        public ValueTask<bool> IsEnabledAsync(
+            Guid tenantId,
+            string moduleKey,
+            CancellationToken cancellationToken)
+            => ValueTask.FromException<bool>(new InvalidOperationException("Entitlement store unavailable."));
     }
 
     private sealed class RecordingEntitlementStore(bool enabled) : ITenantModuleEntitlementStore
