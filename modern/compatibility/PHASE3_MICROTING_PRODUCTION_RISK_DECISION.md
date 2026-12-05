@@ -66,11 +66,12 @@ The owner’s earlier selection of Microting remains valid as a preferred-provid
 
 ## 6. Owner decision record
 
-- Chosen path: **PENDING**
-- Legal review outcome and reviewer: **PENDING**
-- Support/maintenance risk owner: **PENDING**
-- Security response process and target: **PENDING**
-- Provider exit/fork contingency owner: **PENDING**
-- Owner approval date: **PENDING**
+- Chosen path: **B — proceed toward conditional acceptance of community-maintained dependency risk** (owner selected on 2026-12-05; legal review and safeguards remain prerequisites)
+- Legal review outcome and reviewer: **PENDING — no legal review or legal clearance is implied by selecting Path B**
+- Support/maintenance risk owner: **PENDING — to be named before any production integration**
+- Security response process and target: **PENDING — monitoring and patch deadlines must be documented before production integration**
+- Provider exit/fork contingency owner: **PENDING — funded fork/replacement contingency required before production integration**
+- Path selection date: **2026-12-05**
+- Final operational risk acceptance date: **PENDING — requires completed legal review and all Path B safeguards**
 
 Phase 3 remains IN PROGRESS. This record does not constitute legal advice or a production approval.
