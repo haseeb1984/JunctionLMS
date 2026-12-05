@@ -35,8 +35,13 @@ Selection is approved; production release qualification is not waived. Before li
 
 This ADR does not authorize production data migration, destructive database changes, or live customer database operations.
 
+## Risk decision record
+
+The owner decision paths and outstanding evidence for legal review, maintenance/support risk, security response and provider exit are tracked in [Phase 3 Microting production risk decision](compatibility/PHASE3_MICROTING_PRODUCTION_RISK_DECISION.md). Preferred-provider selection is not treated as acceptance of those outstanding risks.
+
 ## Evidence
 
 - Isolated project: `modern/compatibility/mysql-provider-microting/JunctionLms.MySqlMicrotingCompatibility.csproj`
 - Provider review and CI evidence: `modern/compatibility/PHASE3_MYSQL_PROVIDER_REVIEW_AND_CI_EVIDENCE.md`
-- Passing CI run #170: https://github.com/haseeb1984/JunctionLMS/actions/runs/47485331869
+- Enforced metadata gate and package signature CI run: https://github.com/haseeb1984/JunctionLMS/actions/runs/47526335942
+- Earlier compatibility CI run #170: https://github.com/haseeb1984/JunctionLMS/actions/runs/47485331869
