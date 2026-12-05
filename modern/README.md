@@ -82,7 +82,25 @@ npm run dev
 The frontend expects the API base URL in `VITE_API_BASE_URL`; default local API URL is `http://localhost:5080`. Configure the API's actual URL via ASP.NET Core launch settings or environment variables. Do not put credentials in source control.
 
 ## Current status / limitations
-This is a foundation scaffold, **not a complete LMS**. It does not yet implement authentication, tenant isolation, EF Core persistence, database-provider adapters/migrations, file-storage adapters, student CRUD, or production hosting. No production database or storage account is accessed. The scaffold has not been built or tested in this environment.
+
+This is a foundation scaffold, **not a complete LMS**.
+
+### Implemented and covered by CI
+- ASP.NET Core cookie-authentication pipeline with secure host-only HttpOnly cookies, 401/403 API responses, fallback authorization, and antiforgery validation for authenticated unsafe requests.
+- Tenant-resolution middleware that requires an authenticated, unambiguous user identity and tenant claim, then checks membership through an authoritative store.
+- Module-entitlement middleware that checks platform-controlled tenant/module allocations.
+- Secure bootstrap defaults: tenant membership and module-entitlement stores deny access until a persistent, authoritative implementation is deliberately added.
+- Automated API tests cover authentication pipeline behavior, antiforgery cases, tenant claim ambiguity, membership denial/outage behavior, module entitlement denial/outage behavior, and cancellation propagation.
+- Isolated MySQL 8.4 / EF Core 10 provider compatibility harnesses, including the selected Microting 10.0.14 candidate.
+
+### Not yet implemented / production-gated
+- ASP.NET Core Identity persistence, login/logout, registration, password reset, MFA, and account lifecycle.
+- Persistent tenant membership and platform-admin-controlled module-entitlement stores.
+- Production API database provider integration, application schema/migrations, and production data access.
+- File-storage adapters, student/guardian/staff workflows, fee collection, SaaS billing, backup/restore implementation, and production hosting/deployment.
+- Final Microting production risk acceptance. The owner selected Path B on 2026-12-05, but legal review, named operational owners, security-response controls, and funded provider-exit contingency remain mandatory prerequisites.
+
+No production database or storage account is accessed. Secure deny-all defaults must not be replaced with permissive placeholders. CI results are recorded against their exact commits; a failed or unavailable workflow is not treated as a pass.
 
 ## Engineering guardrails
 - Keep production secrets outside the repository.
