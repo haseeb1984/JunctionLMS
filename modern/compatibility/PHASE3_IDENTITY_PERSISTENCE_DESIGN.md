@@ -50,7 +50,7 @@ The production API should depend on Identity abstractions and a narrow applicati
 The isolated harness must prove all of the following before any production persistence slice is proposed:
 
 1. Fresh schema creation and migration from an empty MySQL 8.4 database.
-2. User create/read/update and normalized identifier uniqueness under case variations.
+2. User create/read/update and normalized identifier uniqueness under case variations, enforced by database unique indexes (including normalized email).
 3. Password hashing and verification; plaintext password is never persisted.
 4. Invalid credentials produce generic failures and increment lockout counters.
 5. Lockout prevents sign-in until the configured reset/unlock policy permits it.
@@ -79,6 +79,6 @@ Until those gates are met, keep the current deny-all tenant membership and modul
 
 ## 7. Current implementation status
 
-The repository currently has cookie authentication middleware configuration, antiforgery validation, tenant resolution, and module-entitlement enforcement with deny-all bootstrap stores and automated tests. An isolated ASP.NET Core Identity + Microting prototype has now been added under `identity-microting/`; it is constrained to a loopback database named `junction_lms_identity_compat` and exercises `EnsureCreated`, user/password hashing, normalized username uniqueness, security-stamp rotation, lockout, and role persistence. It is an early disposable-database smoke prototype only: it has not yet been CI-verified, does not generate or test EF migrations, and does not implement login/logout endpoints. The production API still has no ASP.NET Core Identity persistence, login/logout, registration, password reset, MFA, or persistent tenant membership/entitlement stores.
+The repository currently has cookie authentication middleware configuration, antiforgery validation, tenant resolution, and module-entitlement enforcement with deny-all bootstrap stores and automated tests. An isolated ASP.NET Core Identity + Microting prototype has now been added under `identity-microting/`; it is constrained to a loopback database named `junction_lms_identity_compat` and exercises `EnsureCreated`, user/password hashing, normalized username uniqueness, security-stamp rotation, lockout, and role persistence. It is an early disposable-database smoke prototype only: it has not yet been CI-verified, uses `EnsureCreated` rather than generated EF migrations, and does not implement login/logout endpoints. The harness explicitly adds a unique database index for `NormalizedEmail` and asserts that index is unique. The production API still has no ASP.NET Core Identity persistence, login/logout, registration, password reset, MFA, or persistent tenant membership/entitlement stores.
 
 This document is a design and acceptance checklist, not evidence that those features are implemented or production-ready.
