@@ -64,6 +64,64 @@ Keep the current deny-all tenant membership and module-entitlement stores. Do no
 
 The owner’s earlier selection of Microting remains valid as a preferred-provider decision; it is not silently converted into acceptance of the unresolved production risks.
 
+
+## 7. Path B execution checklist (work required before production integration)
+
+The owner selected Path B, which authorizes preparation of these controls only. It does **not** waive any gate below. Items remain open until evidence is attached and the owner records final operational acceptance.
+
+### 7.1 Legal and distribution review — mandatory gate
+
+- [ ] Freeze and archive the exact resolved dependency closure for the production-target build (direct and transitive package IDs, versions, package hashes, source URLs and target frameworks).
+- [ ] Generate and retain an SPDX or CycloneDX SBOM for that exact build; regenerate it whenever the dependency graph changes.
+- [ ] Review every package's actual license text and SPDX expression, not merely the presence of a nuspec license field. Record unknown, custom, dual, exception-bearing and conflicting terms for human review.
+- [ ] Inspect package notices, bundled third-party components, source-code availability and attribution/source-offer obligations where applicable.
+- [ ] Have qualified counsel review the exact closure and intended hosted SaaS, on-premise distribution, customer deployment, modification and redistribution models. Record written outcome, scope, reviewer and date.
+- [ ] Resolve all legal blockers and publish required notices before distribution. A green CI metadata check is not legal clearance.
+
+**Acceptance evidence:** immutable SBOM and package-lock/dependency inventory, license/notice report, counsel's written conclusion and a tracked remediation list with no unresolved blocking item.
+
+### 7.2 Maintenance and security ownership
+
+- [ ] Name one accountable internal dependency owner and one backup; record their team/contact in the operational ownership register (do not place personal secrets in this repository).
+- [ ] Subscribe the owner to upstream release and security channels and configure automated vulnerability alerts for the pinned dependency closure.
+- [ ] Review upstream repository activity, release cadence, open/closed security issues, maintainer responsiveness and package provenance at least quarterly and before every provider upgrade.
+- [ ] Define an internal security intake route and a documented process to assess advisories, exploitability, affected versions and compensating controls.
+- [ ] Pin the approved provider and transitive dependency versions. No floating versions or automatic major upgrades in production.
+- [ ] Require a dependency/security review and compatibility test run before every provider or MySqlConnector upgrade.
+
+**Proposed operational targets for owner approval (not yet accepted SLAs):**
+
+| Severity | Initial assessment | Remediation target |
+|---|---:|---:|
+| Critical / actively exploited | within 1 business day | mitigate immediately; patched release or documented containment within 7 calendar days |
+| High | within 3 business days | within 14 calendar days |
+| Medium | within 10 business days | within 30 calendar days |
+| Low | next scheduled monthly review | within 90 calendar days or documented exception |
+
+If upstream has no fix, the owner must record a mitigation, decision deadline and fork/replace escalation. These are proposed internal targets, not promises made by the package maintainer.
+
+### 7.3 Provider-exit / fork contingency
+
+- [ ] Name the contingency owner and identify who can authorize engineering capacity and funding.
+- [ ] Keep EF Core provider-specific configuration, migrations and SQL behavior behind the persistence boundary; application/domain layers must not depend on provider-specific APIs.
+- [ ] Preserve reproducible migration and integration tests against disposable MySQL databases.
+- [ ] Document a replacement candidate evaluation procedure and the compatibility criteria required before switching.
+- [ ] Rehearse a provider replacement or minimal fork on a disposable copy of the schema; capture effort, migration behavior, rollback, data-integrity checks and test evidence.
+- [ ] Define an exit trigger: maintainer abandonment, unresolved critical/high vulnerability beyond the approved deadline, incompatible release path, license concern, or repeated release breakage.
+- [ ] Confirm a funded contingency and a rollback/recovery plan before final acceptance.
+
+### 7.4 Final owner acceptance gate
+
+The product owner must explicitly approve all of the following in this record:
+- [ ] Legal review completed with no unresolved blocking obligation.
+- [ ] Internal owner and backup named.
+- [ ] Security monitoring and response targets approved.
+- [ ] Fork/replacement contingency owner and funding approved.
+- [ ] Provider-exit rehearsal evidence reviewed.
+- [ ] Residual risk, review cadence and next review date accepted.
+
+Only after all boxes above are evidenced may a separate implementation approval be requested for production Identity/tenant persistence. That later approval must still include code review, migration/rollback plan, isolated integration tests and CI evidence. This checklist alone never authorizes a production migration or live deployment.
+
 ## 6. Owner decision record
 
 - Chosen path: **B — proceed toward conditional acceptance of community-maintained dependency risk** (owner selected on 2026-12-05; legal review and safeguards remain prerequisites)
