@@ -11,6 +11,14 @@ if (string.IsNullOrWhiteSpace(connectionString))
     return 2;
 }
 
+var mysql = new MySqlConnectionStringBuilder(connectionString);
+if (mysql.Server is not ("127.0.0.1" or "localhost" or "::1") ||
+    mysql.Database != "junction_lms_identity_compat")
+{
+    Console.Error.WriteLine("Refusing to run: only the loopback junction_lms_identity_compat database is allowed.");
+    return 2;
+}
+
 var services = new ServiceCollection();
 services.AddLogging();
 services.AddDbContext<IdentityHarnessDbContext>(options =>
@@ -124,7 +132,6 @@ catch (Exception exception)
 }
 finally
 {
-    await db.Database.EnsureDeletedAsync();
 }
 
 static void Ensure(bool condition, string message)
