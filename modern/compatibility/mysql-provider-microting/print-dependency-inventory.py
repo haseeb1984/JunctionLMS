@@ -1,20 +1,32 @@
 #!/usr/bin/env python3
-"""Print the resolved NuGet package closure and license metadata for the Microting harness.
+"""Report the resolved NuGet dependency closure and declared license metadata.
 
 Run after dotnet restore/run has generated obj/project.assets.json.
 This reports package-declared metadata only; it is not a legal determination.
 """
 from __future__ import annotations
 
+import argparse
 import json
-import os
-import sys
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
-assets_path = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(
-    "modern/compatibility/mysql-provider-microting/obj/project.assets.json"
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument(
+    "assets",
+    nargs="?",
+    type=Path,
+    default=Path("modern/compatibility/mysql-provider-microting/obj/project.assets.json"),
+    help="NuGet project.assets.json path",
 )
+parser.add_argument(
+    "--fail-on-missing",
+    action="store_true",
+    help="exit non-zero if any resolved package has no explicit license metadata",
+)
+args = parser.parse_args()
+
+assets_path = args.assets
 if not assets_path.is_file():
     raise SystemExit(f"Assets file not found: {assets_path}")
 
@@ -64,3 +76,11 @@ print(f"TOTAL_RESOLVED_PACKAGES={len(packages)}")
 print(f"PACKAGES_WITHOUT_EXPLICIT_LICENSE_METADATA={len(missing)}")
 for item in missing:
     print(f"LICENSE_REVIEW_REQUIRED={item}")
+
+if args.fail_on_missing and missing:
+    raise SystemExit(
+        f"License metadata gate failed: {len(missing)} of {len(packages)} "
+        "resolved packages require manual review."
+    )
+if args.fail_on_missing:
+    print("LICENSE_METADATA_GATE=PASS")
