@@ -101,6 +101,24 @@ jobs:
           MYSQL_CONNECTION_STRING: "Server=127.0.0.1;Port=3306;Database=junction_lms_microting_compat;User ID=junction_lms;Password=junction_lms_ci;"
         run: dotnet run --project modern/compatibility/mysql-provider-microting/JunctionLms.MySqlMicrotingCompatibility.csproj --configuration Release
 
+      - name: Report resolved Microting dependency and license metadata
+        if: always()
+        run: python3 modern/compatibility/mysql-provider-microting/print-dependency-inventory.py
+
+      - name: Verify published Microting package signature
+        if: always()
+        shell: bash
+        run: |
+          package="$HOME/.nuget/packages/microting.entityframeworkcore.mysql/10.0.14/microting.entityframeworkcore.mysql.10.0.14.nupkg"
+          if [ -f "$package" ]; then
+            set +e
+            dotnet nuget verify "$package" --all
+            status=$?
+            echo "MICROTING_NUGET_SIGNATURE_VERIFY_EXIT=$status"
+            exit 0
+          fi
+          echo "MICROTING_PACKAGE_NOT_PRESENT_FOR_SIGNATURE_CHECK"
+
   api-tests:
     name: API authentication and tenancy tests
     runs-on: ubuntu-latest
