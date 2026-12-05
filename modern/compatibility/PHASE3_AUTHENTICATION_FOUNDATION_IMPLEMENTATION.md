@@ -81,3 +81,11 @@ CI workflow run: [#171](https://github.com/haseeb1984/JunctionLMS/actions/runs/4
 - API implementation commit: `4a4753a0b1b9719fe4dc16e79baebc5e457fe81b`.
 - Test commit: `4d380ab9c5899f559f78fc63f8a7bdf2d1c96d1f`.
 - CI workflow #179: https://github.com/haseeb1984/JunctionLMS/actions/runs/47486186370 — IN PROGRESS at documentation time. Do not claim the new test has passed until the workflow completes.
+
+
+## Cache-control assertion correction — 2026-12-05
+
+- First verification run #179 (commit `4d380ab9c5899f559f78fc63f8a7bdf2d1c96d1f`) exposed a test expectation mismatch: ASP.NET Core antiforgery token issuance also contributes a `no-cache` directive, so the parsed Cache-Control value was `no-store, no-cache`, not the single literal `no-store`.
+- The implementation was correct; the test was tightened to assert the semantic directives `CacheControl.NoStore` and `CacheControl.NoCache` rather than exact header serialization.
+- Corrected test commit: `6a9fac7281d0364872c4ef45667d0d0bd6ba0f33`.
+- Corrected CI workflow #183: https://github.com/haseeb1984/JunctionLMS/actions/runs/47486276452 — queued at documentation time. Previous run #179 API test job failed (24 passed, 1 failed); do not mark this change as verified until #183 completes.
