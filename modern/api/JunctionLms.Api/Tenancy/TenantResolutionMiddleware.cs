@@ -36,7 +36,7 @@ internal sealed class TenantResolutionMiddleware(RequestDelegate next)
         }
 
         // NameIdentifier and sub are accepted as stable user identifiers, but
-        // conflicting or repeated values fail closed instead of choosing one.
+        // conflicting values fail closed instead of choosing one.
         var userIdentifiers = httpContext.User
             .FindAll(ClaimTypes.NameIdentifier)
             .Concat(httpContext.User.FindAll("sub"))
