@@ -1,0 +1,136 @@
+using JunctionLms.IdentityMicrotingCompatibility;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+using MySqlConnector;
+
+var connectionString = Environment.GetEnvironmentVariable("MYSQL_CONNECTION_STRING");
+if (string.IsNullOrWhiteSpace(connectionString))
+{
+    Console.Error.WriteLine("MYSQL_CONNECTION_STRING is required. Use a fresh disposable MySQL database.");
+    return 2;
+}
+
+var services = new ServiceCollection();
+services.AddLogging();
+services.AddDbContext<IdentityHarnessDbContext>(options =>
+    options.UseMySql(connectionString, new MySqlServerVersion(new Version(8, 4, 13))));
+services
+    .AddIdentityCore<IdentityUser>(options =>
+    {
+        options.User.RequireUniqueEmail = true;
+        options.Password.RequiredLength = 12;
+        options.Password.RequireDigit = true;
+        options.Password.RequireLowercase = true;
+        options.Password.RequireUppercase = true;
+        options.Password.RequireNonAlphanumeric = true;
+        options.Lockout.AllowedForNewUsers = true;
+        options.Lockout.MaxFailedAccessAttempts = 3;
+        options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(5);
+    })
+    .AddRoles<IdentityRole>()
+    .AddEntityFrameworkStores<IdentityHarnessDbContext>()
+    .AddDefaultTokenProviders();
+
+await using var provider = services.BuildServiceProvider(validateScopes: true);
+await using var scope = provider.CreateAsyncScope();
+var db = scope.ServiceProvider.GetRequiredService<IdentityHarnessDbContext>();
+var users = scope.ServiceProvider.GetRequiredService<UserManager<IdentityUser>>();
+
+try
+{
+    if (!await db.Database.EnsureCreatedAsync())
+    {
+        throw new InvalidOperationException(
+            "Identity harness database is not empty. Refusing to run against a non-disposable schema.");
+    }
+
+    Console.WriteLine("PASS: fresh disposable Identity schema created.");
+
+    var suffix = Guid.NewGuid().ToString("N");
+    var userName = $"identity-{suffix}";
+    var email = $"{userName}@example.invalid";
+    const string password = "Junction-Test-Password-2026!";
+    var user = new IdentityUser
+    {
+        UserName = userName,
+        Email = email,
+        EmailConfirmed = false,
+        LockoutEnabled = true
+    };
+
+    var created = await users.CreateAsync(user, password);
+    Ensure(created.Succeeded, "Identity user creation failed.");
+    Ensure(!string.IsNullOrWhiteSpace(user.Id), "Identity did not generate an opaque user ID.");
+    Ensure(!string.IsNullOrWhiteSpace(user.PasswordHash), "Identity did not persist a password hash.");
+    Ensure(user.PasswordHash != password, "A plaintext password was stored.");
+    Ensure(await users.CheckPasswordAsync(user, password), "Identity password verification failed.");
+    Ensure(!await users.CheckPasswordAsync(user, "Incorrect-Password-2026!"), "Incorrect password was accepted.");
+    Console.WriteLine("PASS: generated opaque ID, password hashing, and password verification.");
+
+    var duplicate = new IdentityUser
+    {
+        UserName = userName.ToUpperInvariant(),
+        Email = $"different-{suffix}@example.invalid",
+        LockoutEnabled = true
+    };
+    var duplicateResult = await users.CreateAsync(duplicate, password);
+    Ensure(!duplicateResult.Succeeded, "Normalized duplicate username was accepted.");
+    Ensure(duplicateResult.Errors.Any(error => error.Code == "DuplicateUserName"),
+        "Duplicate username did not return the expected Identity validation error.");
+    Console.WriteLine("PASS: normalized username uniqueness enforced by Identity store.");
+
+    var oldStamp = user.SecurityStamp;
+    var stampResult = await users.UpdateSecurityStampAsync(user);
+    Ensure(stampResult.Succeeded, "Security stamp update failed.");
+    var reloaded = await users.FindByIdAsync(user.Id);
+    Ensure(reloaded is not null && reloaded.SecurityStamp != oldStamp,
+        "Security stamp did not change in persistent storage.");
+    Console.WriteLine("PASS: security stamp can be rotated and persisted.");
+
+    for (var attempt = 0; attempt < 3; attempt++)
+    {
+        var accessFailed = await users.AccessFailedAsync(user);
+        Ensure(accessFailed.Succeeded, "Failed-access counter update failed.");
+    }
+
+    reloaded = await users.FindByIdAsync(user.Id);
+    Ensure(reloaded is not null && await users.IsLockedOutAsync(reloaded),
+        "Account did not enter lockout after the configured failure threshold.");
+    Console.WriteLine("PASS: configured failed-access threshold triggers account lockout.");
+
+    var roles = scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole>>();
+    var roleName = $"tenant-role-{suffix}";
+    var roleResult = await roles.CreateAsync(new IdentityRole(roleName));
+    Ensure(roleResult.Succeeded, "Identity role creation failed.");
+    var assignRole = await users.AddToRoleAsync(user, roleName);
+    Ensure(assignRole.Succeeded, "Identity role assignment failed.");
+    Ensure(await users.IsInRoleAsync(user, roleName), "Identity role membership could not be read.");
+    Console.WriteLine("PASS: role store create, assign, and read operations.");
+
+    var removeResult = await users.DeleteAsync(user);
+    Ensure(removeResult.Succeeded, "Identity user cleanup failed.");
+    var deleteRole = await roles.DeleteAsync(await roles.FindByNameAsync(roleName)
+        ?? throw new InvalidOperationException("Created role could not be reloaded."));
+    Ensure(deleteRole.Succeeded, "Identity role cleanup failed.");
+
+    Console.WriteLine("IDENTITY + MICROTING DISPOSABLE MYSQL PROTOTYPE PASSED.");
+    return 0;
+}
+catch (Exception exception)
+{
+    Console.Error.WriteLine($"IDENTITY_MICROTING_PROTOTYPE_FAILED: {exception.GetType().Name}: {exception.Message}");
+    return 1;
+}
+finally
+{
+    await db.Database.EnsureDeletedAsync();
+}
+
+static void Ensure(bool condition, string message)
+{
+    if (!condition)
+    {
+        throw new InvalidOperationException(message);
+    }
+}
