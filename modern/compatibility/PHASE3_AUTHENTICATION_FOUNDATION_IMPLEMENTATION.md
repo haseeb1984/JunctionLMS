@@ -59,3 +59,16 @@ Decision: ADR-0001 approved by owner on 2026-12-02 (ASP.NET Core Identity + firs
 - The Microting restore inventory reported 15 resolved packages with explicit MIT license expressions and no missing license metadata in the isolated harness dependency closure. This is automated metadata screening, not a legal determination.
 - Tenant membership remains deny-all by design. No persistent membership store, Identity user store, credential workflows or production MySQL provider integration is implemented.
 - Phase 3 remains IN PROGRESS. The remaining blocker is no longer basic provider compatibility or CI: it is the explicit owner/legal acceptance of the provider's maintenance/support and licensing posture, followed by production-provider approval. Do not bypass this gate.
+
+
+## Module entitlement middleware verification — 2026-12-05
+
+Added focused middleware tests in `modern/api/JunctionLms.Tests/TenantModuleEntitlementMiddlewareTests.cs`:
+- module-protected endpoint with unresolved tenant fails closed (403) without querying entitlement storage;
+- disabled module fails closed (403);
+- enabled module proceeds only after authoritative store approval;
+- endpoint without module requirement continues without an entitlement lookup;
+- request-aborted cancellation token is forwarded to the entitlement store.
+
+Commit: `dac62260c2c8cf783f3bda61517609d267e86dbd`.
+CI workflow run: [#171](https://github.com/haseeb1984/JunctionLMS/actions/runs/47485335399) — pending at documentation time. Do not mark these new tests as passed until this run completes.
