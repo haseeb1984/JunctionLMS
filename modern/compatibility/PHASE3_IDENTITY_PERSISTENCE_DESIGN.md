@@ -79,6 +79,6 @@ Until those gates are met, keep the current deny-all tenant membership and modul
 
 ## 7. Current implementation status
 
-The repository currently has cookie authentication middleware configuration, antiforgery validation, tenant resolution, and module-entitlement enforcement with deny-all bootstrap stores and automated tests. It does not yet have ASP.NET Core Identity persistence, login/logout, registration, password reset, MFA, or persistent tenant membership/entitlement stores.
+The repository currently has cookie authentication middleware configuration, antiforgery validation, tenant resolution, and module-entitlement enforcement with deny-all bootstrap stores and automated tests. An isolated ASP.NET Core Identity + Microting prototype has now been added under `identity-microting/`; it is constrained to a loopback database named `junction_lms_identity_compat` and exercises `EnsureCreated`, user/password hashing, normalized username uniqueness, security-stamp rotation, lockout, and role persistence. It is an early disposable-database smoke prototype only: it has not yet been CI-verified, does not generate or test EF migrations, and does not implement login/logout endpoints. The production API still has no ASP.NET Core Identity persistence, login/logout, registration, password reset, MFA, or persistent tenant membership/entitlement stores.
 
 This document is a design and acceptance checklist, not evidence that those features are implemented or production-ready.
