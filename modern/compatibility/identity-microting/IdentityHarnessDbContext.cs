@@ -5,4 +5,6 @@ using Microsoft.EntityFrameworkCore;
 namespace JunctionLms.IdentityMicrotingCompatibility;
 
 public sealed class IdentityHarnessDbContext(DbContextOptions<IdentityHarnessDbContext> options)
-    : IdentityDbContext<IdentityUser>(options);
+    : IdentityDbContext<IdentityUser>(options)
+{
+}
