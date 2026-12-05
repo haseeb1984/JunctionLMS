@@ -335,3 +335,14 @@ Sources:
 - https://github.com/PomeloFoundation/Pomelo.EntityFrameworkCore.MySql/issues/2046
 - https://github.com/PomeloFoundation/Pomelo.EntityFrameworkCore.MySql/issues/2051
 - https://github.com/microting/Pomelo.EntityFrameworkCore.MySql
+
+
+### Signature enforcement follow-up — workflow #153 (2026-12-05)
+
+The workflow shell step was hardened in commit `c6f06aa84f0845ccc9be7d31bec80691f9e21f2a`: missing package now exits non-zero, and `dotnet nuget verify --all` is allowed to fail the job. Workflow [#153](https://github.com/haseeb1984/JunctionLMS/actions/runs/47484662364) completed with all four jobs successful, including the Microting package signature verification step. The separate provider smoke-test, API test/build and React/TypeScript build jobs also passed.
+
+The automated restore inventory for the isolated Microting harness reported 15 resolved packages, each with an explicit MIT license expression; no package in that resolved closure lacked license metadata. Treat this as screening evidence only, not legal advice or conclusive license interpretation.
+
+The NuGet.org repository signature verification command completed successfully in the enforced CI step. This confirms the downloaded package's repository signature under NuGet's verifier; it does not establish reproducible source-to-package provenance.
+
+Updated status: technical compatibility, isolated harness query-translation coverage, package metadata inventory and enforced package signature verification are now CI-verified. Production adoption remains NOT APPROVED pending legal review and explicit owner acceptance of the fork's maintenance/security support model.
