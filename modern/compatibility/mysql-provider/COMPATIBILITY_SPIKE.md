@@ -281,3 +281,37 @@ Sources:
 ### Updated decision status
 
 Microting 10.0.14 is now **TECHNICALLY QUALIFIED FOR THE ISOLATED MYSQL 8.4 / EF CORE 10 SMOKE-TEST SCOPE**. It is **NOT APPROVED FOR PRODUCTION ADOPTION**. The Oracle provider remains a technically passing alternative with its separate GPL/Universal-FOSS-Exception legal gate. Do not select either provider for production until the exact dependency/license inventory, package provenance/signing, security/maintenance expectations and legal review are closed and the owner explicitly approves the selection.
+
+
+### Microting dependency/license inventory and package signature evidence — 2026-12-05
+
+Workflow run [#151](https://github.com/haseeb1984/JunctionLMS/actions/runs/47483524663), commit `028c8fdcf5dea9bfc3275331299d4241c9267b0a`, completed with all four jobs **PASS**:
+
+- MySQL 8.4 / EF Core 10 compatibility (Oracle and Microting isolated harnesses): **PASS**.
+- API authentication and tenancy tests: **PASS**.
+- ASP.NET Core API (.NET 10) build: **PASS**.
+- React/TypeScript web build: **PASS**.
+
+The Microting harness again passed migration/repeated-migration, generated-key insert/query, rollback, optimistic concurrency and unique-index checks.
+
+The generated restore inventory found **15 resolved NuGet packages** in the isolated Microting harness dependency closure. All 15 packages exposed an explicit MIT license expression in their package metadata; zero packages lacked explicit license metadata. This is a useful automated screening result, not legal advice and not proof that package metadata is legally conclusive. The inventory script is `modern/compatibility/mysql-provider-microting/print-dependency-inventory.py`.
+
+The published `Microting.EntityFrameworkCore.MySql.10.0.14.nupkg` passed `dotnet nuget verify --all`; output identified a NuGet.org Repository signature and the command exited 0. This verifies the repository signature on the downloaded package. It does **not** prove reproducible source-to-package builds or eliminate the need to review package provenance and release controls.
+
+**CI hardening follow-up:** inspection of run #151 logs showed that the initial signature-check step recorded the verifier's exit code but did not fail the job for a non-zero code. The observed verification itself returned 0, but the workflow enforcement was insufficient. Commit `c6f06aa84f0845ccc9be7d31bec80691f9e21f2a` changes the step to fail if the package is absent or signature verification fails. That enforcement change requires its own subsequent CI run before it is considered verified.
+
+Sources/evidence:
+- [Workflow #151](https://github.com/haseeb1984/JunctionLMS/actions/runs/47483524663)
+- [Workflow enforcement hardening commit](https://github.com/haseeb1984/JunctionLMS/commit/c6f06aa84f0845ccc9be7d31bec80691f9e21f2a)
+- [Microting NuGet package 10.0.14](https://www.nuget.org/packages/Microting.EntityFrameworkCore.MySql/10.0.14)
+- [Microting v10.0.14 source tag](https://github.com/microting/Pomelo.EntityFrameworkCore.MySql/tree/v10.0.14)
+
+### Remaining provider adoption gates
+
+1. Obtain legal review of the resolved package/license inventory and distribution/hosting model.
+2. Obtain owner acceptance of the fork's maintenance/governance model, absence of a demonstrated commercial support SLA, and security response expectations.
+3. Review remaining provider behavior coverage (EF query translation, supported MySQL types/collations, retry/failure behavior, migration evolution, performance, backup/restore and deployment topologies).
+4. Establish source-to-package provenance/reproducibility expectations and ongoing dependency/license monitoring.
+5. Record explicit owner approval before adding the provider to production API or creating production schema migrations.
+
+No production provider package has been selected or added to the production API. Persistent tenant membership and Identity persistence remain gated on provider selection and approval.
