@@ -2,6 +2,7 @@ using JunctionLms.IdentityMicrotingCompatibility;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
 using MySqlConnector;
 
 var connectionString = Environment.GetEnvironmentVariable("MYSQL_CONNECTION_STRING");
@@ -19,11 +20,10 @@ if (mysql.Server is not ("127.0.0.1" or "localhost" or "::1") ||
     return 2;
 }
 
-var services = new ServiceCollection();
-services.AddLogging();
-services.AddDbContext<IdentityHarnessDbContext>(options =>
+var builder = Host.CreateApplicationBuilder();
+builder.Services.AddDbContext<IdentityHarnessDbContext>(options =>
     options.UseMySql(connectionString, new MySqlServerVersion(new Version(8, 4, 13))));
-services
+builder.Services
     .AddIdentityCore<IdentityUser>(options =>
     {
         options.User.RequireUniqueEmail = true;
@@ -40,8 +40,8 @@ services
     .AddEntityFrameworkStores<IdentityHarnessDbContext>()
     .AddDefaultTokenProviders();
 
-await using var provider = services.BuildServiceProvider(validateScopes: true);
-await using var scope = provider.CreateAsyncScope();
+using var host = builder.Build();
+await using var scope = host.Services.CreateAsyncScope();
 var db = scope.ServiceProvider.GetRequiredService<IdentityHarnessDbContext>();
 var users = scope.ServiceProvider.GetRequiredService<UserManager<IdentityUser>>();
 
@@ -129,9 +129,6 @@ catch (Exception exception)
 {
     Console.Error.WriteLine($"IDENTITY_MICROTING_PROTOTYPE_FAILED: {exception.GetType().Name}: {exception.Message}");
     return 1;
-}
-finally
-{
 }
 
 static void Ensure(bool condition, string message)
