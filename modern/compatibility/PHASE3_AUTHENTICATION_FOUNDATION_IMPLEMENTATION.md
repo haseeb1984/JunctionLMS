@@ -46,3 +46,16 @@ Decision: ADR-0001 approved by owner on 2026-12-02 (ASP.NET Core Identity + firs
 - Implement and test the persistent tenant membership store, including active/inactive status, user-to-tenant boundaries, multi-tenant membership selection, revocation behavior and concurrency. Keep the deny-all store until an authoritative implementation is ready.
 - Complete the MySQL provider legal/licensing and maintenance/support review before selecting it for Identity or tenant-membership persistence.
 - Only after these gates should Identity persistence and credential workflows be implemented. Phase 3 remains IN PROGRESS.
+
+
+## Verification update — 2026-12-05 (workflow #153)
+
+- Workflow run [#153](https://github.com/haseeb1984/JunctionLMS/actions/runs/47484662364), for commit `c6f06aa84f0845ccc9be7d31bec80691f9e21f2a`, completed successfully with all four jobs PASS.
+- API authentication and tenancy tests: PASS.
+- ASP.NET Core API (.NET 10) restore/build: PASS.
+- React/TypeScript production build: PASS.
+- MySQL 8.4 / EF Core 10 provider job: PASS for both isolated provider harnesses.
+- The Microting NuGet signature verification step now fails the job if the package is missing or verification exits non-zero. This enforcement is verified by workflow #153; the preceding run #151 had a successful signature check but its shell step did not enforce a non-zero exit code.
+- The Microting restore inventory reported 15 resolved packages with explicit MIT license expressions and no missing license metadata in the isolated harness dependency closure. This is automated metadata screening, not a legal determination.
+- Tenant membership remains deny-all by design. No persistent membership store, Identity user store, credential workflows or production MySQL provider integration is implemented.
+- Phase 3 remains IN PROGRESS. The remaining blocker is no longer basic provider compatibility or CI: it is the explicit owner/legal acceptance of the provider's maintenance/support and licensing posture, followed by production-provider approval. Do not bypass this gate.
