@@ -98,7 +98,15 @@ try
     Ensure(!duplicateEmailResult.Succeeded, "Normalized duplicate email was accepted.");
     Ensure(duplicateEmailResult.Errors.Any(error => error.Code == "DuplicateEmail"),
         "Duplicate email did not return the expected Identity validation error.");
-    Console.WriteLine("PASS: normalized email uniqueness enforced by Identity store.");
+
+    var normalizedEmailCount = await db.Users.CountAsync(candidate =>
+        candidate.NormalizedEmail == email.ToUpperInvariant());
+    Ensure(normalizedEmailCount == 1, "Normalized email unique index did not preserve exactly one row.");
+    var emailIndex = db.Model.FindEntityType(typeof(IdentityUser))!
+        .GetIndexes()
+        .Single(index => index.Properties.Any(property => property.Name == nameof(IdentityUser.NormalizedEmail)));
+    Ensure(emailIndex.IsUnique, "Normalized email index is not unique in the EF model.");
+    Console.WriteLine("PASS: normalized email uniqueness is enforced by a database unique index.");
 
     var oldStamp = user.SecurityStamp;
     var stampResult = await users.UpdateSecurityStampAsync(user);
