@@ -7,6 +7,23 @@ namespace JunctionLms.Tests;
 public sealed class TenantModuleEntitlementMiddlewareTests
 {
     [Fact]
+    public async Task Default_module_entitlement_store_fails_closed_until_persistent_store_is_configured()
+    {
+        var services = new Microsoft.Extensions.DependencyInjection.ServiceCollection();
+        services.AddTenantModuleEntitlements();
+
+        using var provider = services.BuildServiceProvider();
+        var store = provider.GetRequiredService<ITenantModuleEntitlementStore>();
+
+        var enabled = await store.IsEnabledAsync(
+            Guid.NewGuid(),
+            "attendance",
+            CancellationToken.None);
+
+        Assert.False(enabled);
+    }
+
+    [Fact]
     public async Task Module_endpoint_fails_closed_when_tenant_context_is_missing()
     {
         var store = new RecordingEntitlementStore(enabled: true);
