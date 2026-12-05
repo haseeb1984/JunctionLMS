@@ -315,3 +315,23 @@ Sources/evidence:
 5. Record explicit owner approval before adding the provider to production API or creating production schema migrations.
 
 No production provider package has been selected or added to the production API. Persistent tenant membership and Identity persistence remain gated on provider selection and approval.
+
+
+### Upstream ecosystem and maintenance-risk review — 2026-12-05
+
+Additional public ecosystem evidence:
+
+- The original `PomeloFoundation/Pomelo.EntityFrameworkCore.MySql` repository README now explicitly says its package supports EF Core 9 and earlier and directs EF Core 10+ users to `Microting.EntityFrameworkCore.MySql`. This is meaningful upstream ecosystem direction for the EF Core 10 candidate, but it is not a warranty, security SLA or commercial support commitment.
+- The original repository's public issue tracker has recent questions about maintenance/defunct status and governance/NuGet ownership (including issues #2040, #2044, #2046 and #2051). These are community questions and signals to investigate, not verified findings that the Microting fork itself is abandoned or insecure.
+- The original Pomelo repository remains a large, established project, but its own current README routes EF Core 10 consumers to the Microting fork. The fork therefore inherits a significant share of the original ecosystem's code lineage while also introducing a distinct maintainer/governance dependency.
+- The Microting README's fast-moving release approach and direction of feature requests to the originating repository, together with the absence of a documented commercial SLA located in this review, means Junction LMS should plan for self-support: pin exact versions, run provider CI on every upgrade, monitor advisories, preserve a tested rollback path and be prepared to maintain a controlled fork if upstream support becomes unavailable.
+
+This review does not close the maintenance/security gate. Obtain explicit owner acceptance of the support model and decide who inside the product organization owns provider patching and incident response before production adoption.
+
+Sources:
+- https://github.com/PomeloFoundation/Pomelo.EntityFrameworkCore.MySql
+- https://github.com/PomeloFoundation/Pomelo.EntityFrameworkCore.MySql/issues/2040
+- https://github.com/PomeloFoundation/Pomelo.EntityFrameworkCore.MySql/issues/2044
+- https://github.com/PomeloFoundation/Pomelo.EntityFrameworkCore.MySql/issues/2046
+- https://github.com/PomeloFoundation/Pomelo.EntityFrameworkCore.MySql/issues/2051
+- https://github.com/microting/Pomelo.EntityFrameworkCore.MySql
