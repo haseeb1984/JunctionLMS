@@ -191,6 +191,19 @@ public sealed class AuthenticationFoundationTests : IClassFixture<AuthenticatedW
     }
 
     [Fact]
+    public async Task Default_tenant_membership_store_fails_closed_until_persistent_store_is_configured()
+    {
+        var membershipStore = _factory.Services.GetRequiredService<ITenantMembershipStore>();
+
+        var isMember = await membershipStore.IsActiveMemberAsync(
+            "bootstrap-user",
+            Guid.NewGuid(),
+            CancellationToken.None);
+
+        Assert.False(isMember);
+    }
+
+    [Fact]
     public async Task Tenant_resolution_rejects_anonymous_and_invalid_tenant_claims()
     {
         var anonymous = await InvokeTenantMiddlewareAsync(new ClaimsPrincipal(new ClaimsIdentity()));
