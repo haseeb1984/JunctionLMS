@@ -88,6 +88,18 @@ try
         "Duplicate username did not return the expected Identity validation error.");
     Console.WriteLine("PASS: normalized username uniqueness enforced by Identity store.");
 
+    var duplicateEmail = new IdentityUser
+    {
+        UserName = $"other-{suffix}",
+        Email = email.ToUpperInvariant(),
+        LockoutEnabled = true
+    };
+    var duplicateEmailResult = await users.CreateAsync(duplicateEmail, password);
+    Ensure(!duplicateEmailResult.Succeeded, "Normalized duplicate email was accepted.");
+    Ensure(duplicateEmailResult.Errors.Any(error => error.Code == "DuplicateEmail"),
+        "Duplicate email did not return the expected Identity validation error.");
+    Console.WriteLine("PASS: normalized email uniqueness enforced by Identity store.");
+
     var oldStamp = user.SecurityStamp;
     var stampResult = await users.UpdateSecurityStampAsync(user);
     Ensure(stampResult.Succeeded, "Security stamp update failed.");
