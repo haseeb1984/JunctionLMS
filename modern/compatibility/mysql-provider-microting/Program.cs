@@ -18,18 +18,34 @@ try
     await using (var db = new CompatibilityDbContext(options))
     {
         await db.Database.MigrateAsync();
-        var expectedMigration = "202612040001_InitialCompatibilityProbe";
-        var appliedMigrations = await db.Database.GetAppliedMigrationsAsync();
-        if (!appliedMigrations.Contains(expectedMigration, StringComparer.Ordinal))
+        var expectedMigrations = new[]
         {
-            throw new InvalidOperationException($"Expected migration '{expectedMigration}' was not recorded as applied.");
+            "202612040001_InitialCompatibilityProbe",
+            "202612050002_AddProviderTranslationProbeFields"
+        };
+        var appliedMigrations = await db.Database.GetAppliedMigrationsAsync();
+        foreach (var expectedMigration in expectedMigrations)
+        {
+            if (!appliedMigrations.Contains(expectedMigration, StringComparer.Ordinal))
+            {
+                throw new InvalidOperationException($"Expected migration '{expectedMigration}' was not recorded as applied.");
+            }
         }
 
         await db.Database.MigrateAsync();
         Console.WriteLine("PASS: Microting provider connected, migration recorded, and repeated migrate is idempotent.");
 
         var name = $"probe-{Guid.NewGuid():N}";
-        var probe = new CompatibilityProbe { Name = name, Revision = 1 };
+        var occurredAt = new DateTime(2026, 12, 5, 8, 30, 0, DateTimeKind.Unspecified);
+        var probe = new CompatibilityProbe
+        {
+            Name = name,
+            Revision = 1,
+            Amount = 1234.56m,
+            OccurredAt = occurredAt,
+            Status = CompatibilityProbeStatus.Ready,
+            Notes = null
+        };
         db.Probes.Add(probe);
         await db.SaveChangesAsync();
 
@@ -40,6 +56,30 @@ try
         }
 
         Console.WriteLine("PASS: insert, generated key, and query round-trip.");
+
+        await using (var translationContext = new CompatibilityDbContext(options))
+        {
+            var translatedQuery = await translationContext.Probes
+                .AsNoTracking()
+                .Where(item =>
+                    item.Name.Contains("probe-") &&
+                    item.Amount >= 1000.00m &&
+                    item.OccurredAt >= new DateTime(2026, 12, 1, 0, 0, 0, DateTimeKind.Unspecified) &&
+                    item.Status == CompatibilityProbeStatus.Ready &&
+                    item.Notes == null)
+                .OrderByDescending(item => item.OccurredAt)
+                .Select(item => new { item.Id, item.Amount, item.Status })
+                .SingleAsync();
+
+            if (translatedQuery.Id != probe.Id ||
+                translatedQuery.Amount != 1234.56m ||
+                translatedQuery.Status != CompatibilityProbeStatus.Ready)
+            {
+                throw new InvalidOperationException("Common EF Core query translation returned unexpected values.");
+            }
+        }
+
+        Console.WriteLine("PASS: string Contains, decimal comparison, DateTime comparison/order, enum conversion, null predicate and projection translation.");
 
         var rollbackName = $"rollback-{Guid.NewGuid():N}";
         await using (var transaction = await db.Database.BeginTransactionAsync())
