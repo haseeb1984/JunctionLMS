@@ -300,6 +300,38 @@ public sealed class AuthenticationFoundationTests : IClassFixture<AuthenticatedW
     }
 
     [Fact]
+    public async Task Tenant_resolution_does_not_continue_when_membership_store_fails()
+    {
+        var principal = new ClaimsPrincipal(new ClaimsIdentity(
+            [
+                new Claim(ClaimTypes.NameIdentifier, "user-store-outage"),
+                new Claim("tenant_id", Guid.NewGuid().ToString())
+            ],
+            CookieAuthenticationDefaults.AuthenticationScheme));
+        var tenantContext = new TenantContext();
+        var nextCalled = false;
+        var context = new DefaultHttpContext { User = principal };
+        context.Response.Body = new MemoryStream();
+        context.SetEndpoint(new Endpoint(
+            _ => Task.CompletedTask,
+            new EndpointMetadataCollection(new RequireTenantAttribute()),
+            "tenant-store-outage-test"));
+        var middleware = new TenantResolutionMiddleware(_ =>
+        {
+            nextCalled = true;
+            return Task.CompletedTask;
+        });
+
+        await Assert.ThrowsAsync<InvalidOperationException>(() => middleware.InvokeAsync(
+            context,
+            tenantContext,
+            new ThrowingTenantMembershipStore()));
+
+        Assert.False(nextCalled);
+        Assert.False(tenantContext.IsResolved);
+    }
+
+    [Fact]
     public async Task Tenant_resolution_rejects_duplicate_tenant_claims_as_ambiguous()
     {
         var tenantId = Guid.NewGuid();
@@ -373,6 +405,15 @@ public sealed class AuthenticationFoundationTests : IClassFixture<AuthenticatedW
             tenantContext,
             membershipStore ?? new RecordingTenantMembershipStore(isActiveMember: true));
         return new TenantMiddlewareResult(context.Response.StatusCode, nextCalled, tenantContext);
+    }
+
+    private sealed class ThrowingTenantMembershipStore : ITenantMembershipStore
+    {
+        public ValueTask<bool> IsActiveMemberAsync(
+            string userId,
+            Guid tenantId,
+            CancellationToken cancellationToken)
+            => ValueTask.FromException<bool>(new InvalidOperationException("Membership store unavailable."));
     }
 
     private sealed class RecordingTenantMembershipStore(bool isActiveMember) : ITenantMembershipStore
