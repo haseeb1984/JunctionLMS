@@ -35,7 +35,7 @@ Decision: ADR-0001 approved by owner on 2026-12-02 (ASP.NET Core Identity + firs
 
 - This is the security pipeline foundation, not a complete sign-in system. There are no Identity user tables/store, registration, invitation, login, logout, password reset, email verification, MFA, or session-revocation endpoints yet.
 - No authentication cookie can be issued through a user-facing sign-in flow until the ASP.NET Core Identity store and credential workflows are implemented.
-- The MySQL EF Core provider package licensing/maintenance review remains a prerequisite before production adoption of that provider for Identity persistence.
+- Microting.EntityFrameworkCore.MySql 10.0.14 is now the owner-approved preferred provider (ADR-007); its legal/dependency-closure and maintenance/support qualification remains a prerequisite before production adoption for Identity persistence.
 - The deny-all tenant membership store is intentionally nonfunctional for tenant access. It must be replaced only by a tested, authoritative persistent membership implementation; never by trusting a tenant claim alone.
 - The current module entitlement store is also deny-all bootstrap behavior; no module should be exposed until a persistent, platform-admin-controlled entitlement store is implemented and tested.
 - Secure-only cookies require HTTPS, including local development. Do not weaken the __Host- cookie security flags to make plain HTTP work.
@@ -44,7 +44,7 @@ Decision: ADR-0001 approved by owner on 2026-12-02 (ASP.NET Core Identity + firs
 
 - Complete and record the full CI run #130, including the MySQL compatibility job; All four jobs in run #130 are now PASS: API build, API authentication/tenancy tests (23 passed, 0 failed), React/TypeScript build and MySQL 8.4 / EF Core 10 compatibility smoke test.
 - Implement and test the persistent tenant membership store, including active/inactive status, user-to-tenant boundaries, multi-tenant membership selection, revocation behavior and concurrency. Keep the deny-all store until an authoritative implementation is ready.
-- Complete the MySQL provider legal/licensing and maintenance/support review before selecting it for Identity or tenant-membership persistence.
+- Complete and record the MySQL provider legal/licensing and maintenance/support review before production use for Identity or tenant-membership persistence. Provider preference has been selected in ADR-007; production qualification remains gated.
 - Only after these gates should Identity persistence and credential workflows be implemented. Phase 3 remains IN PROGRESS.
 
 
@@ -58,7 +58,7 @@ Decision: ADR-0001 approved by owner on 2026-12-02 (ASP.NET Core Identity + firs
 - The Microting NuGet signature verification step now fails the job if the package is missing or verification exits non-zero. This enforcement is verified by workflow #153; the preceding run #151 had a successful signature check but its shell step did not enforce a non-zero exit code.
 - The Microting restore inventory reported 15 resolved packages with explicit MIT license expressions and no missing license metadata in the isolated harness dependency closure. This is automated metadata screening, not a legal determination.
 - Tenant membership remains deny-all by design. No persistent membership store, Identity user store, credential workflows or production MySQL provider integration is implemented.
-- Phase 3 remains IN PROGRESS. The remaining blocker is no longer basic provider compatibility or CI: it is the explicit owner/legal acceptance of the provider's maintenance/support and licensing posture, followed by production-provider approval. Do not bypass this gate.
+- Phase 3 remains IN PROGRESS. The preferred provider is now selected by explicit owner approval in ADR-007. Production rollout remains gated on documented legal/dependency-closure and maintenance/support qualification. Do not bypass this gate.
 
 
 ## Module entitlement middleware verification — 2026-12-05
@@ -72,3 +72,12 @@ Added focused middleware tests in `modern/api/JunctionLms.Tests/TenantModuleEnti
 
 Commit: `dac62260c2c8cf783f3bda61517609d267e86dbd`.
 CI workflow run: [#171](https://github.com/haseeb1984/JunctionLMS/actions/runs/47485335399) — pending at documentation time. Do not mark these new tests as passed until this run completes.
+
+
+## Antiforgery token cache protection — 2026-12-05
+
+- The authenticated `/security/antiforgery-token` endpoint now sets `Cache-Control: no-store` and `Pragma: no-cache`. Request tokens are session-specific and must not be retained by browsers, shared proxies or CDNs.
+- The HTTP integration test asserts both response headers in addition to token issuance and secure cookie attributes.
+- API implementation commit: `4a4753a0b1b9719fe4dc16e79baebc5e457fe81b`.
+- Test commit: `4d380ab9c5899f559f78fc63f8a7bdf2d1c96d1f`.
+- CI workflow #179: https://github.com/haseeb1984/JunctionLMS/actions/runs/47486186370 — IN PROGRESS at documentation time. Do not claim the new test has passed until the workflow completes.
