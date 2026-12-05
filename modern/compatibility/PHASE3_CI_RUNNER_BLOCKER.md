@@ -24,6 +24,9 @@ A subsequent run for commit `4ca2456099b488d7c52b77243815b0223f883f75` also comp
 
 The workflow commit `aeec08369c6868330921be88cbe9d03a086db74c` produced push run `47545513651` and pull-request runs `47545517152` / `47545517427`; all four modern jobs in the push run completed as failures. Job records again had no logs URLs. This does not reveal whether the new Identity package metadata gate or the Identity smoke prototype executed.
 
+
+A later push run for commit `9284c320efe9ea50a37061a7f71dc1fedd9f7d65` (`47555695895`) again reported all four modern jobs as completed failures. The job records had no logs URLs or step data. The latest PR-triggered runs for the same commit were queued when checked. This run was triggered after adding an explicit normalized-email unique index and a direct duplicate-row rejection assertion; the available CI evidence still cannot confirm whether either assertion executed.
+
 ## What this does and does not establish
 
 This is evidence that the workflows did not provide normal step-level execution evidence. It is **not** evidence that a particular .NET test, npm build, MySQL test, or legacy MSBuild command failed. No failing command or compiler diagnostic is available from these records.
