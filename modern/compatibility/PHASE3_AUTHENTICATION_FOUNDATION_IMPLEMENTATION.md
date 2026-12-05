@@ -145,3 +145,16 @@ CI workflow run: [#171](https://github.com/haseeb1984/JunctionLMS/actions/runs/4
 - A second modern workflow [#47490118187](https://github.com/haseeb1984/JunctionLMS/actions/runs/47490118187) on the same commit also completed with all four jobs PASS.
 - Legacy SeekerGateway workflow [#47490123388](https://github.com/haseeb1984/JunctionLMS/actions/runs/47490123388) on the same commit completed successfully.
 - This confirms the corrective compile fix and current CI state; it does not close Phase 3, qualify Microting for production, implement persistent Identity/tenant membership, or authorize Phase 4.
+
+
+## Ambiguous identity-claim rejection — 2026-12-05
+
+- `TenantResolutionMiddleware` now requires exactly one `tenant_id` claim. Multiple tenant selectors are rejected with 403 before the membership store is queried or tenant context is resolved.
+- Stable user identity is accepted from `ClaimTypes.NameIdentifier` and/or `sub` only when the combined non-duplicate values resolve to exactly one nonblank identifier. Conflicting identifiers are rejected with 403 before membership lookup.
+- Added regression tests for duplicate tenant claims and conflicting stable user identifiers. Existing active-membership, inactive-membership, missing-identifier, spoofed-header and cancellation-propagation tests remain in the same suite.
+- Implementation commit: `13171fdae70608791f148bd90a0c369044d33651`.
+- Test commit: `b07bd974f1f733d8bb0ca7925f6c3115166f8884`.
+- Modern CI workflow [#47525540510](https://github.com/haseeb1984/JunctionLMS/actions/runs/47525540510): all four jobs PASS (API authentication/tenancy tests, .NET 10 API build, React/TypeScript build, MySQL 8.4 / EF Core 10 compatibility).
+- Legacy workflow [#47525540524](https://github.com/haseeb1984/JunctionLMS/actions/runs/47525540524): PASS.
+- A follow-up comment-only clarification is commit `a00d25a37db449fd7ee6a6c64a420cef432ae46e`; its modern workflows are still running at the time of this note.
+
