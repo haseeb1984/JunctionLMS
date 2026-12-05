@@ -1,6 +1,7 @@
 using JunctionLms.Api.Modules;
 using JunctionLms.Api.Tenancy;
 using Microsoft.AspNetCore.Http;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace JunctionLms.Tests;
 
