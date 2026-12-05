@@ -122,3 +122,17 @@ CI workflow run: [#171](https://github.com/haseeb1984/JunctionLMS/actions/runs/4
 - The default tenant-membership deny-all test and host-only cookie configuration tests have passed their respective CI runs (#191 and #195).
 - The API remains an authentication/security foundation only; persistent Identity and tenant-membership stores remain gated by the written Microting licensing/dependency and maintenance/support qualification.
 - Phase 3 remains IN PROGRESS. No Phase 4 work or merge to main is authorized by this verification.
+
+
+## Module entitlement default-store fail-closed verification — 2026-12-05
+
+- Added a service-registration regression test that calls `AddTenantModuleEntitlements()`, resolves the actual registered `ITenantModuleEntitlementStore` from a DI provider, and verifies an arbitrary tenant/module pair is denied by default.
+- Test commit: `901d34e9a525603fcce5425add3e0783c9633c9a`.
+- CI workflow #198: https://github.com/haseeb1984/JunctionLMS/actions/runs/47487166177 — all four jobs PASS: API authentication/tenancy tests, API build, React/TypeScript build, and isolated MySQL 8.4 / EF Core 10 Microting compatibility with package signature verification.
+
+## Phase 3 gate clarification — supersedes older checklist wording
+
+- Persistent tenant membership and persistent module entitlements are deliberately **not** prerequisites to close the architecture/security foundation slice while the provider legal/support qualification is unresolved. The secure deny-all implementations remain active.
+- The old checklist item suggesting immediate implementation of persistent membership before the provider qualification gate is superseded by ADR-007 and the provider review document.
+- The remaining authentication work is not authorized to bypass the Microting legal/dependency-closure and maintenance/support review. No login workflow, persistent Identity store, tenant membership database or production provider integration is claimed complete.
+- Phase 3 remains IN PROGRESS; these CI results do not constitute phase sign-off or authorization to begin Phase 4.
