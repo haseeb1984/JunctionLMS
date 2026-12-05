@@ -99,6 +99,30 @@ try
     Ensure(duplicateEmailResult.Errors.Any(error => error.Code == "DuplicateEmail"),
         "Duplicate email did not return the expected Identity validation error.");
 
+    var conflictingEmailUser = new IdentityUser
+    {
+        Id = Guid.NewGuid().ToString(),
+        UserName = $"direct-insert-{suffix}",
+        NormalizedUserName = $"DIRECT-INSERT-{suffix}".ToUpperInvariant(),
+        Email = email,
+        NormalizedEmail = email.ToUpperInvariant(),
+        SecurityStamp = Guid.NewGuid().ToString(),
+        ConcurrencyStamp = Guid.NewGuid().ToString()
+    };
+    db.Users.Add(conflictingEmailUser);
+    var uniqueIndexRejectedDuplicate = false;
+    try
+    {
+        await db.SaveChangesAsync();
+    }
+    catch (DbUpdateException)
+    {
+        uniqueIndexRejectedDuplicate = true;
+        db.Entry(conflictingEmailUser).State = EntityState.Detached;
+    }
+
+    Ensure(uniqueIndexRejectedDuplicate,
+        "Database accepted a second row with the same normalized email.");
     var normalizedEmailCount = await db.Users.CountAsync(candidate =>
         candidate.NormalizedEmail == email.ToUpperInvariant());
     Ensure(normalizedEmailCount == 1, "Normalized email unique index did not preserve exactly one row.");
@@ -106,7 +130,7 @@ try
         .GetIndexes()
         .Single(index => index.Properties.Any(property => property.Name == nameof(IdentityUser.NormalizedEmail)));
     Ensure(emailIndex.IsUnique, "Normalized email index is not unique in the EF model.");
-    Console.WriteLine("PASS: normalized email uniqueness is enforced by a database unique index.");
+    Console.WriteLine("PASS: database unique index rejects duplicate normalized email inserts.");
 
     var oldStamp = user.SecurityStamp;
     var stampResult = await users.UpdateSecurityStampAsync(user);
