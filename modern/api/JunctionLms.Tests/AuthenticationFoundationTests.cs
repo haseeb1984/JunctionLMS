@@ -54,6 +54,8 @@ public sealed class AuthenticationFoundationTests : IClassFixture<AuthenticatedW
         Assert.Equal(CookieSecurePolicy.Always, options.Cookie.SecurePolicy);
         Assert.Equal(SameSiteMode.Lax, options.Cookie.SameSite);
         Assert.Equal("/", options.Cookie.Path);
+        Assert.Null(options.Cookie.Domain);
+        Assert.True(options.Cookie.IsEssential);
         Assert.Equal(TimeSpan.FromHours(8), options.ExpireTimeSpan);
         Assert.True(options.SlidingExpiration);
     }
@@ -94,6 +96,7 @@ public sealed class AuthenticationFoundationTests : IClassFixture<AuthenticatedW
         Assert.Equal(CookieSecurePolicy.Always, options.Cookie.SecurePolicy);
         Assert.Equal(SameSiteMode.Strict, options.Cookie.SameSite);
         Assert.Equal("/", options.Cookie.Path);
+        Assert.Null(options.Cookie.Domain);
     }
 
     [Fact]
