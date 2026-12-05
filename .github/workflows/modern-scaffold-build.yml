@@ -110,14 +110,12 @@ jobs:
         shell: bash
         run: |
           package="$HOME/.nuget/packages/microting.entityframeworkcore.mysql/10.0.14/microting.entityframeworkcore.mysql.10.0.14.nupkg"
-          if [ -f "$package" ]; then
-            set +e
-            dotnet nuget verify "$package" --all
-            status=$?
-            echo "MICROTING_NUGET_SIGNATURE_VERIFY_EXIT=$status"
-            exit 0
+          if [ ! -f "$package" ]; then
+            echo "MICROTING_PACKAGE_NOT_PRESENT_FOR_SIGNATURE_CHECK"
+            exit 1
           fi
-          echo "MICROTING_PACKAGE_NOT_PRESENT_FOR_SIGNATURE_CHECK"
+          dotnet nuget verify "$package" --all
+          echo "MICROTING_NUGET_SIGNATURE_VERIFY=PASS"
 
   api-tests:
     name: API authentication and tenancy tests
