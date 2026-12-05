@@ -247,6 +247,27 @@ public sealed class AuthenticationFoundationTests : IClassFixture<AuthenticatedW
     }
 
     [Fact]
+    public async Task Tenant_resolution_forwards_request_aborted_token_to_membership_store()
+    {
+        using var cancellation = new CancellationTokenSource();
+        var tenantId = Guid.NewGuid();
+        var membershipStore = new RecordingTenantMembershipStore(isActiveMember: true);
+        var principal = new ClaimsPrincipal(new ClaimsIdentity(
+            [new Claim(ClaimTypes.NameIdentifier, "user-cancel"),
+             new Claim("tenant_id", tenantId.ToString())],
+            CookieAuthenticationDefaults.AuthenticationScheme));
+
+        var result = await InvokeTenantMiddlewareAsync(
+            principal,
+            membershipStore: membershipStore,
+            requestAborted: cancellation.Token);
+
+        Assert.Equal(StatusCodes.Status200OK, result.StatusCode);
+        Assert.True(result.NextCalled);
+        Assert.Equal(cancellation.Token, membershipStore.LastCancellationToken);
+    }
+
+    [Fact]
     public async Task Tenant_resolution_rejects_principal_without_stable_user_identifier()
     {
         var tenantId = Guid.NewGuid();
@@ -265,10 +286,12 @@ public sealed class AuthenticationFoundationTests : IClassFixture<AuthenticatedW
     private static async Task<TenantMiddlewareResult> InvokeTenantMiddlewareAsync(
         ClaimsPrincipal principal,
         string? headerTenantId = null,
-        RecordingTenantMembershipStore? membershipStore = null)
+        RecordingTenantMembershipStore? membershipStore = null,
+        CancellationToken requestAborted = default)
     {
         var context = new DefaultHttpContext();
         context.User = principal;
+        context.RequestAborted = requestAborted;
         context.Response.Body = new MemoryStream();
         if (headerTenantId is not null)
         {
@@ -300,6 +323,7 @@ public sealed class AuthenticationFoundationTests : IClassFixture<AuthenticatedW
         public int CallCount { get; private set; }
         public string? LastUserId { get; private set; }
         public Guid LastTenantId { get; private set; }
+        public CancellationToken LastCancellationToken { get; private set; }
 
         public ValueTask<bool> IsActiveMemberAsync(
             string userId,
@@ -309,6 +333,7 @@ public sealed class AuthenticationFoundationTests : IClassFixture<AuthenticatedW
             CallCount++;
             LastUserId = userId;
             LastTenantId = tenantId;
+            LastCancellationToken = cancellationToken;
             return ValueTask.FromResult(isActiveMember);
         }
     }
