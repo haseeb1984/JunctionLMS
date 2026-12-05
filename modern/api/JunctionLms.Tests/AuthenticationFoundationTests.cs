@@ -299,6 +299,47 @@ public sealed class AuthenticationFoundationTests : IClassFixture<AuthenticatedW
         Assert.Equal(0, membershipStore.CallCount);
     }
 
+    [Fact]
+    public async Task Tenant_resolution_rejects_duplicate_tenant_claims_as_ambiguous()
+    {
+        var tenantId = Guid.NewGuid();
+        var principal = new ClaimsPrincipal(new ClaimsIdentity(
+            [
+                new Claim(ClaimTypes.NameIdentifier, "user-duplicate-tenant"),
+                new Claim("tenant_id", tenantId.ToString()),
+                new Claim("tenant_id", Guid.NewGuid().ToString())
+            ],
+            CookieAuthenticationDefaults.AuthenticationScheme));
+        var membershipStore = new RecordingTenantMembershipStore(isActiveMember: true);
+
+        var result = await InvokeTenantMiddlewareAsync(principal, membershipStore: membershipStore);
+
+        Assert.Equal(StatusCodes.Status403Forbidden, result.StatusCode);
+        Assert.False(result.NextCalled);
+        Assert.False(result.TenantContext.IsResolved);
+        Assert.Equal(0, membershipStore.CallCount);
+    }
+
+    [Fact]
+    public async Task Tenant_resolution_rejects_conflicting_stable_user_identifiers()
+    {
+        var principal = new ClaimsPrincipal(new ClaimsIdentity(
+            [
+                new Claim(ClaimTypes.NameIdentifier, "user-primary"),
+                new Claim("sub", "different-user"),
+                new Claim("tenant_id", Guid.NewGuid().ToString())
+            ],
+            CookieAuthenticationDefaults.AuthenticationScheme));
+        var membershipStore = new RecordingTenantMembershipStore(isActiveMember: true);
+
+        var result = await InvokeTenantMiddlewareAsync(principal, membershipStore: membershipStore);
+
+        Assert.Equal(StatusCodes.Status403Forbidden, result.StatusCode);
+        Assert.False(result.NextCalled);
+        Assert.False(result.TenantContext.IsResolved);
+        Assert.Equal(0, membershipStore.CallCount);
+    }
+
     private static async Task<TenantMiddlewareResult> InvokeTenantMiddlewareAsync(
         ClaimsPrincipal principal,
         string? headerTenantId = null,
