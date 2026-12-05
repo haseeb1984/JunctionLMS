@@ -136,3 +136,12 @@ CI workflow run: [#171](https://github.com/haseeb1984/JunctionLMS/actions/runs/4
 - The old checklist item suggesting immediate implementation of persistent membership before the provider qualification gate is superseded by ADR-007 and the provider review document.
 - The remaining authentication work is not authorized to bypass the Microting legal/dependency-closure and maintenance/support review. No login workflow, persistent Identity store, tenant membership database or production provider integration is claimed complete.
 - Phase 3 remains IN PROGRESS; these CI results do not constitute phase sign-off or authorization to begin Phase 4.
+
+
+## Corrected module entitlement test verification — 2026-12-05
+
+- The CI merge-ref compile error was traced to a missing `using Microsoft.Extensions.DependencyInjection;` in `TenantModuleEntitlementMiddlewareTests.cs`. The namespace import was added in corrective commit `9ce2e62a1ad95fa1c64cd24e5d1f648e63afbe0a`.
+- Modern workflow [#47490123365](https://github.com/haseeb1984/JunctionLMS/actions/runs/47490123365) on that exact commit completed successfully: all four jobs PASS (API authentication/tenancy tests, ASP.NET Core API build, React/TypeScript web build, and MySQL 8.4 / EF Core 10 Microting compatibility including package signature verification).
+- A second modern workflow [#47490118187](https://github.com/haseeb1984/JunctionLMS/actions/runs/47490118187) on the same commit also completed with all four jobs PASS.
+- Legacy SeekerGateway workflow [#47490123388](https://github.com/haseeb1984/JunctionLMS/actions/runs/47490123388) on the same commit completed successfully.
+- This confirms the corrective compile fix and current CI state; it does not close Phase 3, qualify Microting for production, implement persistent Identity/tenant membership, or authorize Phase 4.
