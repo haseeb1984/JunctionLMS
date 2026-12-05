@@ -92,7 +92,7 @@ This is a foundation scaffold, **not a complete LMS**.
 - Secure bootstrap defaults: tenant membership and module-entitlement stores deny access until a persistent, authoritative implementation is deliberately added.
 - Automated API tests cover authentication pipeline behavior, antiforgery cases, tenant claim ambiguity, membership denial/outage behavior, module entitlement denial/outage behavior, and cancellation propagation.
 - Isolated MySQL 8.4 / EF Core 10 provider compatibility harnesses, including the selected Microting 10.0.14 candidate.
-- An isolated ASP.NET Core Identity + Microting disposable-database smoke prototype covering user/password hashing, normalized username uniqueness, security-stamp rotation, lockout, and role persistence. This uses `EnsureCreated` only; migration generation/application and CI verification are still pending.
+- An isolated ASP.NET Core Identity + Microting disposable-database smoke prototype covering user/password hashing, normalized username/email uniqueness, security-stamp rotation, lockout, and role persistence. This uses `EnsureCreated` only; migration generation/application and CI verification are still pending. Its resolved NuGet dependency closure is also included in the CI license-metadata presence gate (metadata presence is not legal approval).
 
 ### Not yet implemented / production-gated
 - ASP.NET Core Identity persistence, login/logout, registration, password reset, MFA, and account lifecycle.
