@@ -249,3 +249,35 @@ Do not automatically replace the Oracle provider with Microting. Compare both ca
 
 The Microting candidate may remove the identified GPL licensing uncertainty if the exact package and all transitive licenses are confirmed MIT/permissive, but that determination requires a full dependency and legal review. Production adoption remains **NOT APPROVED** pending evidence and owner approval.
 
+
+
+### Microting 10.0.14 isolated CI result — PASS (2026-12-05)
+
+Workflow run [#145](https://github.com/haseeb1984/JunctionLMS/actions/runs/47316432998), triggered by the provider-evaluation changes on `work/legacy-mysql-local-setup`, completed with all four jobs successful:
+
+- MySQL 8.4 / EF Core 10 compatibility job: **PASS**. Both the existing Oracle provider harness and the isolated Microting harness completed successfully against separate disposable databases on the same MySQL 8.4 service.
+- API authentication and tenancy tests: **PASS**.
+- ASP.NET Core API (.NET 10) restore/build: **PASS**.
+- React/TypeScript production build: **PASS**.
+
+The Microting harness verifies restore/compile, migration application and history, repeat-migrate idempotence, generated-key insert/query, transaction rollback, optimistic concurrency conflict and unique-index enforcement. This is isolated provider compatibility evidence only; it is not production API integration or proof of all EF query translations, production topology, recovery, performance or hosting.
+
+### Microting package/source due-diligence update (2026-12-05)
+
+Evidence checked against NuGet metadata and the exact source tag:
+
+- NuGet lists `Microting.EntityFrameworkCore.MySql` 10.0.14 as MIT-licensed, targets `net10.0`, and declares runtime dependencies `Microsoft.EntityFrameworkCore.Relational >= 10.0.14 && <= 10.0.999` and `MySqlConnector >= 2.6.2`.
+- The exact source tag `v10.0.14` resolves to commit `90cb82903918a35b3c1c4dd16b2a20a8b3dd628d`. GitHub reports that commit signature as verified/valid. The tagged source project confirms the same package ID and the two runtime PackageReferences; StyleCop is marked `PrivateAssets="All"`.
+- The source README explicitly describes this as a fast-moving .NET release-following package and says it is not intended to implement new features in this package; feature requests are directed to the originating repository. This is a documented maintenance/support-model limitation, not evidence of a commercial support SLA.
+- The package's NuGet page marks the `Microting.` prefix as reserved and identifies the NuGet owner as `microtingas`. Prefix reservation is an account/namespace control; it is not by itself package signing or build provenance evidence.
+- The tagged source contains an MIT LICENSE. The verified Git commit signature strengthens source-tag integrity, but does not independently prove that the published .nupkg was built from that exact source commit.
+- The direct dependency declarations are now identified, but the complete resolved transitive dependency closure and each resolved package's license still require a generated restore inventory. Package signature verification, source-to-package reproducibility, an explicit security response policy and commercial support expectations also remain unverified.
+
+Sources:
+- https://www.nuget.org/packages/Microting.EntityFrameworkCore.MySql/10.0.14
+- https://github.com/microting/Pomelo.EntityFrameworkCore.MySql/tree/v10.0.14
+- https://github.com/microting/Pomelo.EntityFrameworkCore.MySql/commit/90cb82903918a35b3c1c4dd16b2a20a8b3dd628d
+
+### Updated decision status
+
+Microting 10.0.14 is now **TECHNICALLY QUALIFIED FOR THE ISOLATED MYSQL 8.4 / EF CORE 10 SMOKE-TEST SCOPE**. It is **NOT APPROVED FOR PRODUCTION ADOPTION**. The Oracle provider remains a technically passing alternative with its separate GPL/Universal-FOSS-Exception legal gate. Do not select either provider for production until the exact dependency/license inventory, package provenance/signing, security/maintenance expectations and legal review are closed and the owner explicitly approves the selection.
