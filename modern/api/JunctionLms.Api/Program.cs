@@ -89,6 +89,11 @@ app.MapGet("/", () => Results.Ok(new
 
 app.MapGet("/security/antiforgery-token", (IAntiforgery antiforgery, HttpContext context) =>
 {
+    // Request tokens are user/session-specific and must never be cached by
+    // browsers, shared proxies, or intermediary CDNs.
+    context.Response.Headers.CacheControl = "no-store";
+    context.Response.Headers.Pragma = "no-cache";
+
     var tokens = antiforgery.GetAndStoreTokens(context);
     return Results.Ok(new { requestToken = tokens.RequestToken });
 })
