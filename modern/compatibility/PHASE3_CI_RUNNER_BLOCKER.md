@@ -54,3 +54,5 @@ The failure pattern affects all jobs, including independent React, API, MySQL, a
 ## Phase 3 guardrail
 
 Until CI runs produce normal step logs and pass on the exact branch head, mark automated verification as BLOCKED. Do not merge PR #6, do not start Phase 4, and do not claim that tests pass. No production database, credentials, or customer data were accessed in this investigation.
+
+A documentation-only push on 2026-12-06 produced modern run `47659118638` for commit `189a89bca05cec907d1c8f87127f83a90185f675`. All four jobs again completed as failures in two seconds, with `runner_id=0`, empty `runner_name`, empty step arrays, and null logs URLs. Job IDs: `146112335845`, `146112336004`, `146112336008`, and `146112336020`. This reproduces the pre-runner-allocation pattern on the latest documentation commit; it does not provide any build or test result.
