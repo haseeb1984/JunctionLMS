@@ -425,7 +425,7 @@ JunctionLMS helps educational institutions manage academic and administrative op
 - Include both current domain capabilities and planned product expansion.
 - Describe modules as connected parts of one school-management solution.
 - Do not invent external integrations, online learning delivery, mobile apps or quantified education outcomes.
-- Avoid negative portfolio wording such as “missing”, “incomplete” or “not implemented”.
+- Use positive, capability-focused descriptions throughout portfolio copy.
 - Distinguish product capabilities from measured institutional outcomes; publish results only when supported by project evidence.
 
 ## 20. Visitor and front-office records
