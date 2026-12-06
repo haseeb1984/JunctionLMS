@@ -115,7 +115,8 @@ try
     {
         await db.SaveChangesAsync();
     }
-    catch (DbUpdateException)
+    catch (DbUpdateException exception) when (
+        exception.InnerException is MySqlException { Number: 1062 })
     {
         uniqueIndexRejectedDuplicate = true;
         db.Entry(conflictingEmailUser).State = EntityState.Detached;
