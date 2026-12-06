@@ -77,8 +77,22 @@ Before implementation in the production API project:
 
 Until those gates are met, keep the current deny-all tenant membership and module entitlement stores. Do not add the provider package to the production API project, run a production migration, or deploy against customer data.
 
-## 7. Current implementation status
+## 7. Migration tooling and safe generation
 
-The repository currently has cookie authentication middleware configuration, antiforgery validation, tenant resolution, and module-entitlement enforcement with deny-all bootstrap stores and automated tests. An isolated ASP.NET Core Identity + Microting prototype has now been added under `identity-microting/`; it is constrained to a loopback database named `junction_lms_identity_compat` and exercises `EnsureCreated`, user/password hashing, normalized username/email uniqueness (including a direct duplicate-row insert rejected by the database unique index), security-stamp rotation, lockout, and role persistence. It is an early disposable-database smoke prototype only: it has not yet been CI-verified, uses `EnsureCreated` rather than generated EF migrations, and does not implement login/logout endpoints. The harness explicitly adds a unique database index for `NormalizedEmail` and asserts that index is unique. The production API still has no ASP.NET Core Identity persistence, login/logout, registration, password reset, MFA, or persistent tenant membership/entitlement stores.
+The isolated project now pins `dotnet-ef` 10.0.15 in its local tool manifest and references `Microsoft.EntityFrameworkCore.Design` 10.0.15 as a private design-time dependency. `IdentityHarnessDbContextFactory` supplies the EF design-time context and refuses connection strings unless the host is loopback (`127.0.0.1`, `localhost`, or `::1`) and the database is exactly `junction_lms_identity_compat`.
+
+From `modern/compatibility/identity-microting/`, after provisioning an empty disposable MySQL 8.4 database and exporting `MYSQL_CONNECTION_STRING` for that database only, the intended generation sequence is:
+
+```sh
+dotnet tool restore
+dotnet restore
+dotnet ef migrations add IdentityInitialCreate --context IdentityHarnessDbContext --output-dir Migrations
+```
+
+The generated migration must be reviewed for the Identity tables, keys, indexes, column types, and the unique `NormalizedEmail` index before it is committed. Then the harness must be changed from `EnsureCreatedAsync` to `MigrateAsync`, and the acceptance run must prove migration from an empty database plus rollback/restore on disposable data. These commands have not yet been executed in CI; no generated migration is claimed to exist. Do not run the harness against any non-disposable or non-loopback database.
+
+## 8. Current implementation status
+
+The repository currently has cookie authentication middleware configuration, antiforgery validation, tenant resolution, and module-entitlement enforcement with deny-all bootstrap stores and automated tests. An isolated ASP.NET Core Identity + Microting prototype has now been added under `identity-microting/`; it is constrained to a loopback database named `junction_lms_identity_compat` and currently exercises `EnsureCreated`, user/password hashing, normalized username/email uniqueness (including a direct duplicate-row insert rejected by the database unique index), security-stamp rotation, lockout, and role persistence. It is an early disposable-database smoke prototype only: it has not yet been CI-verified, uses `EnsureCreated` rather than generated EF migrations, and does not implement login/logout endpoints. EF design-time services, a pinned `dotnet-ef` tool manifest, and a loopback-only design-time context factory have now been added to prepare safe migration scaffolding; no migration has yet been generated or applied. The harness explicitly adds a unique database index for `NormalizedEmail` and asserts that index is unique. The production API still has no ASP.NET Core Identity persistence, login/logout, registration, password reset, MFA, or persistent tenant membership/entitlement stores.
 
 This document is a design and acceptance checklist, not evidence that those features are implemented or production-ready.
