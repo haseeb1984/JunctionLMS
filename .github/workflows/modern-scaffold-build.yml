@@ -117,6 +117,10 @@ jobs:
         working-directory: modern/compatibility/identity-microting
         run: dotnet restore
 
+      - name: Build isolated Identity compatibility project
+        working-directory: modern/compatibility/identity-microting
+        run: dotnet build --configuration Release --no-restore
+
       - name: Verify Identity design-time DbContext and provider
         env:
           MYSQL_CONNECTION_STRING: "Server=127.0.0.1;Port=3306;Database=junction_lms_identity_compat;User ID=junction_lms;Password=junction_lms_ci;"
