@@ -128,6 +128,8 @@ jobs:
         run: dotnet ef dbcontext info --context IdentityHarnessDbContext --configuration Release --no-build
 
       - name: Scaffold disposable Identity schema migration for review
+        env:
+          MYSQL_CONNECTION_STRING: "Server=127.0.0.1;Port=3306;Database=junction_lms_identity_compat;User ID=junction_lms;Password=junction_lms_ci;"
         working-directory: modern/compatibility/identity-microting
         run: dotnet ef migrations add IdentityInitialCreate --context IdentityHarnessDbContext --output-dir Migrations --configuration Release --no-build
 
