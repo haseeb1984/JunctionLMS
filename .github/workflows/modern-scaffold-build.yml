@@ -110,20 +110,24 @@ jobs:
             --execute="CREATE DATABASE junction_lms_identity_compat CHARACTER SET utf8mb4; GRANT ALL PRIVILEGES ON junction_lms_identity_compat.* TO 'junction_lms'@'%'; FLUSH PRIVILEGES;"
 
       - name: Restore pinned EF migration tooling
-        run: dotnet tool restore --tool-manifest modern/compatibility/identity-microting/.config/dotnet-tools.json
+        working-directory: modern/compatibility/identity-microting
+        run: dotnet tool restore
 
       - name: Restore isolated Identity compatibility project
-        run: dotnet restore modern/compatibility/identity-microting/JunctionLms.IdentityMicrotingCompatibility.csproj
+        working-directory: modern/compatibility/identity-microting
+        run: dotnet restore
 
       - name: Verify Identity design-time DbContext and provider
         env:
           MYSQL_CONNECTION_STRING: "Server=127.0.0.1;Port=3306;Database=junction_lms_identity_compat;User ID=junction_lms;Password=junction_lms_ci;"
-        run: dotnet ef dbcontext info --project modern/compatibility/identity-microting/JunctionLms.IdentityMicrotingCompatibility.csproj --startup-project modern/compatibility/identity-microting/JunctionLms.IdentityMicrotingCompatibility.csproj --context IdentityHarnessDbContext --no-build
+        working-directory: modern/compatibility/identity-microting
+        run: dotnet ef dbcontext info --context IdentityHarnessDbContext --no-build
 
       - name: Run isolated ASP.NET Core Identity and Microting prototype
         env:
           MYSQL_CONNECTION_STRING: "Server=127.0.0.1;Port=3306;Database=junction_lms_identity_compat;User ID=junction_lms;Password=junction_lms_ci;"
-        run: dotnet run --project modern/compatibility/identity-microting/JunctionLms.IdentityMicrotingCompatibility.csproj --configuration Release --no-restore
+        working-directory: modern/compatibility/identity-microting
+        run: dotnet run --configuration Release --no-restore
 
       - name: Report and enforce resolved Identity prototype dependency license metadata
         if: always()
