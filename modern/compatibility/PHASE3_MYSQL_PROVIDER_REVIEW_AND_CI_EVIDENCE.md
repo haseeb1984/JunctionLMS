@@ -102,3 +102,24 @@ Evidence on exact commit `a3319f76343c16fad4d1e23708a88715964a56db`:
 - The metadata gate checks presence of declared metadata only. It does not parse/validate SPDX expressions, adjudicate license compatibility, inspect bundled notices/source obligations, or replace legal review of SaaS and on-premise distribution.
 
 This is an automated-control improvement, not closure of the legal gate. Provider legal review, support/maintenance risk acceptance, and written contingency/exit strategy remain outstanding. Phase 3 remains IN PROGRESS; production Identity/tenant persistence remains gated and Phase 4 is not authorized.
+
+## 8. ASP.NET Core Identity migration apply / rollback / recovery evidence — 2026-12-06
+
+The isolated Identity harness now scaffolds the IdentityInitialCreate migration in CI and applies it to a fresh disposable MySQL 8.4 database using EF Core migrations. The harness then exercises the generated migration's Down and Up paths:
+
+- Initial migration application recorded in EF migration history — PASS.
+- Migration rollback to target 0 removed all seven ASP.NET Core Identity tables — PASS.
+- Re-application recreated all seven Identity tables and recorded the migration again — PASS.
+- Identity user/password hashing, normalized username/email uniqueness, database duplicate-key enforcement, security-stamp rotation, lockout and role persistence checks — PASS.
+- Migration tooling is pinned to dotnet-ef 10.0.15; the design-time factory rejects non-loopback hosts and any database name other than junction_lms_identity_compat.
+
+Exact evidence:
+- Commit: 140b25d6c8cc537c417b1a724ed61e9bd5cf39c8
+- Modern workflow run #313: https://github.com/haseeb1984/JunctionLMS/actions/runs/47694308769
+- API build, React/TypeScript build, API authentication/tenancy tests, and MySQL 8.4 / EF Core 10 compatibility job — all PASS.
+- The MySQL job confirms the migration apply, Down rollback, and Up recovery assertions above.
+- Identity prototype dependency inventory: 27 resolved packages, zero without explicit license metadata — PASS.
+- Microting provider dependency inventory: 15 resolved packages, zero without explicit license metadata — PASS.
+- NuGet repository signature verification for Microting 10.0.14 — PASS.
+
+The rollback test is limited to the isolated disposable compatibility database. It does not authorize or evidence production migration/recovery. The generated migration remains a CI artifact for review; this run does not by itself approve production Identity integration. Legal review, security/maintenance ownership, vulnerability response controls, funded provider-exit contingency, and final operational risk acceptance remain open. Phase 3 remains IN PROGRESS.
