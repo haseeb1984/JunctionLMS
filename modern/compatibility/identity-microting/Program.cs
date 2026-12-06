@@ -58,7 +58,7 @@ try
 
     await db.Database.MigrateAsync();
     var appliedMigrations = await db.Database.GetAppliedMigrationsAsync();
-    Ensure(appliedMigrations.Contains("20261206194034_IdentityInitialCreate"),
+    Ensure(appliedMigrations.Any(migration => migration.EndsWith("_IdentityInitialCreate", StringComparison.Ordinal)),
         "The generated IdentityInitialCreate migration was not applied.");
     Console.WriteLine("PASS: generated Identity migration applied to the fresh disposable database.");
 
