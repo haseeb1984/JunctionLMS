@@ -92,16 +92,22 @@ This is a foundation scaffold, **not a complete LMS**.
 - Secure bootstrap defaults: tenant membership and module-entitlement stores deny access until a persistent, authoritative implementation is deliberately added.
 - Automated API tests cover authentication pipeline behavior, antiforgery cases, tenant claim ambiguity, membership denial/outage behavior, module entitlement denial/outage behavior, and cancellation propagation.
 - Isolated MySQL 8.4 / EF Core 10 provider compatibility harnesses, including the selected Microting 10.0.14 candidate.
-- An isolated ASP.NET Core Identity + Microting disposable-database smoke prototype covering user/password hashing, normalized username/email uniqueness (including database-level duplicate-email rejection), security-stamp rotation, lockout, and role persistence. This uses `EnsureCreated` only; EF design-time services, a pinned `dotnet-ef` 10.0.15 tool manifest, and a loopback-only design-time context factory have been added to prepare migration scaffolding. No migration has yet been generated or applied, and CI verification remains blocked. Its resolved NuGet dependency closure is also included in the CI license-metadata presence gate (metadata presence is not legal approval).
+- An isolated ASP.NET Core Identity + Microting disposable-database prototype covering user/password hashing, normalized username/email uniqueness (including database-level duplicate-email rejection), security-stamp rotation, lockout, role persistence, and generated EF migration apply/rollback/recovery. The harness is restricted to loopback MySQL database `junction_lms_identity_compat`; CI verifies all seven Identity tables are removed by migration Down and recreated by migration Up. The exact run and limitations are recorded in `compatibility/PHASE3_MYSQL_PROVIDER_REVIEW_AND_CI_EVIDENCE.md`. Dependency license-metadata presence is gated in CI but is not legal approval.
 
 ### Not yet implemented / production-gated
 - ASP.NET Core Identity persistence, login/logout, registration, password reset, MFA, and account lifecycle.
 - Persistent tenant membership and platform-admin-controlled module-entitlement stores.
 - Production API database provider integration, application schema/migrations, and production data access.
 - File-storage adapters, student/guardian/staff workflows, fee collection, SaaS billing, backup/restore implementation, and production hosting/deployment.
-- Final Microting production risk acceptance. The owner selected Path B on 2026-12-05, but legal review, named operational owners, security-response controls, and funded provider-exit contingency remain mandatory prerequisites.
+- Final Microting production risk acceptance. The owner selected Path B on 2026-12-05, but independent legal review, named operational owners, approved security-response controls, and funded provider-exit contingency remain mandatory prerequisites.
 
 No production database or storage account is accessed. Secure deny-all defaults must not be replaced with permissive placeholders. CI results are recorded against their exact commits; a failed or unavailable workflow is not treated as a pass.
+
+### Latest Phase 3 verification — 2026-12-07
+- Modern CI run #313 on commit `140b25d6c8cc537c417b1a724ed61e9bd5cf39c8`: all four jobs PASS (API build, React/TypeScript build, API authentication/tenancy tests, and MySQL 8.4 / EF Core 10 compatibility including Microting and Identity migration recovery).
+- The isolated Identity migration Down and Up assertions both PASS; this is disposable-database evidence only and is not production migration authorization.
+- The earlier runner-allocation blocker is resolved for run #313, but its historical evidence file is retained. The latest successful run must not be interpreted as legal clearance or final operational risk acceptance.
+- Phase 3 remains IN PROGRESS. Phase 4 remains gated pending the outstanding Path B legal/operational controls, architecture-foundation exit review, and explicit owner sign-off.
 
 ## Engineering guardrails
 - Keep production secrets outside the repository.
