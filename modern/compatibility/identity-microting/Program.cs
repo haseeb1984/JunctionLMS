@@ -2,6 +2,7 @@ using JunctionLms.IdentityMicrotingCompatibility;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using MySqlConnector;
@@ -176,7 +177,7 @@ try
 
     // Exercise the generated migration's Down and Up paths only in this guarded,
     // disposable loopback database. No production database can pass the guard above.
-    var migrator = scope.ServiceProvider.GetRequiredService<
+    var migrator = db.Database.GetService<
         Microsoft.EntityFrameworkCore.Migrations.IMigrator>();
     await migrator.MigrateAsync("0");
 
