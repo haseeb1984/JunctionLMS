@@ -127,6 +127,19 @@ jobs:
         working-directory: modern/compatibility/identity-microting
         run: dotnet ef dbcontext info --context IdentityHarnessDbContext --no-build
 
+      - name: Scaffold disposable Identity schema migration for review
+        working-directory: modern/compatibility/identity-microting
+        run: dotnet ef migrations add IdentityInitialCreate --context IdentityHarnessDbContext --output-dir Migrations --no-build
+
+      - name: Upload generated Identity migration for review
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: identity-microting-generated-migration
+          path: modern/compatibility/identity-microting/Migrations/
+          if-no-files-found: ignore
+          retention-days: 7
+
       - name: Run isolated ASP.NET Core Identity and Microting prototype
         env:
           MYSQL_CONNECTION_STRING: "Server=127.0.0.1;Port=3306;Database=junction_lms_identity_compat;User ID=junction_lms;Password=junction_lms_ci;"
