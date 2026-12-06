@@ -174,6 +174,67 @@ try
         ?? throw new InvalidOperationException("Created role could not be reloaded."));
     Ensure(deleteRole.Succeeded, "Identity role cleanup failed.");
 
+    // Exercise the generated migration's Down and Up paths only in this guarded,
+    // disposable loopback database. No production database can pass the guard above.
+    var migrator = scope.ServiceProvider.GetRequiredService<
+        Microsoft.EntityFrameworkCore.Migrations.IMigrator>();
+    await migrator.MigrateAsync("0");
+
+    await using (var verificationConnection = new MySqlConnection(connectionString))
+    {
+        await verificationConnection.OpenAsync();
+        await using var command = verificationConnection.CreateCommand();
+        command.CommandText = """
+            SELECT COUNT(*)
+            FROM information_schema.tables
+            WHERE table_schema = DATABASE()
+              AND table_name IN (
+                  'AspNetRoles',
+                  'AspNetRoleClaims',
+                  'AspNetUserClaims',
+                  'AspNetUserLogins',
+                  'AspNetUserRoles',
+                  'AspNetUserTokens',
+                  'AspNetUsers'
+              );
+            """;
+        var remainingTables = Convert.ToInt32(await command.ExecuteScalarAsync());
+        Ensure(remainingTables == 0,
+            "Rolling back IdentityInitialCreate did not remove all seven Identity tables.");
+    }
+
+    Console.WriteLine("PASS: generated Identity migration Down path removed all seven Identity tables.");
+
+    await db.Database.MigrateAsync();
+    var reappliedMigrations = await db.Database.GetAppliedMigrationsAsync();
+    Ensure(reappliedMigrations.Any(migration =>
+            migration.EndsWith("_IdentityInitialCreate", StringComparison.Ordinal)),
+        "IdentityInitialCreate was not recorded after reapplying the migration.");
+
+    await using (var verificationConnection = new MySqlConnection(connectionString))
+    {
+        await verificationConnection.OpenAsync();
+        await using var command = verificationConnection.CreateCommand();
+        command.CommandText = """
+            SELECT COUNT(*)
+            FROM information_schema.tables
+            WHERE table_schema = DATABASE()
+              AND table_name IN (
+                  'AspNetRoles',
+                  'AspNetRoleClaims',
+                  'AspNetUserClaims',
+                  'AspNetUserLogins',
+                  'AspNetUserRoles',
+                  'AspNetUserTokens',
+                  'AspNetUsers'
+              );
+            """;
+        var restoredTables = Convert.ToInt32(await command.ExecuteScalarAsync());
+        Ensure(restoredTables == 7,
+            "Reapplying IdentityInitialCreate did not recreate all seven Identity tables.");
+    }
+
+    Console.WriteLine("PASS: generated Identity migration Up path recreated all seven Identity tables.");
     Console.WriteLine("IDENTITY + MICROTING DISPOSABLE MYSQL PROTOTYPE PASSED.");
     return 0;
 }
