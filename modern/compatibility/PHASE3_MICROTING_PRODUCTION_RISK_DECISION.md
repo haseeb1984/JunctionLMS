@@ -133,3 +133,15 @@ Only after all boxes above are evidenced may a separate implementation approval 
 - Final operational risk acceptance date: **PENDING — requires completed legal review and all Path B safeguards**
 
 Phase 3 remains IN PROGRESS. This record does not constitute legal advice or a production approval.
+
+
+## 8. Updated technical evidence — 2026-12-07
+
+The isolated Identity + Microting technical prototype has now completed its full CI recovery run:
+
+- Commit: `140b25d6c8cc537c417b1a724ed61e9bd5cf39c8`
+- Workflow run #313: https://github.com/haseeb1984/JunctionLMS/actions/runs/47694308769
+- All four workflow jobs PASS: React/TypeScript build, ASP.NET Core API build, API authentication/tenancy tests, and MySQL 8.4 / EF Core 10 compatibility.
+- Microting provider smoke/evaluation tests, Identity migration apply, Down rollback (seven tables removed), Up recovery (seven tables recreated), dependency license-metadata gates and NuGet signature verification all PASS.
+
+This closes the isolated prototype's currently implemented technical checks; it does not prove all production workload behavior and does not change any Path B owner-acceptance checkbox. In particular, legal review, named accountable owners, security response process, funded provider-exit contingency and final operational risk acceptance remain PENDING. No production API provider dependency, production Identity store, persistent tenant store, production migration or customer-data operation is authorized by this evidence.
