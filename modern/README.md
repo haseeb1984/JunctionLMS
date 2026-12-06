@@ -107,6 +107,7 @@ No production database or storage account is accessed. Secure deny-all defaults 
 - Modern CI run #313 on commit `140b25d6c8cc537c417b1a724ed61e9bd5cf39c8`: all four jobs PASS (API build, React/TypeScript build, API authentication/tenancy tests, and MySQL 8.4 / EF Core 10 compatibility including Microting and Identity migration recovery).
 - The isolated Identity migration Down and Up assertions both PASS; this is disposable-database evidence only and is not production migration authorization.
 - The earlier runner-allocation blocker is resolved for run #313, but its historical evidence file is retained. The latest successful run must not be interpreted as legal clearance or final operational risk acceptance.
+- Focused API security-foundation review is recorded in `compatibility/PHASE3_ARCHITECTURE_FOUNDATION_SECURITY_REVIEW.md`; it identifies pre-auth login-CSRF, HTTPS/HSTS/trusted-proxy hardening, endpoint metadata conventions, and outage observability as follow-up gates.
 - Phase 3 remains IN PROGRESS. Phase 4 remains gated pending the outstanding Path B legal/operational controls, architecture-foundation exit review, and explicit owner sign-off.
 
 ## Engineering guardrails
