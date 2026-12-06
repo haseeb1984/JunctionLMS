@@ -123,3 +123,18 @@ Exact evidence:
 - NuGet repository signature verification for Microting 10.0.14 — PASS.
 
 The rollback test is limited to the isolated disposable compatibility database. It does not authorize or evidence production migration/recovery. The generated migration remains a CI artifact for review; this run does not by itself approve production Identity integration. Legal review, security/maintenance ownership, vulnerability response controls, funded provider-exit contingency, and final operational risk acceptance remain open. Phase 3 remains IN PROGRESS.
+
+
+## 9. Full Identity + Microting recovery run confirmation — 2026-12-07
+
+The subsequent completed CI run confirms the complete four-job workflow and the previously pending disposable Identity recovery test:
+
+- Commit: `140b25d6c8cc537c417b1a724ed61e9bd5cf39c8`
+- Workflow run #313: https://github.com/haseeb1984/JunctionLMS/actions/runs/47694308769
+- React/TypeScript build — PASS.
+- ASP.NET Core API build — PASS.
+- API authentication and tenancy tests — PASS.
+- MySQL 8.4 / EF Core 10 compatibility job — PASS, including both baseline and Microting provider evaluation, Identity migration apply, Down rollback, Up recovery, dependency metadata gates, and Microting package signature verification.
+- Explicit log assertions: `PASS: generated Identity migration Down path removed all seven Identity tables.`, `PASS: generated Identity migration Up path recreated all seven Identity tables.`, and `IDENTITY + MICROTING DISPOSABLE MYSQL PROTOTYPE PASSED.`
+
+This closes the previously pending technical verification for the isolated prototype only. It does not close legal review, maintenance/security ownership, funded exit contingency, final operational risk acceptance, or production integration approval. Phase 3 remains IN PROGRESS and Phase 4 remains gated.
