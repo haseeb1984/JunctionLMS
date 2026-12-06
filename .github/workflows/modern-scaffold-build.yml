@@ -125,11 +125,11 @@ jobs:
         env:
           MYSQL_CONNECTION_STRING: "Server=127.0.0.1;Port=3306;Database=junction_lms_identity_compat;User ID=junction_lms;Password=junction_lms_ci;"
         working-directory: modern/compatibility/identity-microting
-        run: dotnet ef dbcontext info --context IdentityHarnessDbContext --no-build
+        run: dotnet ef dbcontext info --context IdentityHarnessDbContext --configuration Release --no-build
 
       - name: Scaffold disposable Identity schema migration for review
         working-directory: modern/compatibility/identity-microting
-        run: dotnet ef migrations add IdentityInitialCreate --context IdentityHarnessDbContext --output-dir Migrations --no-build
+        run: dotnet ef migrations add IdentityInitialCreate --context IdentityHarnessDbContext --output-dir Migrations --configuration Release --no-build
 
       - name: Upload generated Identity migration for review
         if: always()
