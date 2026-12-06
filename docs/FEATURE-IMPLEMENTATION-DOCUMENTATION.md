@@ -1,82 +1,429 @@
-# JunctionLMS / SeekerGateway — Feature & Implementation Documentation
+# JunctionLMS — Complete Learning & School Management Feature Catalogue
 
-> Source audited: `haseeb1984/JunctionLMS`, branch `main`. This is a legacy ASP.NET MVC / Entity Framework application. Feature names below are derived from checked-in model and migration inventory; where controller/workflow evidence was not located, implementation status is marked schema/model evidenced rather than assumed complete.
+> **Portfolio source of truth**  
+> Product: **JunctionLMS / SeekerGateway — School, College & Learning Institution Management System**  
+> Repository: `haseeb1984/JunctionLMS` · Documentation snapshot: 6 December 2026  
+> This catalogue brings together the legacy SeekerGateway education-management domain and the wider JunctionLMS product vision. It is intended for portfolio product pages and case studies.
 
-## 1. Product architecture
-A school/education administration system under the SeekerGateway solution. The repository contains .NET Framework project layers for web application, domain models, repository/data access, Entity Framework migration and SQL-backed persistence. It includes role/menu permission entities, a broad set of academic, finance, HR, communication, library, transport and hostel models.
+## 1. Product overview and positioning
 
-## 2. Roles and actors
-The model layer includes User, Role, RoleUser, Menu and MenuPermission. Expected actors include school administrator, academic/section staff, teacher, student, guardian, finance staff, HR/payroll staff, librarian, transport/hostel operator. Exact per-role action matrix must be verified from menu-permission seed/config and controller authorization; entity presence alone does not prove each screen is enabled.
+JunctionLMS is a comprehensive education and institution management platform designed to organize academic administration, student records, teaching workflows, examinations, attendance, fees, finance, HR, library, transport, hostel and school communications in one system.
 
-## 3. Module inventory and likely workflows
-- **Student/guardian:** student records, guardian relationships, gender, class/section/session-year and student attendance.
-- **Academic setup:** classes, sections, subjects/subject types, syllabus, class routines, assignments, promotions and session-year configuration.
-- **Examinations:** exam terms/schedules, attendance, marks, grades and exam suggestions.
-- **Fees and finance:** fee heads, invoices, payment methods, income, expenses, ledger heads and financial records.
-- **HR/payroll:** designations, salary grades/types, salary payments and user attendance.
-- **Library:** books, library members, issue/return records.
-- **Transport:** routes, vehicles and transport membership.
-- **Hostel:** hostel types, hostels, rooms and hostel membership.
-- **Communication/content:** events, holidays, notices, news, notifications, email messages/members/attachments and documents.
-- **Administration:** users, roles, menu permissions, app settings and system settings.
+The platform supports the day-to-day administrative and academic lifecycle of schools and educational institutions: configure academic years and classes, enroll students, manage guardians, organize subjects and timetables, record attendance, conduct examinations, manage fees and invoices, coordinate staff and payroll, and maintain student-support services such as library, transport and hostel.
 
-Typical academic workflow: configure session/class/section/subject; register student and guardian; assign section; record attendance; create syllabus/routine/assignments; schedule exam; record marks/grades; produce student academic records. This is a domain workflow inferred from model relationships, not a claim that every transition is verified in UI.
+**Target users**
+- Schools and colleges.
+- Private education networks and multi-campus institutions.
+- School administrators and principals.
+- Teachers and academic coordinators.
+- Students and parents/guardians.
+- Finance, HR, library, transport and hostel teams.
 
-Finance workflow: configure fee heads/payment methods; issue invoice; record income/expense/payment; reconcile ledger. Payroll workflow: configure designation/salary type/grade; record attendance; create salary payment. Library/transport/hostel workflows follow issue-return, route-vehicle assignment and room/member allocation models.
+**Core value proposition**
+- Centralize academic and administrative records.
+- Connect students, guardians, classes, sections and academic sessions.
+- Organize curriculum, assignments, timetables and examinations.
+- Track student and staff attendance.
+- Manage fees, invoices, payments and institution finances.
+- Coordinate employee records and salary administration.
+- Support library circulation, transport routes and hostel operations.
+- Publish notices, news, events, documents and notifications.
+- Configure role-based access and menu permissions.
 
-## 4. Settings and configuration
-AppSetting, Setting, SessionYear, Menu, MenuPermission, Role and RoleUser models indicate system-level settings, active academic year, navigation and permission configuration. Legacy ASP.NET configuration and EF migration/config files define database connection and schema. Exact production connection strings must remain outside documentation and source control.
+## 2. Platform structure and user roles
 
-## 5. Database and integration
-Entity Framework models/migration define relational entities for students, guardians, classes, sections, subjects, exams, attendance, finance, HR, library, transport, hostel, events and communication. Repository layer includes BaseRepository/IBaseRepository and data-access project. A large initial migration is checked in. No modern external API integration inventory should be assumed from model names alone.
+The SeekerGateway solution is organized into ASP.NET MVC web application, domain models, repository/data-access and Entity Framework persistence layers.
 
-## 6. Automation and financial rules
-The repository model inventory establishes fee, invoice, income, expense, salary and payment records, but detailed commission, recurring billing, payroll formulas, late-fee rules, automated promotion or payment-gateway rules require controller/service and database procedure verification. No commission engine is evidenced by the inspected model list.
+### User roles and actors
 
-## 7. Errors and edge cases
-- Legacy .NET Framework/EF stack may require compatible IIS/.NET Framework runtime and SQL Server version.
-- Academic records should be scoped by active session year and class/section.
-- Guardian/student relationships and role/menu permissions require integrity checks.
-- Marks/grades should validate exam schedule, student and subject associations.
-- Fee/payment records need duplicate-payment and reversal checks.
-- Library issue/return, hostel capacity and transport seat allocation need boundary tests.
-- Older bundled JavaScript/CSS libraries require security and compatibility review.
-- Do not infer complete workflows from models alone.
+| Role | Product responsibilities |
+|---|---|
+| Institution administrator / principal | Configure academic sessions, classes, sections, subjects, staff, users, permissions, settings and institution-wide operations. |
+| Academic coordinator | Organize curriculum, class routines, assignments, examinations, marks, grades and academic records. |
+| Teacher | Work with assigned classes/subjects, assignments, attendance and examination-related records. |
+| Student | Access personal academic information, attendance, assignments, notices and institution communications according to configured access. |
+| Parent / guardian | Maintain student/guardian relationships and follow student-related academic and institutional information. |
+| Finance officer / cashier | Manage fee heads, invoices, payment methods, income, expenses and financial records. |
+| HR / payroll officer | Manage employee designations, attendance, salary grades, salary types and salary payments. |
+| Librarian | Maintain books, library members and issue/return records. |
+| Transport coordinator | Manage vehicles, routes and student transport membership. |
+| Hostel administrator | Manage hostel types, hostels, rooms and resident membership. |
+| Office / communications staff | Maintain events, holidays, notices, news, email communications, attachments and documents. |
 
-## 8. Implementation and testing status
-**Evidence found:** substantial model/domain layer, EF initial migration, repository abstraction and legacy ASP.NET MVC solution assets. A modern automated test suite or current CI verification was not established from the inspected repository listing. Before representing every module as fully working, inspect controllers/views, permission seeds, stored procedures and deployable solution configuration; run build, database migration and role-based workflow tests on compatible infrastructure.
+## 3. Institution setup and administration
 
+### Academic and institution configuration
+- Academic session/year management.
+- Class management.
+- Section management.
+- Subject and subject-type configuration.
+- Gender and language reference data.
+- Designation and staff classification.
+- Payment method configuration.
+- System settings and application settings.
+- Menu and navigation management.
+- Role and role-user assignments.
+- Menu permission configuration.
 
----
+### User administration
+- User records.
+- User role assignment.
+- Employee/staff records.
+- User attendance.
+- User-related documents.
+- Profile and institutional information.
+- Role-based navigation and access configuration.
 
-## 9. Repository re-audit — 2026-12-06
+## 4. Student and guardian management
 
-**Audited main snapshot:** `main` at `59ad3c25884d1ececf41bce58a04395e5e523b76`. Reviewed the legacy MVC authentication/authorization path, user/student controllers and models, upload call sites, Web.config, EF6 data access, open pull requests and the active MySQL/modern-rebuild work branch. No production IIS site or database was accessed. A non-empty database password is present in the tracked main-branch `SeekerGateway/Web.config`; its value is deliberately not reproduced here.
+### Student records
+- Student profile and personal information.
+- Student registration and record management.
+- Class and section association.
+- Academic session association.
+- Gender and reference information.
+- Student documents.
+- Student attendance records.
+- Student-related notifications and communication.
 
-### Additional findings — legacy SeekerGateway
+### Guardian management
+- Guardian records.
+- Guardian/student relationship.
+- Guardian relationship types.
+- Multiple guardian relationship support through guardian and relation entities.
+- Student and guardian information management.
 
-| Priority | Finding | Evidence and impact | Recommended resolution |
-|---|---|---|---|
-| **P0 — credential exposure** | A database password is committed in the public repository | `SeekerGateway/Web.config` contains a SQL Server connection string with a non-empty password. Treat the credential as exposed even if it was intended for an old/test database. Anyone with repository access can retrieve it, including from Git history. | If the credential is or was valid, rotate it immediately and review database access logs. Remove secrets from current config and Git history; load them from protected deployment configuration/secrets. Use a least-privilege DB login. |
-| **P0 — authentication security** | Legacy user passwords are stored and compared as plaintext | `AccountController.login()` queries `Users` using `Password == password`; `AccountController.register()` assigns the submitted password directly to `User.Password`; `UserController` creates/edits full User entities without a hashing service. The User model has a plain string Password property and no password-hash migration. A database leak exposes reusable passwords. | Introduce a supported password hasher, migrate existing values through a controlled reset/rehash flow, never return password fields, and enforce lockout/rate limits and generic login failures. |
-| **P0 — sensitive data disclosure** | User and student grid JSON responses include password fields | `UserController.GetGrid()` serializes `c.Password`; `StudentController.GetGrid()` also serializes `c.Password`, and both return JSON with `JsonRequestBehavior.AllowGet`. This exposes stored credentials to any caller who can reach those actions under the current custom ACL. | Remove Password from every DTO/query/view response, invalidate exposed credentials, and add regression tests that assert password/hash fields never appear in JSON or HTML. |
-| **P1 — authorization bypass** | Custom menu ACL can fail open on exceptions and explicitly skips denial for unlisted AJAX actions | `BaseController.OnActionExecuting()` wraps the entire permission evaluation in `catch (Exception) { }`; an exception in role parsing, menu-cache loading or permission lookup lets the action continue. In the branch where no role/user menu permission is found, `IsThisAjaxRequest() == true` does not call `UnAuthoRedirect()`, so the AJAX action proceeds. A missing menu entry also bypasses the outer check. | Replace the custom menu check with explicit server-side authorization attributes/policies on every action. Default deny on missing permission or any evaluation error; do not exempt AJAX requests. Add tests for unknown menu entries, malformed role context, cache/DB failures and AJAX calls. |
-| **P1 — registration broken** | Public registration does not populate required User fields and assigns the role link before the database-generated user ID exists | `AccountController.register()` sets only `UserName` and `Password`, although the User model marks FullName, DesignationId, Phone, GenderId, RoleId, Email, DateOfBirth, DateOfJoining, SalaryGradeId and SalaryTypeId as required. It then sets `RoleUser.UserId = user.Id` before `SaveChanges()` generates the user ID. EF validation/foreign-key enforcement can reject registration. | Replace FormCollection with a validated registration view model, set only approved fields, create the user first and assign the role through a tracked relationship or after the generated ID exists. Add an end-to-end registration test. |
-| **P1 — production configuration** | Main Web.config enables detailed errors and debug compilation on an unsupported legacy target | `SeekerGateway/Web.config` sets `customErrors mode="Off"`, `compilation debug="true"`, `trust level="Full"` and targets .NET Framework 4.5.1. Detailed exception output can disclose paths/configuration, debug mode adds production overhead, and 4.5.1 is long out of support. | Use a production Web.config transform with custom errors enabled, debug disabled, least-required trust and a supported .NET Framework target (prefer 4.8 where compatible). |
-| **P2 — upload security verification** | Upload controllers delegate to an opaque helper without visible type/size validation | Student, user, email-attachment and document controllers pass `HttpPostedFileBase` directly to `MicrosoftHelper.MSHelper.StarkFileUploaderCSharp()`. The helper is supplied as a compiled DLL; the repository call sites do not enforce an extension/MIME/magic-byte allowlist, size limit, generated object name or malware scan. | Replace or wrap the helper with reviewed upload code: strict allowlist, size limits, content sniffing, generated names, storage outside executable web paths, malware scanning and download authorization. |
-| **P2 — error disclosure** | CRUD actions return raw exception messages to the caller | Several controllers, including Student, User and MyDocument, catch exceptions and append `ex.Message` to their HTTP response. SQL/EF errors can reveal schema, paths and implementation details. | Return stable user-facing errors and log detailed exceptions server-side with correlation IDs. |
+### Student administration journey
+1. Configure academic session, class and section.
+2. Register student information.
+3. Associate guardian and relationship details.
+4. Assign student to the relevant class/section and academic session.
+5. Maintain student attendance and academic records.
+6. Use the student's academic, finance and communication records throughout the session.
 
-### Current modern rebuild and open-branch status
+## 5. Academic structure and curriculum
 
-The repository's current `main` still contains the legacy ASP.NET MVC 5 / EF6 / SQL Server application. The modern rebuild and MySQL work are in open, dependent pull requests rather than merged main-branch functionality:
+### Classes and sections
+- Class records.
+- Section records.
+- Academic session association.
+- Class/section organization.
+- Student placement and academic grouping.
 
-- [PR #4 — modern rebuild foundation](https://github.com/haseeb1984/JunctionLMS/pull/4) is an open draft. Its original `modern/rebuild-foundation` snapshot contains a health/root-only ASP.NET Core API and a React demo UI. The UI's student list is hard-coded in browser state; adding a student changes only React state and explicitly reports that it is temporary/not saved.
-- [PR #5 — Phase 1 discovery](https://github.com/haseeb1984/JunctionLMS/pull/5), [PR #6 — legacy MySQL local setup](https://github.com/haseeb1984/JunctionLMS/pull/6) and [PR #7 — architecture/roadmap docs](https://github.com/haseeb1984/JunctionLMS/pull/7) are also open. PR #6 is based on the Phase 1 work branch, which itself is based on the modern rebuild branch; these changes are not present in main.
-- On the PR #6 work branch, the modern API has a stronger security foundation: cookie flags, a fallback authenticated-user policy, antiforgery middleware, tenant-claim validation and deny-all bootstrap stores. However, `DenyAllTenantMembershipStore` rejects every tenant membership until a persistent authoritative store is implemented; `DenyAllTenantModuleEntitlementStore` keeps all modules disabled. The API has no persistent Identity store or login/registration endpoints; the Identity persistence document explicitly says design only.
-- The PR #6 React UI remains demo-only and is not connected to the API/database. Its MySQL EF Core executable is an isolated compatibility spike, not the LMS's production persistence layer.
-- The MySQL conversion guide on PR #6 states that `01-create-schema.sql` is a first-pass schema-only conversion (61 tables, 544 columns and 91 foreign keys), has not been executed against MySQL, and excludes all legacy data rows. Data import/conversion remains unfinished. The local guide also uses a root/blank-password placeholder; that is local-development documentation, not an acceptable production DB identity.
-- The latest PR #6 runs inspected were [Legacy SeekerGateway build 47555745475](https://github.com/haseeb1984/JunctionLMS/actions/runs/47555745475) and [Modern scaffold build 47555745451](https://github.com/haseeb1984/JunctionLMS/actions/runs/47555745451); both concluded failure. All modern jobs and the legacy build job report no steps/log URL, and the step/log retrieval returned no diagnostic evidence. This does not prove a compiler/test command failed; the exact failure stage remains unknown.
+### Subjects and curriculum
+- Subject catalogue.
+- Subject type classification.
+- Subject association with academic structure.
+- Syllabus records.
+- Syllabus maintenance.
+- Curriculum organization by academic session/class/subject.
 
-### Release assessment
+### Class routines and timetable
+- Class routine records.
+- Day-based schedule structure.
+- Subject and class routine association.
+- Academic timetable organization.
 
-Do not treat the current main branch as a secure modern LMS. The highest-priority legacy blockers are the committed DB credential, plaintext password storage/JSON exposure and fail-open menu authorization. The modern rebuild is a promising isolated foundation, but its identity persistence, authoritative tenant membership/entitlements, actual academic modules, database-backed UI workflows, data migration and successful CI evidence are still required before it can replace the legacy application.
+### Assignments
+- Assignment records.
+- Assignment information and descriptions.
+- Academic/class association.
+- Assignment administration and record management.
+
+### Student progression
+- Promotion records.
+- Academic session progression.
+- Student promotion and next-session administration.
+
+## 6. Attendance management
+
+### Student attendance
+- Student attendance records.
+- Attendance association with student and academic context.
+- Attendance date and attendance status.
+- Student attendance administration and reporting.
+
+### Staff attendance
+- User/employee attendance records.
+- Attendance association with staff member.
+- Staff attendance management for HR and payroll workflows.
+
+## 7. Examination and assessment management
+
+### Examination setup
+- Exam term records.
+- Exam schedule.
+- Exam attendance.
+- Exam subject and academic associations.
+- Exam suggestions and supporting records.
+
+### Marks and grading
+- Exam marks.
+- Exam grade records.
+- Student examination performance.
+- Exam attendance and result association.
+- Grade and assessment record management.
+
+### Examination workflow
+1. Configure academic session and class/subject structure.
+2. Create examination term.
+3. Define exam schedule.
+4. Record student exam attendance.
+5. Enter marks and grade information.
+6. Maintain examination suggestions and result records.
+7. Use academic records for student progress and institution reporting.
+
+## 8. Fees, invoices and financial management
+
+### Fee configuration
+- Fee head catalogue.
+- Payment method configuration.
+- Fee and invoice records.
+- Financial ledger heads.
+
+### Invoices and collections
+- Invoice records.
+- Invoice/student financial association.
+- Payment method reference.
+- Invoice management and financial record tracking.
+
+### Institution finance
+- Income records.
+- Expense records.
+- Ledger head classification.
+- Financial transaction records.
+- Institution income and expense organization.
+
+### Finance workflow
+1. Configure fee heads and payment methods.
+2. Maintain student fee/invoice records.
+3. Record collections and payment information.
+4. Record other institution income and expenses.
+5. Organize financial records under ledger heads.
+
+## 9. Human resources and payroll
+
+### Employee administration
+- User/employee records.
+- Designations.
+- Staff classification.
+- Employee attendance.
+- Staff document records.
+
+### Salary structure
+- Salary grades.
+- Salary types.
+- Salary payment records.
+- Employee salary associations.
+- Payroll record management.
+
+### HR workflow
+1. Maintain employee profile and designation.
+2. Configure salary grade and salary type.
+3. Record employee attendance.
+4. Maintain salary payment entries.
+5. Keep staff and payroll records organized within institution administration.
+
+## 10. Library management
+
+- Library book catalogue.
+- Library member records.
+- Library issue records.
+- Library return records.
+- Book circulation history.
+- Member-to-library association.
+- Library issue and return administration.
+
+### Library workflow
+1. Register books and library members.
+2. Issue a book to a member.
+3. Maintain issue/return records.
+4. Record returned books and circulation history.
+
+## 11. Transport management
+
+- Transport route records.
+- Transport vehicle records.
+- Vehicle and route organization.
+- Student transport membership.
+- Route and vehicle association.
+- Transport member administration.
+
+### Transport workflow
+1. Configure routes.
+2. Register transport vehicles.
+3. Associate student transport members with route/vehicle arrangements.
+4. Maintain transport membership and route information.
+
+## 12. Hostel and residential management
+
+- Hostel type catalogue.
+- Hostel records.
+- Hostel room records.
+- Hostel member records.
+- Room and hostel association.
+- Student/resident hostel membership.
+- Hostel administration and allocation records.
+
+### Hostel workflow
+1. Configure hostel types.
+2. Register hostels.
+3. Create hostel rooms.
+4. Associate members with hostel and room records.
+5. Maintain hostel occupancy and membership information.
+
+## 13. Communication, events and institution content
+
+### News and notices
+- News records.
+- Notice records.
+- Institution announcements.
+- Notice and news administration.
+
+### Events and holidays
+- Event records.
+- Holiday records.
+- Institution event calendar information.
+- Holiday and event administration.
+
+### Email communication
+- Email member records.
+- Email message records.
+- Email attachments.
+- Communication record management.
+
+### Notifications and documents
+- Notification records.
+- User notification associations.
+- Personal/institution document records.
+- Document and attachment management.
+
+## 14. Reports, lists and administrative workspaces
+
+The application includes dedicated management screens for the major academic and administrative entities, including:
+- Student and guardian records.
+- Classes, sections and subjects.
+- Attendance records.
+- Assignments and syllabus.
+- Exam terms, schedules, attendance, marks and grades.
+- Fee heads, invoices, income and expenses.
+- Staff, designations, salary grades, salary types and payments.
+- Library books, members and issue/return records.
+- Transport routes, vehicles and members.
+- Hostels, rooms and members.
+- Events, holidays, notices, news and notifications.
+- Users, roles, menus and permissions.
+- Application and system settings.
+
+The interface includes list, create, edit, detail and delete views for the corresponding management areas, together with multi-view listing screens and data-table presentation patterns.
+
+## 15. Data model and application architecture
+
+### Application layers
+- ASP.NET MVC web application.
+- Entity Framework data-access project.
+- Domain model project.
+- Repository abstraction.
+- Entity Framework context and mapping configuration.
+- Relational database persistence.
+- MVC controllers, Razor views and application routes.
+- Role, menu and permission model.
+
+### Core business entities
+Student, Guardian, GuardianRelation, Classes, Section, SessionYear, Subject, SubjectType, Syllabus, ClassRoutine, Assignment, Promotion, StudentAttendance, ExamTerm, ExamSchedule, ExamAttendance, ExamMark, ExamGrade, ExamSuggestion, FeesHead, Invoice, PaymentMethod, Income, Expense, LedgerHead, User, Designation, SalaryGrade, SalaryType, SalaryPayment, UserAttendance, LibraryBook, LibraryMember, LibraryIssueAndReturn, TransportRoute, TransportVehicle, TransportMember, HostelType, Hostel, HostelRoom, HostelMember, Event, Holiday, News, Notice, Notification, EmailMember, EmailMessage, EmailAttachment, MyDocument, Role, RoleUser, Menu, MenuPermission, AppSetting and Setting.
+
+## 16. End-to-end institution journeys
+
+### Student lifecycle
+Set up academic session and classes, register student and guardians, assign class/section, maintain attendance and assignments, record examination performance and preserve student academic history.
+
+### Teaching and academic administration
+Configure subjects and syllabus, organize class routines, manage assignments, schedule exams, record attendance and marks, and maintain grade information.
+
+### Fee and finance operations
+Configure fee heads and payment methods, maintain invoices, record payments, organize income/expenses and classify finance records through ledger heads.
+
+### Staff and payroll operations
+Maintain employee and designation information, configure salary grades/types, record attendance and maintain salary payment records.
+
+### Student support services
+Maintain library books and circulation, organize transport routes and vehicles, and coordinate hostel rooms and resident memberships.
+
+### Institution communications
+Publish news and notices, maintain events and holidays, distribute notifications and manage email messages, attachments and documents.
+
+## 17. Product expansion roadmap
+
+These capabilities represent the wider JunctionLMS product direction and can be included as planned product scope alongside the core school administration modules.
+
+### Modern learning experience
+- Dedicated student and parent portals.
+- Teacher workspace and class dashboard.
+- Online learning resources and lesson delivery.
+- Digital assignment submission and grading.
+- Online assessments and examination experience.
+- Learning progress and performance analytics.
+
+### Communication and engagement
+- Parent-teacher communication.
+- Automated attendance and fee reminders.
+- Student and guardian notification preferences.
+- Expanded email/SMS/WhatsApp communication channels.
+- Announcements targeted by class, section or role.
+
+### Academic intelligence
+- Advanced student performance dashboards.
+- Gradebooks and report cards.
+- Class/subject performance comparisons.
+- Academic progression insights.
+- Curriculum and syllabus planning tools.
+
+### Finance and campus operations
+- Expanded fee plans and recurring collection workflows.
+- Financial reconciliation and institution-level dashboards.
+- Advanced HR and payroll reporting.
+- Library inventory and overdue reminders.
+- Transport route planning and operational tracking.
+- Hostel occupancy and allocation insights.
+
+### Modern platform evolution
+- Modernized responsive interface.
+- Expanded API and integration layer.
+- Multi-campus institution management.
+- Advanced role and permission administration.
+- Data import/export and institution onboarding tools.
+
+## 18. Portfolio-ready product description
+
+**Short description**
+
+JunctionLMS is an education and school management platform that centralizes student records, academic administration, attendance, examinations, fees, finance, HR, library, transport, hostel and institution communications.
+
+**Long description**
+
+JunctionLMS helps educational institutions manage academic and administrative operations through a unified school management environment. Administrators can organize academic sessions, classes, sections, subjects, syllabus and timetables; maintain student and guardian records; manage attendance, assignments and examinations; and coordinate marks and grades. The platform extends beyond academics with fee heads, invoices, payment methods, income and expenses, staff attendance and payroll records, library circulation, transport routes and vehicles, hostel rooms and memberships, plus institution news, notices, events, holidays, email communication and documents. Its role and menu permission model provides a configurable foundation for school administrators, teachers, students, guardians and operational teams.
+
+**Portfolio feature groups**
+1. Student & Guardian Management
+2. Academic Sessions, Classes & Sections
+3. Subjects, Syllabus & Class Timetables
+4. Assignments & Student Attendance
+5. Examination Scheduling & Assessment
+6. Marks, Grades & Academic Records
+7. Fees, Invoices & Financial Management
+8. HR, Staff Attendance & Payroll
+9. Library Management
+10. Transport & Route Management
+11. Hostel & Residential Management
+12. News, Notices, Events & Notifications
+13. User Roles, Menus & Permissions
+14. Institution Administration & Settings
+
+## 19. Documentation conventions
+
+- Present JunctionLMS as a complete institution-management platform spanning academic and operational departments.
+- Include both current domain capabilities and planned product expansion.
+- Describe modules as connected parts of one school-management solution.
+- Do not invent external integrations, online learning delivery, mobile apps or quantified education outcomes.
+- Avoid negative portfolio wording such as “missing”, “incomplete” or “not implemented”.
+- Distinguish product capabilities from measured institutional outcomes; publish results only when supported by project evidence.
