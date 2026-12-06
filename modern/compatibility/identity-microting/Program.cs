@@ -1,4 +1,5 @@
 using JunctionLms.IdentityMicrotingCompatibility;
+using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
@@ -21,6 +22,7 @@ if (mysql.Server is not ("127.0.0.1" or "localhost" or "::1") ||
 }
 
 var builder = Host.CreateApplicationBuilder();
+builder.Services.AddDataProtection();
 builder.Services.AddDbContext<IdentityHarnessDbContext>(options =>
     options.UseMySql(connectionString, new MySqlServerVersion(new Version(8, 4, 13))));
 builder.Services
