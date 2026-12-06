@@ -427,3 +427,152 @@ JunctionLMS helps educational institutions manage academic and administrative op
 - Do not invent external integrations, online learning delivery, mobile apps or quantified education outcomes.
 - Avoid negative portfolio wording such as “missing”, “incomplete” or “not implemented”.
 - Distinguish product capabilities from measured institutional outcomes; publish results only when supported by project evidence.
+
+## 20. Visitor and front-office records
+
+- Visitor directory and listing workspace.
+- Visitor profile and detail view.
+- Visitor record creation and editing.
+- Visitor record deletion workflow.
+- Multi-view visitor workspace for working with visitor records alongside the main listing.
+- Grid-based visitor data presentation.
+- Visitor information maintained as a distinct institution record from enrolled students and guardians.
+
+### Front-office journey
+1. Office staff opens the visitor workspace.
+2. A visitor record is created with the available visitor information.
+3. Staff can review, update and search visitor records through the management views.
+4. Visitor information remains available separately from student enrolment records.
+
+## 21. Certificates, student progression and academic records
+
+### Certificate configuration
+- Certificate type catalogue.
+- Certificate type creation and editing.
+- Certificate background image upload.
+- Existing certificate background image retention during edits.
+- Certificate type detail and listing views.
+- Multi-view certificate type management.
+
+### Academic progression
+- Student promotion records.
+- Promotion administration and history.
+- Academic session progression data.
+- Promotion records associated with the institution's student/class/session structure.
+
+### Assessment administration
+- Examination term and schedule management.
+- Examination attendance.
+- Student marks and grade records.
+- Exam suggestions.
+- Grade catalogue administration.
+- Certificate type configuration to support institution-issued academic certificates.
+
+## 22. Institution email, attachments and document repository
+
+### Email communication records
+- Email member directory.
+- Email message records.
+- Email message creation, editing and detail views.
+- Email member association with message records.
+- Email attachment association and related listing.
+- Message-to-member and message-to-attachment grid views.
+
+### Email attachments
+- Attachment records.
+- File upload for email attachments.
+- Attachment editing and replacement.
+- Attachment detail and listing views.
+- Attachment deletion workflow.
+
+### Institution document repository
+- Personal/institution document records.
+- Document file upload.
+- Document metadata management.
+- Document details and listing.
+- Document editing and replacement.
+- Document deletion workflow.
+- Multi-view document workspace.
+
+### Documents and communication journey
+1. Office staff maintains email member records.
+2. Email message records organize institutional communication content.
+3. Attachments can be associated with the relevant message.
+4. Documents are uploaded and maintained in the document workspace.
+5. Staff can retrieve the stored records and files through the corresponding management screens.
+
+## 23. Notification centre and institution communications
+
+- Notification record creation and maintenance.
+- Notification detail and listing views.
+- User-to-notification association through the notification data model.
+- Institution announcements through notices and news.
+- Event and holiday information for the institutional calendar.
+- Email member, message and attachment records for communication administration.
+- Notification and announcement records available through role-aware institution navigation.
+
+## 24. Master data, reference catalogues and configuration
+
+The administration layer includes dedicated reference-data workspaces for:
+- Academic session/year.
+- Gender.
+- Language.
+- Guardian relationship type.
+- Subject type.
+- Exam grade.
+- Designation.
+- Salary grade.
+- Salary type.
+- Payment method.
+- Day-of-week reference data.
+- Certificate type.
+
+These catalogues standardize data used by student enrolment, academic scheduling, examination, HR, payroll, finance and certificate workflows.
+
+## 25. Administrative workspaces and dashboard presentation
+
+- Dedicated dashboard landing page.
+- Date-range-driven chart data endpoint.
+- Line-chart data for a configurable recent-day window.
+- Grid/list workspaces for major institution entities.
+- Detail, create and edit screens for managed records.
+- Multi-view screens for selected management modules.
+- Role, user and menu administration.
+- Menu-permission configuration for role-aware navigation.
+- Shared application and system settings.
+- Dedicated management areas across academic, finance, HR, library, transport, hostel, communications and front-office records.
+
+## 26. Portfolio-ready institution capability map
+
+### Academic administration
+- Academic sessions, classes, sections and subjects.
+- Curriculum, syllabus and class routines.
+- Assignments, student attendance and staff attendance.
+- Examination terms, schedules, attendance, marks and grades.
+- Student promotion and certificate type management.
+
+### Student and front-office services
+- Student and guardian records.
+- Guardian relationships.
+- Visitor records.
+- Student documents and institution file repository.
+- Notifications and institution communications.
+
+### Finance and workforce
+- Fee heads, invoices, payment methods and ledger heads.
+- Income and expense records.
+- Employee designations and attendance.
+- Salary grades, salary types and salary payment records.
+
+### Campus support services
+- Library catalogue, members and issue/return circulation.
+- Transport routes, vehicles and student transport members.
+- Hostel types, hostels, rooms and resident membership.
+
+### Institution governance
+- User and role management.
+- Role-to-user assignment.
+- Menu and permission administration.
+- Academic and operational reference data.
+- Dashboard charts and administrative workspaces.
+
