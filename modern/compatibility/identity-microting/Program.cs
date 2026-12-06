@@ -49,13 +49,18 @@ var users = scope.ServiceProvider.GetRequiredService<UserManager<IdentityUser>>(
 
 try
 {
-    if (!await db.Database.EnsureCreatedAsync())
+    var pendingMigrations = await db.Database.GetPendingMigrationsAsync();
+    if (!pendingMigrations.Any())
     {
         throw new InvalidOperationException(
-            "Identity harness database is not empty. Refusing to run against a non-disposable schema.");
+            "Identity harness has no pending migration. Refusing to treat an existing schema as a fresh migration test.");
     }
 
-    Console.WriteLine("PASS: fresh disposable Identity schema created.");
+    await db.Database.MigrateAsync();
+    var appliedMigrations = await db.Database.GetAppliedMigrationsAsync();
+    Ensure(appliedMigrations.Contains("20261206194034_IdentityInitialCreate"),
+        "The generated IdentityInitialCreate migration was not applied.");
+    Console.WriteLine("PASS: generated Identity migration applied to the fresh disposable database.");
 
     var suffix = Guid.NewGuid().ToString("N");
     var userName = $"identity-{suffix}";
