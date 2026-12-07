@@ -96,3 +96,20 @@ CI now scaffolds the `IdentityInitialCreate` migration, uploads the generated mi
 The repository has cookie authentication middleware configuration, antiforgery validation, tenant resolution, and module-entitlement enforcement with deny-all bootstrap stores and automated tests. The isolated ASP.NET Core Identity + Microting prototype under `identity-microting/` is constrained to a loopback database named `junction_lms_identity_compat`. CI verifies generated EF migration application, rollback to target `0` (all seven Identity tables removed), and re-application (all seven tables restored). The harness also exercises user/password hashing, normalized username/email uniqueness (including a direct duplicate-row insert that must fail with MySQL duplicate-key error 1062), security-stamp rotation, lockout, and role persistence. The migration artifact is uploaded by CI for review; it has not been committed as a production migration. The production API still has no ASP.NET Core Identity persistence, login/logout, registration, password reset, MFA, or persistent tenant membership/entitlement stores.
 
 This document is a design and acceptance checklist, not evidence that those features are implemented or production-ready.
+
+
+## 9. SignInManager generic-failure and lockout verification — 2026-12-07
+
+The isolated harness now resolves the ASP.NET Core Identity `SignInManager<IdentityUser>` and exercises its password sign-in path against the guarded disposable MySQL database. The harness verifies that an unknown username and a known username with an incorrect password both return `SignInResult.Failed`, that the first two failed attempts do not prematurely lock the account, and that the third failed attempt returns a locked-out result with lockout persisted when reloaded through UserManager.
+
+The first CI attempt exposed a missing authentication-service registration in the isolated host. The harness was corrected by registering `AddAuthentication()`; the production API authentication configuration was not changed by this fix.
+
+Exact successful verification:
+- Commit: `5764d407aca5442bfa4dd1e5e3cee5ebad9784d8`
+- Modern workflow run #47915746770: https://github.com/haseeb1984/JunctionLMS/actions/runs/47915746770
+- ASP.NET Core API build — PASS.
+- React/TypeScript web build — PASS.
+- API authentication and tenancy tests — PASS.
+- MySQL 8.4 / EF Core 10 compatibility — PASS, including Microting provider evaluation, Identity design-time context, migration scaffolding/model snapshot verification, disposable Identity migration apply/rollback/re-apply, SignInManager generic-failure/lockout checks, dependency license-metadata gates, and Microting package signature verification.
+
+The generic-result assertion is at the Identity API/harness level. No HTTP login endpoint exists, so this is not evidence of a generic HTTP response body, end-to-end login CSRF, cookie issuance/session rotation, security-stamp session invalidation, account disablement, or a production authentication flow. Those remain separate implementation and release gates. The migration remains a CI review artifact, not an approved production migration. Legal/operational provider gates and explicit production integration approval remain open; Phase 3 remains IN PROGRESS.
