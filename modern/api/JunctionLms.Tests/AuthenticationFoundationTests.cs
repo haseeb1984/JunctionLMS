@@ -9,6 +9,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Authorization.Infrastructure;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.HttpOverrides;
+using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
@@ -80,6 +81,15 @@ public sealed class AuthenticationFoundationTests : IClassFixture<AuthenticatedW
         Assert.True(options.RequireHeaderSymmetry);
         Assert.Empty(options.KnownProxies);
         Assert.Empty(options.KnownIPNetworks);
+    }
+
+    [Fact]
+    public void Login_rate_limit_policy_is_registered_with_expected_rejection_status()
+    {
+        var options = _factory.Services.GetRequiredService<IOptions<RateLimiterOptions>>().Value;
+
+        Assert.Equal(StatusCodes.Status429TooManyRequests, options.RejectionStatusCode);
+        Assert.NotNull(options.GetPolicy("login"));
     }
 
     [Fact]
