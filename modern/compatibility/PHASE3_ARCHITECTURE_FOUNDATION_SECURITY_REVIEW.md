@@ -99,3 +99,12 @@ This is a focused review of the security foundation, not a complete source-code 
 ## 5. Phase 3 guardrails
 
 This review does not authorize production Identity integration, persistent tenant membership or entitlement stores, production migrations, customer-data access, deployment, or Phase 4. The Microting Path B legal review, accountable owners, security response policy, funded provider-exit contingency and final operational risk acceptance remain separate mandatory gates.
+
+
+## 6. Latest isolated Identity verification — 2026-12-07
+
+The separate disposable Identity compatibility harness was extended to exercise `SignInManager<IdentityUser>.PasswordSignInAsync`. It asserts identical generic `SignInResult.Failed` results for unknown usernames and incorrect passwords, then verifies the configured three-attempt lockout and persisted lockout state. CI initially exposed missing authentication services in the isolated host; registering `AddAuthentication()` corrected the harness dependency. This was not a change to the production API authentication pipeline.
+
+Verification commit: `5764d407aca5442bfa4dd1e5e3cee5ebad9784d8`; workflow run #47915746770: https://github.com/haseeb1984/JunctionLMS/actions/runs/47915746770. All four workflow jobs passed: API build, React/TypeScript build, API authentication/tenancy tests, and isolated MySQL 8.4 / EF Core 10 / Microting / Identity compatibility.
+
+This verifies generic Identity result semantics in the isolated harness only. There is still no HTTP login route; therefore end-to-end HTTP response uniformity, login CSRF, cookie/session rotation, security-stamp invalidation of live sessions, and account lifecycle protections remain unverified and gated. No production Identity persistence, tenant store, module entitlement store, or production migration is approved by this evidence.
