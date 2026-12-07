@@ -90,8 +90,11 @@ app.UseForwardedHeaders();
 if (!app.Environment.IsDevelopment())
 {
     app.UseHsts();
-    app.UseHttpsRedirection();
 }
+
+// Redirect HTTP in every environment. Development launch settings expose a
+// local HTTPS endpoint so Secure authentication/antiforgery cookies remain usable.
+app.UseHttpsRedirection();
 
 if (app.Environment.IsDevelopment())
 {
