@@ -1,4 +1,5 @@
 using JunctionLms.Api.Modules;
+using JunctionLms.Api.Security;
 using JunctionLms.Api.Tenancy;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Authentication;
@@ -170,6 +171,106 @@ public sealed class AuthenticationFoundationTests : IClassFixture<AuthenticatedW
         Assert.Contains("httponly", cookie, StringComparison.OrdinalIgnoreCase);
         Assert.Contains("samesite=strict", cookie, StringComparison.OrdinalIgnoreCase);
         Assert.Contains("path=/", cookie, StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Fact]
+    public async Task Anonymous_client_can_obtain_pre_authentication_antiforgery_token()
+    {
+        using var client = _factory.CreateClient(new WebApplicationFactoryClientOptions
+        {
+            BaseAddress = new Uri("https://localhost"),
+            HandleCookies = true
+        });
+
+        using var response = await client.GetAsync("/security/pre-auth/antiforgery-token");
+
+        Assert.Equal(System.Net.HttpStatusCode.OK, response.StatusCode);
+        Assert.True(response.Headers.CacheControl?.NoStore);
+        Assert.True(response.Headers.CacheControl?.NoCache);
+        var payload = await response.Content.ReadFromJsonAsync<AntiforgeryTokenResponse>();
+        Assert.False(string.IsNullOrWhiteSpace(payload?.RequestToken));
+        var cookie = Assert.Single(response.Headers.GetValues("Set-Cookie"));
+        Assert.Contains("__Host-JunctionLms.Antiforgery=", cookie, StringComparison.Ordinal);
+        Assert.Contains("secure", cookie, StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("httponly", cookie, StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("samesite=strict", cookie, StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Fact]
+    public async Task Anonymous_unsafe_endpoint_marked_for_pre_auth_csrf_rejects_missing_token()
+    {
+        var context = new DefaultHttpContext { RequestServices = _factory.Services };
+        context.Request.Method = HttpMethods.Post;
+        context.SetEndpoint(new Endpoint(
+            _ => Task.CompletedTask,
+            new EndpointMetadataCollection(new RequirePreAuthenticationAntiforgeryAttribute()),
+            "anonymous-login-test"));
+        var nextCalled = false;
+        var middleware = new AntiforgeryValidationMiddleware(_ =>
+        {
+            nextCalled = true;
+            return Task.CompletedTask;
+        });
+
+        await middleware.InvokeAsync(context, _factory.Services.GetRequiredService<IAntiforgery>());
+
+        Assert.Equal(StatusCodes.Status400BadRequest, context.Response.StatusCode);
+        Assert.False(nextCalled);
+    }
+
+    [Fact]
+    public async Task Anonymous_unsafe_endpoint_marked_for_pre_auth_csrf_accepts_matching_cookie_and_token()
+    {
+        using var client = _factory.CreateClient(new WebApplicationFactoryClientOptions
+        {
+            BaseAddress = new Uri("https://localhost"),
+            HandleCookies = true
+        });
+        using var tokenResponse = await client.GetAsync("/security/pre-auth/antiforgery-token");
+        Assert.Equal(System.Net.HttpStatusCode.OK, tokenResponse.StatusCode);
+        var payload = await tokenResponse.Content.ReadFromJsonAsync<AntiforgeryTokenResponse>();
+        var setCookie = Assert.Single(tokenResponse.Headers.GetValues("Set-Cookie"));
+        var cookiePair = setCookie.Split(';', 2)[0];
+
+        var context = new DefaultHttpContext { RequestServices = _factory.Services };
+        context.Request.Method = HttpMethods.Post;
+        context.Request.Headers.Cookie = cookiePair;
+        context.Request.Headers["X-CSRF-TOKEN"] = payload!.RequestToken;
+        context.SetEndpoint(new Endpoint(
+            _ => Task.CompletedTask,
+            new EndpointMetadataCollection(new RequirePreAuthenticationAntiforgeryAttribute()),
+            "anonymous-login-test"));
+        var nextCalled = false;
+        var middleware = new AntiforgeryValidationMiddleware(_ =>
+        {
+            nextCalled = true;
+            return Task.CompletedTask;
+        });
+
+        await middleware.InvokeAsync(context, _factory.Services.GetRequiredService<IAntiforgery>());
+
+        Assert.True(nextCalled);
+    }
+
+    [Fact]
+    public async Task Anonymous_unsafe_endpoint_without_pre_auth_csrf_metadata_is_not_implicitly_changed()
+    {
+        var context = new DefaultHttpContext();
+        context.Request.Method = HttpMethods.Post;
+        context.SetEndpoint(new Endpoint(
+            _ => Task.CompletedTask,
+            EndpointMetadataCollection.Empty,
+            "unmarked-anonymous-test"));
+        var nextCalled = false;
+        var middleware = new AntiforgeryValidationMiddleware(_ =>
+        {
+            nextCalled = true;
+            return Task.CompletedTask;
+        });
+
+        await middleware.InvokeAsync(context, _factory.Services.GetRequiredService<IAntiforgery>());
+
+        Assert.True(nextCalled);
     }
 
     [Fact]
