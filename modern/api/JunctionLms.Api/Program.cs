@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Antiforgery;
 using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.RateLimiting;
+using System.Globalization;
 using System.Net;
 using JunctionLms.Api.Modules;
 using JunctionLms.Api.Security;
@@ -47,7 +48,12 @@ builder.Services.AddRateLimiter(options =>
     options.AddPolicy("login", LoginRateLimitPolicy.GetPartition);
     options.OnRejected = (context, _) =>
     {
-        LoginRateLimitPolicy.AddRetryAfterHeader(context);
+        if (context.Lease.TryGetMetadata(MetadataName.RetryAfter, out var retryAfter))
+        {
+            context.HttpContext.Response.Headers.RetryAfter =
+                Math.Ceiling(retryAfter.TotalSeconds).ToString(CultureInfo.InvariantCulture);
+        }
+
         return ValueTask.CompletedTask;
     };
 });
