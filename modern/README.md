@@ -132,7 +132,7 @@ This is a foundation scaffold, **not a complete LMS**.
 No production database or storage account is accessed. Secure deny-all defaults must not be replaced with permissive placeholders. CI results are recorded against their exact commits; a failed or unavailable workflow is not treated as a pass.
 
 ### Latest Phase 3 verification — 2026-12-07
-- Modern CI run #362 on commit `3ee1e4d0a9a775b4fa7e1cd29e49582871a68ba9`: all four jobs PASS (API build, React/TypeScript build, 36 API authentication/tenancy/security tests, and MySQL 8.4 / EF Core 10 compatibility including Microting and Identity migration recovery).
+- Modern CI run #367 on commit `8619372b67334e51e83a4d92697552caadadaede`: all four jobs PASS (API build, React/TypeScript build, 37 API authentication/tenancy/security tests, and MySQL 8.4 / EF Core 10 compatibility including Microting and Identity migration recovery).
 - The isolated Identity migration Down and Up assertions both PASS; this is disposable-database evidence only and is not production migration authorization.
 - The earlier runner-allocation blocker is resolved for run #313, but its historical evidence file is retained. The latest successful run must not be interpreted as legal clearance or final operational risk acceptance.
 - Focused API security-foundation review is recorded in `compatibility/PHASE3_ARCHITECTURE_FOUNDATION_SECURITY_REVIEW.md`; HTTPS/HSTS/trusted-proxy code-level hardening and module/tenant metadata enforcement are implemented and CI-tested. Remaining gates include pre-auth login-CSRF design, live deployment TLS/proxy verification, route-inventory architecture tests, outage observability, and final security sign-off.
