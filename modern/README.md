@@ -60,6 +60,33 @@ Backup is a first-class product feature, not merely a manual note to the adminis
 
 This section describes implementation requirements. Backup scheduling, reminders, verification, and restore are **not implemented in the current scaffold yet**.
 
+## HTTPS and reverse-proxy deployment configuration
+
+The API applies forwarded headers before HTTPS middleware, accepts forwarded client/protocol values only from explicitly configured proxy IPs, redirects HTTP to HTTPS in every environment, and enables HSTS outside Development. No proxy is trusted by default. Never set a wildcard or trust arbitrary client-supplied forwarded headers.
+
+Configure trusted proxy addresses through application configuration/environment variables. Example for a single fixed proxy:
+
+```text
+ReverseProxy:KnownProxies:0=10.20.0.10
+```
+
+Equivalent environment variable:
+
+```text
+ReverseProxy__KnownProxies__0=10.20.0.10
+```
+
+Use only the actual private/source IP observed by the API connection. Keep the backend reachable only from the trusted proxy network, and configure the proxy to overwrite (not append blindly to) the forwarded headers it sends. The API accepts one forwarding hop and requires symmetric forwarded headers.
+
+Hosting profile requirements:
+
+- **Local/on-prem:** terminate TLS at Kestrel or a local reverse proxy. The development launch profile exposes HTTPS at `https://localhost:7081` (install/trust the local .NET development certificate). HTTP on port 5080 redirects to HTTPS. Production installations must supply a managed certificate and renewal process.
+- **VPS:** prefer Nginx/Apache/Caddy TLS termination with a fixed private proxy address; add only that address to `ReverseProxy:KnownProxies`, restrict direct access to the API backend, and renew the public certificate at the proxy.
+- **Shared web hosting:** use the host's HTTPS termination. Configure a trusted proxy IP only if the provider documents the source address reaching the app and preserves the forwarded protocol header. If the provider cannot document a stable trusted source, do not trust forwarded headers; request a supported HTTPS integration from the host.
+- **Azure/cloud:** terminate TLS at the selected gateway/front door or use direct Kestrel TLS. If trusting a gateway, configure only its documented private/source IP addresses and keep that list maintained as infrastructure changes. Do not trust broad public cloud address ranges or arbitrary internet clients.
+
+HSTS is enabled only outside Development and does not enable `includeSubDomains` or preload automatically. Add those policies only after every affected hostname is guaranteed HTTPS. Deployment verification must cover TLS certificate renewal, proxy source-IP behavior, forwarded-protocol handling, HTTP redirect, HSTS, health probes, and direct-backend network restrictions. The application code does not provision certificates, firewalls, proxy rules, or cloud networking.
+
 ## Prerequisites
 - .NET 10 SDK
 - Node.js LTS and npm
@@ -79,7 +106,7 @@ npm install
 npm run dev
 ```
 
-The frontend expects the API base URL in `VITE_API_BASE_URL`; default local API URL is `http://localhost:5080`. Configure the API's actual URL via ASP.NET Core launch settings or environment variables. Do not put credentials in source control.
+The frontend expects the API base URL in `VITE_API_BASE_URL`; local development API HTTPS URL is `https://localhost:7081` (HTTP `http://localhost:5080` redirects to HTTPS). Configure the API's actual URL via ASP.NET Core launch settings or environment variables. Do not put credentials in source control.
 
 ## Current status / limitations
 
