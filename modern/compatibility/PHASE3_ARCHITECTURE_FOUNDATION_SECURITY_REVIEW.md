@@ -108,3 +108,12 @@ The separate disposable Identity compatibility harness was extended to exercise 
 Verification commit: `5764d407aca5442bfa4dd1e5e3cee5ebad9784d8`; workflow run #47915746770: https://github.com/haseeb1984/JunctionLMS/actions/runs/47915746770. All four workflow jobs passed: API build, React/TypeScript build, API authentication/tenancy tests, and isolated MySQL 8.4 / EF Core 10 / Microting / Identity compatibility.
 
 This verifies generic Identity result semantics in the isolated harness only. There is still no HTTP login route; therefore end-to-end HTTP response uniformity, login CSRF, cookie/session rotation, security-stamp invalidation of live sessions, and account lifecycle protections remain unverified and gated. No production Identity persistence, tenant store, module entitlement store, or production migration is approved by this evidence.
+
+
+## 7. Latest isolated password-reset lifecycle verification — 2026-12-08
+
+The isolated Identity compatibility harness now verifies reset-token generation, successful password reset, rejection of the old password, acceptance of the new password, and rejection of replay of the same reset token. This exercises ASP.NET Core Identity APIs against the guarded disposable database; it does not implement or verify an HTTP reset endpoint, reset-token delivery, endpoint rate limiting, anti-enumeration response behavior, audit events, session invalidation, or production persistence.
+
+Verification commit: a07851f6a7a4d83af28a277a3854a0191f5edad3; workflow run #47916270367: https://github.com/haseeb1984/JunctionLMS/actions/runs/47916270367. All four jobs passed: React/TypeScript build, ASP.NET Core API build, API authentication/tenancy tests, and MySQL 8.4 / EF Core 10 compatibility (including the isolated Microting and Identity harness checks).
+
+No production Identity integration, persistent tenant membership/entitlement store, production migration, merge, deployment, or Phase 4 work is authorized by this evidence. Provider legal/operational gates remain open; Phase 3 remains IN PROGRESS.
