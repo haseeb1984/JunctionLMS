@@ -116,9 +116,10 @@ This is a foundation scaffold, **not a complete LMS**.
 - ASP.NET Core cookie-authentication pipeline with secure host-only HttpOnly cookies, 401/403 API responses, fallback authorization, and antiforgery validation for authenticated unsafe requests.
 - Tenant-resolution middleware that requires an authenticated, unambiguous user identity and tenant claim, then checks membership through an authoritative store.
 - Module-entitlement middleware that checks platform-controlled tenant/module allocations.
-- Production HTTPS redirection, HSTS outside Development, and fail-closed forwarded-header handling that trusts no reverse proxy until its IP is explicitly configured; 36 API tests cover redirect, HSTS, and default proxy trust.
+- Production HTTPS redirection, HSTS outside Development, and fail-closed forwarded-header handling that trusts no reverse proxy until its IP is explicitly configured; 37 API tests cover redirect, HSTS, trusted-proxy configuration, and security middleware.
 - Secure bootstrap defaults: tenant membership and module-entitlement stores deny access until a persistent, authoritative implementation is deliberately added.
 - Automated API tests cover authentication pipeline behavior, antiforgery cases, tenant claim ambiguity, membership denial/outage behavior, module entitlement denial/outage behavior, and cancellation propagation.
+- Tenant membership/module entitlement middleware emits structured security events (2101–2104, 2199, 3101–3102, 3199); backend store outage events omit exception messages and user/tenant identifiers. Regression tests assert outage event IDs while preserving fail-closed behavior. Production log sinks and alert routing remain deployment work.
 - Isolated MySQL 8.4 / EF Core 10 provider compatibility harnesses, including the selected Microting 10.0.14 candidate.
 - An isolated ASP.NET Core Identity + Microting disposable-database prototype covering user/password hashing, normalized username/email uniqueness (including database-level duplicate-email rejection), security-stamp rotation, lockout, role persistence, and generated EF migration apply/rollback/recovery. The harness is restricted to loopback MySQL database `junction_lms_identity_compat`; CI verifies all seven Identity tables are removed by migration Down and recreated by migration Up. The exact run and limitations are recorded in `compatibility/PHASE3_MYSQL_PROVIDER_REVIEW_AND_CI_EVIDENCE.md`. Dependency license-metadata presence is gated in CI but is not legal approval.
 
@@ -132,10 +133,10 @@ This is a foundation scaffold, **not a complete LMS**.
 No production database or storage account is accessed. Secure deny-all defaults must not be replaced with permissive placeholders. CI results are recorded against their exact commits; a failed or unavailable workflow is not treated as a pass.
 
 ### Latest Phase 3 verification — 2026-12-07
-- Modern CI run #367 on commit `8619372b67334e51e83a4d92697552caadadaede`: all four jobs PASS (API build, React/TypeScript build, 37 API authentication/tenancy/security tests, and MySQL 8.4 / EF Core 10 compatibility including Microting and Identity migration recovery).
+- Modern CI run #381 on commit `f58db1c6934c4f71c86b83749afbfaf5a02753ae`: all four jobs PASS (API build, React/TypeScript build, 37 API authentication/tenancy/security tests, and MySQL 8.4 / EF Core 10 compatibility including Microting and Identity migration recovery).
 - The isolated Identity migration Down and Up assertions both PASS; this is disposable-database evidence only and is not production migration authorization.
 - The earlier runner-allocation blocker is resolved for run #313, but its historical evidence file is retained. The latest successful run must not be interpreted as legal clearance or final operational risk acceptance.
-- Focused API security-foundation review is recorded in `compatibility/PHASE3_ARCHITECTURE_FOUNDATION_SECURITY_REVIEW.md`; HTTPS/HSTS/trusted-proxy code-level hardening and module/tenant metadata enforcement are implemented and CI-tested. Remaining gates include pre-auth login-CSRF design, live deployment TLS/proxy verification, route-inventory architecture tests, outage observability, and final security sign-off.
+- Focused API security-foundation review is recorded in `compatibility/PHASE3_ARCHITECTURE_FOUNDATION_SECURITY_REVIEW.md`; HTTPS/HSTS/trusted-proxy code-level hardening and module/tenant metadata enforcement are implemented and CI-tested. Remaining gates include pre-auth login-CSRF design, live deployment TLS/proxy verification, route-inventory architecture tests, production log sink/alert configuration, and final security sign-off.
 - Phase 3 remains IN PROGRESS. Phase 4 remains gated pending the outstanding Path B legal/operational controls, architecture-foundation exit review, and explicit owner sign-off.
 
 ## Engineering guardrails
