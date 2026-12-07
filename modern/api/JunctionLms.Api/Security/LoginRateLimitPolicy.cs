@@ -1,4 +1,3 @@
-using System.Globalization;
 using System.Threading.RateLimiting;
 
 namespace JunctionLms.Api.Security;
@@ -17,12 +16,4 @@ internal static class LoginRateLimitPolicy
                 AutoReplenishment = true
             });
 
-    internal static void AddRetryAfterHeader(OnRejectedContext context)
-    {
-        if (context.Lease.TryGetMetadata(MetadataName.RetryAfter, out var retryAfter))
-        {
-            context.HttpContext.Response.Headers.RetryAfter =
-                Math.Ceiling(retryAfter.TotalSeconds).ToString(CultureInfo.InvariantCulture);
-        }
-    }
 }
