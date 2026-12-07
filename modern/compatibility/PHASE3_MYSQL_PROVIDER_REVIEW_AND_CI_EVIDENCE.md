@@ -150,3 +150,15 @@ The complete modern workflow passed on commit `5764d407aca5442bfa4dd1e5e3cee5eba
 - MySQL 8.4 / EF Core 10 compatibility — PASS, including Microting provider evaluation, Identity migration design-time verification and scaffolding, model snapshot check, disposable migration apply/rollback/re-apply, SignInManager generic-failure/lockout behavior, dependency license metadata checks, and Microting package signature verification.
 
 The SignInManager test confirms generic `SignInResult.Failed` for unknown-user and incorrect-password attempts and persisted lockout at the configured threshold. It is an isolated Identity harness result, not HTTP endpoint verification. This successful CI run closes the latest technical harness check only. It does not satisfy the Path B legal review, named dependency/security ownership, approved vulnerability response targets, funded provider-exit contingency, final residual-risk acceptance, or production integration approval. No production API provider registration, Identity persistence, production migration, customer-data operation, merge, or deployment is authorized by this evidence. Phase 3 remains IN PROGRESS; Phase 4 remains gated.
+
+
+## 11. Password-reset token lifecycle CI evidence — 2026-12-08
+
+The latest complete modern workflow passed on commit a07851f6a7a4d83af28a277a3854a0191f5edad3:
+- Workflow run #47916270367: https://github.com/haseeb1984/JunctionLMS/actions/runs/47916270367
+- React/TypeScript web build — PASS.
+- ASP.NET Core API (.NET 10) build — PASS.
+- API authentication and tenancy tests — PASS.
+- MySQL 8.4 / EF Core 10 compatibility — PASS, including Microting provider evaluation, Identity migration design-time/scaffolding and model snapshot checks, disposable migration apply/rollback/re-apply, SignInManager generic-failure/lockout, and password-reset token lifecycle checks.
+
+The password-reset harness generated a token, reset the password successfully, verified rejection of the previous password and acceptance of the new password, and rejected replay of the consumed token. This is isolated Identity API evidence only; no HTTP reset endpoint or production reset flow exists. Dependency metadata screening and package signature verification also passed but do not constitute legal review or final provenance/SBOM approval. Path B legal review, named owners, approved vulnerability response targets, funded provider-exit contingency, final residual-risk acceptance and production integration approval remain outstanding. Phase 3 remains IN PROGRESS; Phase 4 remains gated.
