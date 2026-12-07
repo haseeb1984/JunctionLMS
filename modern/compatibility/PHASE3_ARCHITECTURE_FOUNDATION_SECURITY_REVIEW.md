@@ -45,10 +45,12 @@ This is a focused review of the security foundation, not a complete source-code 
 - Current state: deny-all membership and module-entitlement stores remain the registered defaults; production API has no Identity persistence or account endpoints.
 - Required action: preserve deny-all defaults until legal/operational provider gates are closed and a separately approved, tested persistence slice is implemented. Never substitute allow-all or frontend-controlled role/module data.
 
-### F-03 — Deployment transport and reverse-proxy hardening is not evidenced
+### F-03 — Deployment transport and reverse-proxy hardening
 - Severity: HIGH before internet-facing deployment.
-- Current state: cookies are Secure-only, but this review did not find configured HSTS, HTTPS redirection, or an explicit trusted-proxy/forwarded-headers policy in the API startup file.
-- Required action: define and test HTTPS enforcement, HSTS policy, and trusted proxy configuration for each hosting profile (local/on-prem, VPS/shared hosting, Azure). Do not blindly trust forwarded headers from arbitrary clients; trust only configured proxy networks/addresses. Verify health checks and deployment probes continue to work over the chosen TLS topology.
+- Mitigation implemented: forwarded headers are processed before HTTPS middleware; only explicitly configured proxy IP addresses are trusted; forwarding is limited to one hop and requires symmetric headers. No proxy is trusted by default. HTTP redirects to HTTPS in all environments; HSTS is enabled outside Development.
+- Regression coverage: production integration tests verify HTTP-to-HTTPS redirect, HSTS on HTTPS responses, and empty trusted-proxy defaults. CI run #353 passed the API build and all API tests.
+- Deployment requirements documented: local/on-prem, VPS, shared-hosting and Azure/cloud guidance now appears in modern/README.md.
+- Remaining action: each actual deployment must configure its real proxy source IP(s), TLS certificate/renewal and backend network restrictions, then verify health probes and forwarded-protocol behavior in that hosting environment. Code-level tests do not establish a live deployment's proxy topology or certificate correctness.
 
 ### F-04 — Endpoint metadata composition must be enforced by conventions/tests
 - Severity: HIGH when tenant/module endpoints are added.
@@ -72,7 +74,8 @@ This is a focused review of the security foundation, not a complete source-code 
 - [x] Existing fail-closed defaults and middleware ordering recorded.
 - [x] CI #313 technical baseline recorded.
 - [ ] Pre-authentication CSRF design and tests completed before login endpoints.
-- [ ] HTTPS/HSTS/trusted-proxy deployment design tested for all supported hosting profiles.
+- [x] Application HTTPS redirect/HSTS and fail-closed trusted-proxy defaults implemented and integration-tested; hosting-profile requirements documented.
+- [ ] Live TLS/proxy topology verified separately for each actual deployment.
 - [x] Module middleware rejects `RequireModule` endpoints missing `RequireTenant`; regression test passed in CI #335.
 - [ ] Route-inventory architecture tests added before tenant/module feature routes.
 - [ ] Structured operational telemetry for authority-store outages implemented.
