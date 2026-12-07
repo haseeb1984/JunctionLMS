@@ -45,6 +45,35 @@ public sealed class TenantModuleEntitlementMiddlewareTests
     }
 
     [Fact]
+    public async Task Module_endpoint_fails_closed_when_tenant_metadata_is_missing()
+    {
+        var store = new RecordingEntitlementStore(enabled: true);
+        var nextCalled = false;
+        var middleware = new TenantModuleEntitlementMiddleware(_ =>
+        {
+            nextCalled = true;
+            return Task.CompletedTask;
+        });
+        var context = new DefaultHttpContext();
+        context.Response.Body = new MemoryStream();
+        context.SetEndpoint(new Endpoint(
+            _ => Task.CompletedTask,
+            new EndpointMetadataCollection(
+                new RequireTenantAttribute(),
+                new RequireModuleAttribute("attendance")),
+            "module-without-tenant-test"));
+
+        await middleware.InvokeAsync(
+            context,
+            new FakeTenantContext(Guid.NewGuid(), isResolved: true),
+            store);
+
+        Assert.Equal(StatusCodes.Status403Forbidden, context.Response.StatusCode);
+        Assert.False(nextCalled);
+        Assert.Equal(0, store.CallCount);
+    }
+
+    [Fact]
     public async Task Module_endpoint_fails_closed_when_entitlement_is_disabled()
     {
         var tenantId = Guid.NewGuid();
