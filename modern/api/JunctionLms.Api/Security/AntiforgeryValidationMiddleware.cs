@@ -9,8 +9,19 @@ internal sealed class AntiforgeryValidationMiddleware(RequestDelegate next)
 
     public async Task InvokeAsync(HttpContext httpContext, IAntiforgery antiforgery)
     {
-        if (SafeMethods.Contains(httpContext.Request.Method) ||
-            httpContext.User.Identity?.IsAuthenticated != true)
+        if (SafeMethods.Contains(httpContext.Request.Method))
+        {
+            await next(httpContext);
+            return;
+        }
+
+        var isAuthenticated = httpContext.User.Identity?.IsAuthenticated == true;
+        var requiresPreAuthenticationToken =
+            httpContext.GetEndpoint()?.Metadata.GetMetadata<RequirePreAuthenticationAntiforgeryAttribute>() is not null;
+
+        // Authenticated unsafe requests are protected globally. Anonymous unsafe
+        // requests are protected when an endpoint explicitly opts in (e.g. login).
+        if (!isAuthenticated && !requiresPreAuthenticationToken)
         {
             await next(httpContext);
             return;
