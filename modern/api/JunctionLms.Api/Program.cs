@@ -142,6 +142,20 @@ app.MapGet("/security/antiforgery-token", (IAntiforgery antiforgery, HttpContext
 .WithName("GetAntiforgeryToken")
 .WithTags("Security");
 
+app.MapGet("/security/pre-auth/antiforgery-token", (IAntiforgery antiforgery, HttpContext context) =>
+{
+    // This token is intentionally available before login. Only anonymous
+    // endpoints explicitly marked RequirePreAuthenticationAntiforgery validate it.
+    context.Response.Headers.CacheControl = "no-store";
+    context.Response.Headers.Pragma = "no-cache";
+
+    var tokens = antiforgery.GetAndStoreTokens(context);
+    return Results.Ok(new { requestToken = tokens.RequestToken });
+})
+.AllowAnonymous()
+.WithName("GetPreAuthenticationAntiforgeryToken")
+.WithTags("Security");
+
 app.Run();
 
 public partial class Program { }
