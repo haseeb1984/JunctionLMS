@@ -200,6 +200,7 @@ public sealed class AuthenticationFoundationTests : IClassFixture<AuthenticatedW
     public async Task Anonymous_unsafe_endpoint_marked_for_pre_auth_csrf_rejects_missing_token()
     {
         var context = new DefaultHttpContext { RequestServices = _factory.Services };
+        context.Request.IsHttps = true;
         context.Request.Method = HttpMethods.Post;
         context.SetEndpoint(new Endpoint(
             _ => Task.CompletedTask,
