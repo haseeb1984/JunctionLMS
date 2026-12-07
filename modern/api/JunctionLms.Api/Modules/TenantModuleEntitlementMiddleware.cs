@@ -18,7 +18,11 @@ internal sealed class TenantModuleEntitlementMiddleware(RequestDelegate next)
             return;
         }
 
-        if (!tenantContext.IsResolved)
+        // Module entitlements are always tenant-scoped. Requiring both
+        // endpoint markers prevents a future route from accidentally relying
+        // on ambient tenant context without declaring tenant authorization.
+        if (endpoint?.Metadata.GetMetadata<RequireTenantAttribute>() is null
+            || !tenantContext.IsResolved)
         {
             httpContext.Response.StatusCode = StatusCodes.Status403Forbidden;
             return;
