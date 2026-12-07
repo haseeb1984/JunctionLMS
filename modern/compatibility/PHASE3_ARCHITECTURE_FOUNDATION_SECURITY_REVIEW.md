@@ -35,10 +35,12 @@ This is a focused review of the security foundation, not a complete source-code 
 
 ## 3. Findings and required follow-up
 
-### F-01 — Pre-authentication login CSRF is not yet implemented
+### F-01 — Pre-authentication login CSRF defense
 - Severity: HIGH before any login endpoint is introduced.
-- Current state: there are no login/logout/registration endpoints. The middleware intentionally skips antiforgery validation for unauthenticated requests.
-- Required action: before adding login, implement an explicit login-CSRF defense suitable for the unauthenticated flow (for example, a pre-authentication antiforgery token or equivalent strict origin-bound design), then test login CSRF, logout CSRF and token rotation. Do not assume the current authenticated-request middleware covers login.
+- Implemented foundation: `GET /security/pre-auth/antiforgery-token` is anonymous, issues the standard Secure/HttpOnly/SameSite=Strict antiforgery cookie plus request token, and sets no-store/no-cache headers. Unsafe anonymous endpoints are validated only when explicitly marked with `RequirePreAuthenticationAntiforgeryAttribute`; authenticated unsafe requests remain globally validated. Missing/invalid tokens return 400 before endpoint execution.
+- Regression coverage: anonymous token issuance, missing token rejection, matching cookie+header acceptance, and opt-in behavior for unmarked anonymous endpoints. CI verification is pending for the latest commit.
+- Login endpoint contract: any future login POST must be `AllowAnonymous` and carry `RequirePreAuthenticationAntiforgeryAttribute`. The login page/client must fetch the pre-auth token and send it in `X-CSRF-TOKEN` with the cookie. Never exempt login from this metadata. Login must rotate/replace the anonymous session context on success and issue a fresh authenticated antiforgery token; do not reuse the pre-auth request token after authentication.
+- Remaining before account endpoints: no login endpoint exists yet, so end-to-end login-CSRF, logout-CSRF, credential rate-limit, token/session rotation and account lifecycle tests remain release gates.
 
 ### F-02 — Persistent identity and tenant authority remain intentionally unavailable
 - Severity: RELEASE BLOCKER.
@@ -83,7 +85,7 @@ This is a focused review of the security foundation, not a complete source-code 
 - [x] Authentication/antiforgery/tenant/module pipeline implementation inspected.
 - [x] Existing fail-closed defaults and middleware ordering recorded.
 - [x] CI #313 technical baseline recorded.
-- [ ] Pre-authentication CSRF design and tests completed before login endpoints.
+- [x] Pre-authentication antiforgery token issuance and opt-in anonymous unsafe-request validation implemented and unit/integration tested; end-to-end login/logout CSRF and post-login token rotation remain gated until those endpoints exist.
 - [x] Application HTTPS redirect/HSTS and fail-closed trusted-proxy defaults implemented and integration-tested; hosting-profile requirements documented.
 - [ ] Live TLS/proxy topology verified separately for each actual deployment.
 - [x] Module middleware rejects `RequireModule` endpoints missing `RequireTenant`; regression test passed in CI #335.
