@@ -221,6 +221,42 @@ public sealed class AuthenticationFoundationTests : IClassFixture<AuthenticatedW
     }
 
     [Fact]
+    public async Task Anonymous_unsafe_endpoint_marked_for_pre_auth_csrf_rejects_invalid_request_token()
+    {
+        using var anonymousFactory = new AnonymousWebApplicationFactory();
+        using var client = anonymousFactory.CreateClient(new WebApplicationFactoryClientOptions
+        {
+            BaseAddress = new Uri("https://localhost"),
+            HandleCookies = true
+        });
+        using var tokenResponse = await client.GetAsync("/security/pre-auth/antiforgery-token");
+        Assert.Equal(System.Net.HttpStatusCode.OK, tokenResponse.StatusCode);
+        var setCookie = Assert.Single(tokenResponse.Headers.GetValues("Set-Cookie"));
+        var cookiePair = setCookie.Split(';', 2)[0];
+
+        var context = new DefaultHttpContext { RequestServices = anonymousFactory.Services };
+        context.Request.IsHttps = true;
+        context.Request.Method = HttpMethods.Post;
+        context.Request.Headers.Cookie = cookiePair;
+        context.Request.Headers["X-CSRF-TOKEN"] = "invalid-pre-auth-token";
+        context.SetEndpoint(new Endpoint(
+            _ => Task.CompletedTask,
+            new EndpointMetadataCollection(new RequirePreAuthenticationAntiforgeryAttribute()),
+            "anonymous-login-test"));
+        var nextCalled = false;
+        var middleware = new AntiforgeryValidationMiddleware(_ =>
+        {
+            nextCalled = true;
+            return Task.CompletedTask;
+        });
+
+        await middleware.InvokeAsync(context, anonymousFactory.Services.GetRequiredService<IAntiforgery>());
+
+        Assert.Equal(StatusCodes.Status400BadRequest, context.Response.StatusCode);
+        Assert.False(nextCalled);
+    }
+
+    [Fact]
     public async Task Anonymous_unsafe_endpoint_marked_for_pre_auth_csrf_accepts_matching_cookie_and_token()
     {
         using var anonymousFactory = new AnonymousWebApplicationFactory();
