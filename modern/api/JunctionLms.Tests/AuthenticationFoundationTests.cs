@@ -10,6 +10,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using System.Net.Http.Json;
 using System.Security.Claims;
@@ -364,17 +365,19 @@ public sealed class AuthenticationFoundationTests : IClassFixture<AuthenticatedW
             _ => Task.CompletedTask,
             new EndpointMetadataCollection(new RequireTenantAttribute()),
             "tenant-store-outage-test"));
+        var logger = new RecordingLogger<TenantResolutionMiddleware>();
         var middleware = new TenantResolutionMiddleware(_ =>
         {
             nextCalled = true;
             return Task.CompletedTask;
-        });
+        }, logger);
 
         await Assert.ThrowsAsync<InvalidOperationException>(() => middleware.InvokeAsync(
             context,
             tenantContext,
             new ThrowingTenantMembershipStore()));
 
+        Assert.Contains(logger.EventIds, eventId => eventId.Id == 2199);
         Assert.False(nextCalled);
         Assert.False(tenantContext.IsResolved);
     }
@@ -453,6 +456,24 @@ public sealed class AuthenticationFoundationTests : IClassFixture<AuthenticatedW
             tenantContext,
             membershipStore ?? new RecordingTenantMembershipStore(isActiveMember: true));
         return new TenantMiddlewareResult(context.Response.StatusCode, nextCalled, tenantContext);
+    }
+
+    private sealed class RecordingLogger<T> : ILogger<T>
+    {
+        public List<EventId> EventIds { get; } = [];
+
+        public IDisposable? BeginScope<TState>(TState state) where TState : notnull => null;
+        public bool IsEnabled(LogLevel logLevel) => true;
+
+        public void Log<TState>(
+            LogLevel logLevel,
+            EventId eventId,
+            TState state,
+            Exception? exception,
+            Func<TState, Exception?, string> formatter)
+        {
+            EventIds.Add(eventId);
+        }
     }
 
     private sealed class ThrowingTenantMembershipStore : ITenantMembershipStore
