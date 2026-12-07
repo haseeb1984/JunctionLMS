@@ -3,8 +3,8 @@
 - Date: 2026-12-07
 - Branch: `work/legacy-mysql-local-setup`
 - Review scope: API authentication/antiforgery/tenant/module middleware foundation only
-- Evidence commits: `3257307eb373428228263582da35a830246d6581` (pre-auth CSRF) and `f58db1c6934c4f71c86b83749afbfaf5a02753ae` (structured telemetry)
-- Latest CI verification: modern workflow run #409, commit `3257307eb373428228263582da35a830246d6581` (all four jobs PASS; 41 API tests PASS; isolated Identity/Microting prototype PASS)
+- Evidence commits: `962a584a7421f8b55af2e2c616e6203d2f105365` (pre-auth CSRF) and `f58db1c6934c4f71c86b83749afbfaf5a02753ae` (structured telemetry)
+- Latest CI verification: modern workflow run #414, commit `962a584a7421f8b55af2e2c616e6203d2f105365` (all four jobs PASS; 42 API tests PASS; isolated Identity/Microting prototype PASS)
 - Status: PARTIAL REVIEW — no production authentication or tenant persistence is approved
 
 ## 1. Files inspected
@@ -30,7 +30,7 @@ This is a focused review of the security foundation, not a complete source-code 
 6. Tenant membership is checked by the server-side `ITenantMembershipStore` before the request tenant context is resolved. The client-supplied `X-Tenant-ID` header is not used as authority.
 7. Module entitlements are checked after authorization against a separate platform-controlled store. A module endpoint without a resolved tenant returns 403.
 8. Tenant context cannot be changed to a different tenant once resolved during the request.
-9. Default membership and module-entitlement stores deny access. Store exceptions do not permit the protected endpoint to proceed; tests in CI #409 cover fail-closed behavior and cancellation propagation.
+9. Default membership and module-entitlement stores deny access. Store exceptions do not permit the protected endpoint to proceed; tests in CI #414 cover fail-closed behavior and cancellation propagation.
 10. Middleware ordering in `Program.cs` is authentication → antiforgery → tenant resolution → authorization → module entitlement enforcement.
 
 ## 3. Findings and required follow-up
@@ -38,7 +38,7 @@ This is a focused review of the security foundation, not a complete source-code 
 ### F-01 — Pre-authentication login CSRF defense
 - Severity: HIGH before any login endpoint is introduced.
 - Implemented foundation: `GET /security/pre-auth/antiforgery-token` is anonymous, issues the standard Secure/HttpOnly/SameSite=Strict antiforgery cookie plus request token, and sets no-store/no-cache headers. Unsafe anonymous endpoints are validated only when explicitly marked with `RequirePreAuthenticationAntiforgeryAttribute`; authenticated unsafe requests remain globally validated. Missing/invalid tokens return 400 before endpoint execution.
-- Regression coverage: anonymous token issuance, missing token rejection, matching cookie+header acceptance, and opt-in behavior for unmarked anonymous endpoints. CI #409 passed all 41 API tests.
+- Regression coverage: anonymous token issuance, missing token rejection, matching cookie+header acceptance, and opt-in behavior for unmarked anonymous endpoints. CI #414 passed all 42 API tests, including invalid pre-auth request-token rejection.
 - Login endpoint contract: any future login POST must be `AllowAnonymous` and carry `RequirePreAuthenticationAntiforgeryAttribute`. The login page/client must fetch the pre-auth token and send it in `X-CSRF-TOKEN` with the cookie. Never exempt login from this metadata. Login must rotate/replace the anonymous session context on success and issue a fresh authenticated antiforgery token; do not reuse the pre-auth request token after authentication.
 - Remaining before account endpoints: no login endpoint exists yet, so end-to-end login-CSRF, logout-CSRF, credential rate-limit, token/session rotation and account lifecycle tests remain release gates.
 
@@ -58,7 +58,7 @@ This is a focused review of the security foundation, not a complete source-code 
 - Severity: HIGH when tenant/module endpoints are added.
 - Initial gap: tenant resolution runs only for `RequireTenantAttribute`; module checks run for `RequireModuleAttribute`. A module route without the tenant marker could rely on an ambient tenant context if one were populated by future middleware.
 - Mitigation implemented: `TenantModuleEntitlementMiddleware` now requires both `RequireTenantAttribute` and a resolved tenant context before querying the entitlement store. A module route missing the tenant marker returns 403 and never reaches the endpoint or entitlement store.
-- Regression coverage: added `Module_endpoint_fails_closed_when_tenant_metadata_is_missing`; normal module test endpoints explicitly carry both markers. Modern workflow #409 passed all 41 API tests.
+- Regression coverage: added `Module_endpoint_fails_closed_when_tenant_metadata_is_missing`; normal module test endpoints explicitly carry both markers. Modern workflow #414 passed all 42 API tests.
 - Remaining action: when real tenant/module route groups are introduced, add route-inventory/architecture tests to ensure every tenant-owned route declares both requirements; the middleware guard is not a substitute for reviewing future endpoint mappings.
 
 ### F-05 — Fail-closed store outages need operational observability
@@ -85,7 +85,7 @@ This is a focused review of the security foundation, not a complete source-code 
 - [x] Authentication/antiforgery/tenant/module pipeline implementation inspected.
 - [x] Existing fail-closed defaults and middleware ordering recorded.
 - [x] CI #313 technical baseline recorded.
-- [x] Pre-authentication antiforgery token issuance and opt-in anonymous unsafe-request validation implemented and CI-tested (run #409); end-to-end login/logout CSRF and post-login token rotation remain gated until those endpoints exist.
+- [x] Pre-authentication antiforgery token issuance and opt-in anonymous unsafe-request validation implemented and CI-tested (run #414); end-to-end login/logout CSRF and post-login token rotation remain gated until those endpoints exist.
 - [x] Application HTTPS redirect/HSTS and fail-closed trusted-proxy defaults implemented and integration-tested; hosting-profile requirements documented.
 - [ ] Live TLS/proxy topology verified separately for each actual deployment.
 - [x] Module middleware rejects `RequireModule` endpoints missing `RequireTenant`; regression test passed in CI #335.
