@@ -58,9 +58,7 @@ public sealed class TenantModuleEntitlementMiddlewareTests
         context.Response.Body = new MemoryStream();
         context.SetEndpoint(new Endpoint(
             _ => Task.CompletedTask,
-            new EndpointMetadataCollection(
-                new RequireTenantAttribute(),
-                new RequireModuleAttribute("attendance")),
+            new EndpointMetadataCollection(new RequireModuleAttribute("attendance")),
             "module-without-tenant-test"));
 
         await middleware.InvokeAsync(
@@ -182,7 +180,9 @@ public sealed class TenantModuleEntitlementMiddlewareTests
         context.Response.Body = new MemoryStream();
         context.SetEndpoint(new Endpoint(
             _ => Task.CompletedTask,
-            new EndpointMetadataCollection(new RequireModuleAttribute("attendance")),
+            new EndpointMetadataCollection(
+                new RequireTenantAttribute(),
+                new RequireModuleAttribute("attendance")),
             "module-test"));
         return context;
     }
