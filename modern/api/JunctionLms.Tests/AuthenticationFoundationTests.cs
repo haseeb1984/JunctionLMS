@@ -176,7 +176,8 @@ public sealed class AuthenticationFoundationTests : IClassFixture<AuthenticatedW
     [Fact]
     public async Task Anonymous_client_can_obtain_pre_authentication_antiforgery_token()
     {
-        using var client = _factory.CreateClient(new WebApplicationFactoryClientOptions
+        using var anonymousFactory = new AnonymousWebApplicationFactory();
+        using var client = anonymousFactory.CreateClient(new WebApplicationFactoryClientOptions
         {
             BaseAddress = new Uri("https://localhost"),
             HandleCookies = true
@@ -222,7 +223,8 @@ public sealed class AuthenticationFoundationTests : IClassFixture<AuthenticatedW
     [Fact]
     public async Task Anonymous_unsafe_endpoint_marked_for_pre_auth_csrf_accepts_matching_cookie_and_token()
     {
-        using var client = _factory.CreateClient(new WebApplicationFactoryClientOptions
+        using var anonymousFactory = new AnonymousWebApplicationFactory();
+        using var client = anonymousFactory.CreateClient(new WebApplicationFactoryClientOptions
         {
             BaseAddress = new Uri("https://localhost"),
             HandleCookies = true
@@ -233,7 +235,7 @@ public sealed class AuthenticationFoundationTests : IClassFixture<AuthenticatedW
         var setCookie = Assert.Single(tokenResponse.Headers.GetValues("Set-Cookie"));
         var cookiePair = setCookie.Split(';', 2)[0];
 
-        var context = new DefaultHttpContext { RequestServices = _factory.Services };
+        var context = new DefaultHttpContext { RequestServices = anonymousFactory.Services };
         context.Request.IsHttps = true;
         context.Request.Method = HttpMethods.Post;
         context.Request.Headers.Cookie = cookiePair;
@@ -249,7 +251,7 @@ public sealed class AuthenticationFoundationTests : IClassFixture<AuthenticatedW
             return Task.CompletedTask;
         });
 
-        await middleware.InvokeAsync(context, _factory.Services.GetRequiredService<IAntiforgery>());
+        await middleware.InvokeAsync(context, anonymousFactory.Services.GetRequiredService<IAntiforgery>());
 
         Assert.True(nextCalled);
     }
