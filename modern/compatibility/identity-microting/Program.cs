@@ -41,12 +41,14 @@ builder.Services
     })
     .AddRoles<IdentityRole>()
     .AddEntityFrameworkStores<IdentityHarnessDbContext>()
-    .AddDefaultTokenProviders();
+    .AddDefaultTokenProviders()
+    .AddSignInManager();
 
 using var host = builder.Build();
 await using var scope = host.Services.CreateAsyncScope();
 var db = scope.ServiceProvider.GetRequiredService<IdentityHarnessDbContext>();
 var users = scope.ServiceProvider.GetRequiredService<UserManager<IdentityUser>>();
+var signIn = scope.ServiceProvider.GetRequiredService<SignInManager<IdentityUser>>();
 
 try
 {
@@ -149,16 +151,39 @@ try
         "Security stamp did not change in persistent storage.");
     Console.WriteLine("PASS: security stamp can be rotated and persisted.");
 
-    for (var attempt = 0; attempt < 3; attempt++)
-    {
-        var accessFailed = await users.AccessFailedAsync(user);
-        Ensure(accessFailed.Succeeded, "Failed-access counter update failed.");
-    }
+    var unknownAccountResult = await signIn.PasswordSignInAsync(
+        $"missing-{suffix}",
+        "Incorrect-Password-2026!",
+        isPersistent: false,
+        lockoutOnFailure: true);
+    var wrongPasswordResult = await signIn.PasswordSignInAsync(
+        userName,
+        "Incorrect-Password-2026!",
+        isPersistent: false,
+        lockoutOnFailure: true);
+    Ensure(unknownAccountResult == SignInResult.Failed && wrongPasswordResult == SignInResult.Failed,
+        "Unknown-account and incorrect-password attempts did not produce the same generic SignInResult.Failed outcome.");
+
+    var secondFailure = await signIn.PasswordSignInAsync(
+        userName,
+        "Incorrect-Password-2026!",
+        isPersistent: false,
+        lockoutOnFailure: true);
+    Ensure(secondFailure == SignInResult.Failed,
+        "The account locked before reaching the configured failed-attempt threshold.");
+
+    var thresholdFailure = await signIn.PasswordSignInAsync(
+        userName,
+        "Incorrect-Password-2026!",
+        isPersistent: false,
+        lockoutOnFailure: true);
+    Ensure(thresholdFailure.IsLockedOut,
+        "SignInManager did not report lockout at the configured failed-attempt threshold.");
 
     reloaded = await users.FindByIdAsync(user.Id);
     Ensure(reloaded is not null && await users.IsLockedOutAsync(reloaded),
         "Account did not enter lockout after the configured failure threshold.");
-    Console.WriteLine("PASS: configured failed-access threshold triggers account lockout.");
+    Console.WriteLine("PASS: SignInManager returns the same generic failure for unknown users and wrong passwords, and enforces configured lockout.");
 
     var roles = scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole>>();
     var roleName = $"tenant-role-{suffix}";
