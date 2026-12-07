@@ -94,7 +94,7 @@ public sealed class AuthenticationFoundationTests : IClassFixture<AuthenticatedW
     }
 
     [Fact]
-    public void Login_rate_limit_allows_five_requests_and_rejects_the_sixth_for_same_ip()
+    public async Task Login_rate_limit_allows_five_requests_and_rejects_the_sixth_for_same_ip()
     {
         var context = new DefaultHttpContext();
         context.Connection.RemoteIpAddress = System.Net.IPAddress.Parse("192.0.2.10");
@@ -103,11 +103,11 @@ public sealed class AuthenticationFoundationTests : IClassFixture<AuthenticatedW
 
         for (var attempt = 0; attempt < 5; attempt++)
         {
-            using var lease = limiter.Acquire();
+            using var lease = await limiter.AcquireAsync(1);
             Assert.True(lease.IsAcquired);
         }
 
-        using var rejectedLease = limiter.Acquire();
+        using var rejectedLease = await limiter.AcquireAsync(1);
         Assert.False(rejectedLease.IsAcquired);
         Assert.True(rejectedLease.TryGetMetadata(MetadataName.RetryAfter, out var retryAfter));
         Assert.True(retryAfter > TimeSpan.Zero);
@@ -115,7 +115,7 @@ public sealed class AuthenticationFoundationTests : IClassFixture<AuthenticatedW
     }
 
     [Fact]
-    public void Login_rate_limit_uses_independent_buckets_for_different_remote_ips()
+    public async Task Login_rate_limit_uses_independent_buckets_for_different_remote_ips()
     {
         var firstContext = new DefaultHttpContext();
         firstContext.Connection.RemoteIpAddress = System.Net.IPAddress.Parse("192.0.2.11");
@@ -128,7 +128,7 @@ public sealed class AuthenticationFoundationTests : IClassFixture<AuthenticatedW
             Assert.True(lease.IsAcquired);
         }
 
-        using (var rejected = firstLimiter.Acquire())
+        using (var rejected = await firstLimiter.AcquireAsync(1))
         {
             Assert.False(rejected.IsAcquired);
         }
@@ -137,7 +137,7 @@ public sealed class AuthenticationFoundationTests : IClassFixture<AuthenticatedW
         secondContext.Connection.RemoteIpAddress = System.Net.IPAddress.Parse("192.0.2.12");
         var secondPartition = LoginRateLimitPolicy.GetPartition(secondContext);
         using var secondLimiter = secondPartition.Factory(secondPartition.PartitionKey);
-        using var secondIpLease = secondLimiter.Acquire();
+        using var secondIpLease = await secondLimiter.AcquireAsync(1);
 
         Assert.True(secondIpLease.IsAcquired);
     }
