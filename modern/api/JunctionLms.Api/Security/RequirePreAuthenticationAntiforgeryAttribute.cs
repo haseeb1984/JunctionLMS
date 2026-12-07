@@ -5,4 +5,6 @@ namespace JunctionLms.Api.Security;
 /// antiforgery token issued before authentication.
 /// </summary>
 [AttributeUsage(AttributeTargets.Method | AttributeTargets.Class, AllowMultiple = false, Inherited = true)]
-internal sealed class RequirePreAuthenticationAntiforgeryAttribute;
+internal sealed class RequirePreAuthenticationAntiforgeryAttribute
+{
+}
