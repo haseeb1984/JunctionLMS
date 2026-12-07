@@ -2,7 +2,7 @@ using System.Security.Claims;
 
 namespace JunctionLms.Api.Tenancy;
 
-internal sealed class TenantResolutionMiddleware(RequestDelegate next)
+internal sealed class TenantResolutionMiddleware(RequestDelegate next, ILogger<TenantResolutionMiddleware>? logger = null)
 {
     public async Task InvokeAsync(
         HttpContext httpContext,
@@ -20,6 +20,8 @@ internal sealed class TenantResolutionMiddleware(RequestDelegate next)
 
         if (httpContext.User.Identity?.IsAuthenticated != true)
         {
+            logger?.LogWarning(new EventId(2101, "TenantAuthenticationRequired"),
+                "Tenant-scoped request rejected because authentication is missing.");
             httpContext.Response.StatusCode = StatusCodes.Status401Unauthorized;
             return;
         }
@@ -31,6 +33,12 @@ internal sealed class TenantResolutionMiddleware(RequestDelegate next)
             || !Guid.TryParse(tenantClaims[0].Value, out var tenantId)
             || tenantId == Guid.Empty)
         {
+            logger?.LogWarning(new EventId(2102, "InvalidTenantClaim"),
+                "Tenant-scoped request rejected because the tenant claim is missing, invalid, or ambiguous.");
+            logger?.LogWarning(new EventId(2103, "InvalidUserIdentityClaim"),
+                "Tenant-scoped request rejected because the stable user identity is missing or ambiguous.");
+            logger?.LogWarning(new EventId(2104, "TenantMembershipDenied"),
+                "Tenant-scoped request rejected because active membership was not confirmed.");
             httpContext.Response.StatusCode = StatusCodes.Status403Forbidden;
             return;
         }
@@ -51,10 +59,25 @@ internal sealed class TenantResolutionMiddleware(RequestDelegate next)
 
         var userId = userIdentifiers[0];
 
-        var isActiveMember = await membershipStore.IsActiveMemberAsync(
-            userId,
-            tenantId,
-            httpContext.RequestAborted);
+        bool isActiveMember;
+        try
+        {
+            isActiveMember = await membershipStore.IsActiveMemberAsync(
+                userId,
+                tenantId,
+                httpContext.RequestAborted);
+        }
+        catch (OperationCanceledException) when (httpContext.RequestAborted.IsCancellationRequested)
+        {
+            throw;
+        }
+        catch (Exception exception)
+        {
+            logger?.LogError(new EventId(2199, "TenantMembershipStoreFailure"),
+                "Tenant membership store failed; tenant-scoped request stopped. ExceptionType={ExceptionType}",
+                exception.GetType().Name);
+            throw;
+        }
 
         if (!isActiveMember)
         {
