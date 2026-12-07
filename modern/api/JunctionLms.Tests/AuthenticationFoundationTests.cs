@@ -124,7 +124,7 @@ public sealed class AuthenticationFoundationTests : IClassFixture<AuthenticatedW
 
         for (var attempt = 0; attempt < 5; attempt++)
         {
-            using var lease = firstLimiter.Acquire();
+            using var lease = await firstLimiter.AcquireAsync(1);
             Assert.True(lease.IsAcquired);
         }
 
