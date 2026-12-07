@@ -48,7 +48,7 @@ This is a focused review of the security foundation, not a complete source-code 
 ### F-03 — Deployment transport and reverse-proxy hardening
 - Severity: HIGH before internet-facing deployment.
 - Mitigation implemented: forwarded headers are processed before HTTPS middleware; only explicitly configured proxy IP addresses are trusted; forwarding is limited to one hop and requires symmetric headers. No proxy is trusted by default. HTTP redirects to HTTPS in all environments; HSTS is enabled outside Development.
-- Regression coverage: production integration tests verify HTTP-to-HTTPS redirect, HSTS on HTTPS responses, and empty trusted-proxy defaults. CI run #353 passed the API build and all API tests.
+- Regression coverage: production integration tests verify HTTP-to-HTTPS redirect, HSTS on HTTPS responses, and empty trusted-proxy defaults. CI run #367 passed all four jobs; the API suite passed 37 tests, including explicit proxy allowlist configuration.
 - Deployment requirements documented: local/on-prem, VPS, shared-hosting and Azure/cloud guidance now appears in modern/README.md.
 - Remaining action: each actual deployment must configure its real proxy source IP(s), TLS certificate/renewal and backend network restrictions, then verify health probes and forwarded-protocol behavior in that hosting environment. Code-level tests do not establish a live deployment's proxy topology or certificate correctness.
 
