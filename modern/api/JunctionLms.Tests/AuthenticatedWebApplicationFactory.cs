@@ -12,6 +12,7 @@ public sealed class AuthenticatedWebApplicationFactory : WebApplicationFactory<P
     {
         builder.UseEnvironment("Production");
         builder.UseSetting("https_port", "443");
+        builder.UseSetting("AllowedHosts", "*");
 
         builder.ConfigureTestServices(services =>
         {
