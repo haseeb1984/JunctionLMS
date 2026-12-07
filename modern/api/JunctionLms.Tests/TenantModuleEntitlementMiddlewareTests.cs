@@ -2,6 +2,7 @@ using JunctionLms.Api.Modules;
 using JunctionLms.Api.Tenancy;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
 
 namespace JunctionLms.Tests;
 
@@ -144,17 +145,19 @@ public sealed class TenantModuleEntitlementMiddlewareTests
     public async Task Module_endpoint_does_not_continue_when_entitlement_store_fails()
     {
         var nextCalled = false;
+        var logger = new RecordingLogger<TenantModuleEntitlementMiddleware>();
         var middleware = new TenantModuleEntitlementMiddleware(_ =>
         {
             nextCalled = true;
             return Task.CompletedTask;
-        });
+        }, logger);
 
         await Assert.ThrowsAsync<InvalidOperationException>(() => middleware.InvokeAsync(
             CreateContext(),
             new FakeTenantContext(Guid.NewGuid(), isResolved: true),
             new ThrowingEntitlementStore()));
 
+        Assert.Contains(logger.EventIds, eventId => eventId.Id == 3199);
         Assert.False(nextCalled);
     }
 
@@ -191,6 +194,24 @@ public sealed class TenantModuleEntitlementMiddlewareTests
     {
         public Guid TenantId { get; } = tenantId;
         public bool IsResolved { get; } = isResolved;
+    }
+
+    private sealed class RecordingLogger<T> : ILogger<T>
+    {
+        public List<EventId> EventIds { get; } = [];
+
+        public IDisposable? BeginScope<TState>(TState state) where TState : notnull => null;
+        public bool IsEnabled(LogLevel logLevel) => true;
+
+        public void Log<TState>(
+            LogLevel logLevel,
+            EventId eventId,
+            TState state,
+            Exception? exception,
+            Func<TState, Exception?, string> formatter)
+        {
+            EventIds.Add(eventId);
+        }
     }
 
     private sealed class ThrowingEntitlementStore : ITenantModuleEntitlementStore
