@@ -1,11 +1,39 @@
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Antiforgery;
+using Microsoft.AspNetCore.HttpOverrides;
+using System.Net;
 using JunctionLms.Api.Modules;
 using JunctionLms.Api.Security;
 using JunctionLms.Api.Tenancy;
 
 var builder = WebApplication.CreateBuilder(args);
+
+// Forwarded headers are accepted only from explicitly configured reverse proxies.
+// An empty list means no proxy is trusted; never trust arbitrary X-Forwarded-* input.
+builder.Services.Configure<ForwardedHeadersOptions>(options =>
+{
+    options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
+    options.ForwardLimit = 1;
+    options.RequireHeaderSymmetry = true;
+    options.KnownNetworks.Clear();
+    options.KnownProxies.Clear();
+
+    var configuredProxies = builder.Configuration
+        .GetSection("ReverseProxy:KnownProxies")
+        .Get<string[]>() ?? [];
+
+    foreach (var configuredProxy in configuredProxies)
+    {
+        if (!IPAddress.TryParse(configuredProxy, out var proxyAddress))
+        {
+            throw new InvalidOperationException(
+                $"ReverseProxy:KnownProxies contains an invalid IP address: '{configuredProxy}'.");
+        }
+
+        options.KnownProxies.Add(proxyAddress);
+    }
+});
 
 builder.Services.AddOpenApi();
 
@@ -54,6 +82,16 @@ builder.Services.AddTenantContext();
 builder.Services.AddTenantModuleEntitlements();
 
 var app = builder.Build();
+
+// Process proxy metadata before HTTPS decisions. Untrusted forwarded headers are
+// ignored because ForwardedHeadersOptions has no implicit trusted proxy list.
+app.UseForwardedHeaders();
+
+if (!app.Environment.IsDevelopment())
+{
+    app.UseHsts();
+    app.UseHttpsRedirection();
+}
 
 if (app.Environment.IsDevelopment())
 {
