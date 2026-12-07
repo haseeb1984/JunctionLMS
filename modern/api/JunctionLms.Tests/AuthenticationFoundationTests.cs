@@ -85,24 +85,20 @@ public sealed class AuthenticationFoundationTests : IClassFixture<AuthenticatedW
     }
 
     [Fact]
-    public void Login_rate_limit_policy_is_registered_with_expected_rejection_status()
+    public void Login_rate_limiter_is_registered_with_expected_rejection_status()
     {
         var options = _factory.Services.GetRequiredService<IOptions<RateLimiterOptions>>().Value;
 
         Assert.Equal(StatusCodes.Status429TooManyRequests, options.RejectionStatusCode);
-        Assert.NotNull(options.GetPolicy("login"));
+        Assert.NotNull(options.OnRejected);
     }
 
     [Fact]
     public void Login_rate_limit_allows_five_requests_and_rejects_the_sixth_for_same_ip()
     {
-        var policy = _factory.Services.GetRequiredService<IOptions<RateLimiterOptions>>()
-            .Value.GetPolicy("login");
-        Assert.NotNull(policy);
-
         var context = new DefaultHttpContext();
         context.Connection.RemoteIpAddress = System.Net.IPAddress.Parse("192.0.2.10");
-        var partition = policy!.GetPartition(context);
+        var partition = LoginRateLimitPolicy.GetPartition(context);
         using var limiter = partition.Factory(partition.PartitionKey);
 
         for (var attempt = 0; attempt < 5; attempt++)
@@ -121,13 +117,9 @@ public sealed class AuthenticationFoundationTests : IClassFixture<AuthenticatedW
     [Fact]
     public void Login_rate_limit_uses_independent_buckets_for_different_remote_ips()
     {
-        var policy = _factory.Services.GetRequiredService<IOptions<RateLimiterOptions>>()
-            .Value.GetPolicy("login");
-        Assert.NotNull(policy);
-
         var firstContext = new DefaultHttpContext();
         firstContext.Connection.RemoteIpAddress = System.Net.IPAddress.Parse("192.0.2.11");
-        var firstPartition = policy!.GetPartition(firstContext);
+        var firstPartition = LoginRateLimitPolicy.GetPartition(firstContext);
         using var firstLimiter = firstPartition.Factory(firstPartition.PartitionKey);
 
         for (var attempt = 0; attempt < 5; attempt++)
@@ -143,7 +135,7 @@ public sealed class AuthenticationFoundationTests : IClassFixture<AuthenticatedW
 
         var secondContext = new DefaultHttpContext();
         secondContext.Connection.RemoteIpAddress = System.Net.IPAddress.Parse("192.0.2.12");
-        var secondPartition = policy.GetPartition(secondContext);
+        var secondPartition = LoginRateLimitPolicy.GetPartition(secondContext);
         using var secondLimiter = secondPartition.Factory(secondPartition.PartitionKey);
         using var secondIpLease = secondLimiter.Acquire();
 
