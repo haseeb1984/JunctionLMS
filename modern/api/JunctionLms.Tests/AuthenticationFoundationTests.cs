@@ -1,5 +1,6 @@
 using JunctionLms.Api.Modules;
 using JunctionLms.Api.Tenancy;
+using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Antiforgery;
