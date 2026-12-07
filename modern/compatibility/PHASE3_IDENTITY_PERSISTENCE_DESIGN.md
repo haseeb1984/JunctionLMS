@@ -30,7 +30,7 @@ Use ASP.NET Core Identity's standard user and role abstractions rather than cust
 
 Retain the existing host-only HttpOnly Secure cookie, SameSite=Lax policy, 8-hour sliding lifetime, API 401/403 behavior, and antiforgery header/cookie arrangement. Do not weaken Secure cookies to support plain HTTP. Development must use HTTPS or a separately isolated test host.
 
-Authentication endpoints must be explicitly rate-limited. Login, logout, password-reset initiation, reset completion, email confirmation, and MFA endpoints must have integration tests for CSRF, throttling, generic error behavior, and audit events. Login-CSRF must be addressed explicitly because unauthenticated login requests are not covered by the current authenticated-unsafe-request antiforgery validation.
+Authentication endpoints must be explicitly rate-limited. The API currently registers an opt-in `login` fixed-window policy (five requests per effective remote IP per 15 minutes, no queue, 429 with `Retry-After`); a future login route must explicitly attach `.RequireRateLimiting("login")`. The policy is not protecting a live endpoint yet because no login route exists. Policy threshold and IP-partition tests have been added but remain CI-unverified. Login, logout, password-reset initiation, reset completion, email confirmation, and MFA endpoints must have integration tests for CSRF, throttling, generic error behavior, and audit events. Login-CSRF must be addressed explicitly because unauthenticated login requests are not covered by the current authenticated-unsafe-request antiforgery validation.
 
 Do not put access tokens, reset tokens, password material, or session identifiers in URLs, logs, analytics, or client-side persistent storage.
 
