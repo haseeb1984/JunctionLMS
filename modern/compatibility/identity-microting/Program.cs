@@ -162,6 +162,25 @@ try
         "A password-reset token was reusable after a successful reset.");
     Console.WriteLine("PASS: password-reset token changes credentials and cannot be replayed.");
 
+    var invalidConfirmationResult = await users.ConfirmEmailAsync(user, "not-a-valid-confirmation-token");
+    Ensure(!invalidConfirmationResult.Succeeded &&
+           invalidConfirmationResult.Errors.Any(error => error.Code == "InvalidToken"),
+        "Identity accepted an invalid email-confirmation token.");
+    Ensure(!user.EmailConfirmed,
+        "An invalid email-confirmation token changed the email-confirmed state.");
+    var confirmationToken = await users.GenerateEmailConfirmationTokenAsync(user);
+    Ensure(!string.IsNullOrWhiteSpace(confirmationToken),
+        "Identity did not generate an email-confirmation token.");
+    var confirmationResult = await users.ConfirmEmailAsync(user, confirmationToken);
+    Ensure(confirmationResult.Succeeded,
+        "Identity rejected a valid email-confirmation token.");
+    Ensure(user.EmailConfirmed,
+        "A successful email-confirmation operation did not persist the confirmed state.");
+    var confirmedUser = await users.FindByIdAsync(user.Id);
+    Ensure(confirmedUser is not null && confirmedUser.EmailConfirmed,
+        "Email-confirmed state was not persisted in the Identity store.");
+    Console.WriteLine("PASS: email-confirmation token rejects invalid input and persists confirmed email state.");
+
     var oldStamp = user.SecurityStamp;
     var stampResult = await users.UpdateSecurityStampAsync(user);
     Ensure(stampResult.Succeeded, "Security stamp update failed.");
