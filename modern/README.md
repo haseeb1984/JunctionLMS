@@ -114,6 +114,7 @@ This is a foundation scaffold, **not a complete LMS**.
 
 ### Implemented and covered by CI
 - ASP.NET Core cookie-authentication pipeline with secure host-only HttpOnly cookies, 401/403 API responses, fallback authorization, and antiforgery validation for authenticated unsafe requests.
+- Pre-authentication CSRF foundation: anonymous `GET /security/pre-auth/antiforgery-token` issues a no-store request token; future anonymous unsafe endpoints (especially login) must carry `RequirePreAuthenticationAntiforgeryAttribute` and validate the `X-CSRF-TOKEN` header with the antiforgery cookie. Missing tokens fail with 400. No login/logout endpoints exist yet, and post-login token rotation remains a required account-flow control.
 - Tenant-resolution middleware that requires an authenticated, unambiguous user identity and tenant claim, then checks membership through an authoritative store.
 - Module-entitlement middleware that checks platform-controlled tenant/module allocations.
 - Production HTTPS redirection, HSTS outside Development, and fail-closed forwarded-header handling that trusts no reverse proxy until its IP is explicitly configured; 37 API tests cover redirect, HSTS, trusted-proxy configuration, and security middleware.
