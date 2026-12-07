@@ -4,7 +4,7 @@
 - Branch: `work/legacy-mysql-local-setup`
 - Review scope: API authentication/antiforgery/tenant/module middleware foundation only
 - Evidence commit reviewed: current branch implementation as of 2026-12-07
-- CI baseline: modern workflow run #313, commit `140b25d6c8cc537c417b1a724ed61e9bd5cf39c8` (all four jobs PASS)
+- CI evidence: modern workflow run #335, commit `501f7bcc9dfb4b21120f9d18230c1a67fb4832a5` (all four jobs PASS; 33 API tests PASS; isolated Identity/Microting prototype PASS)
 - Status: PARTIAL REVIEW — no production authentication or tenant persistence is approved
 
 ## 1. Files inspected
@@ -52,8 +52,10 @@ This is a focused review of the security foundation, not a complete source-code 
 
 ### F-04 — Endpoint metadata composition must be enforced by conventions/tests
 - Severity: HIGH when tenant/module endpoints are added.
-- Current state: tenant resolution runs only for `RequireTenantAttribute`; module checks run for `RequireModuleAttribute` and deny if no tenant context exists.
-- Required action: every tenant-owned module endpoint must carry both requirements. Add endpoint-convention or architecture tests that fail if a module-protected endpoint is missing tenant metadata, and verify every tenant-owned route has both server-side checks.
+- Initial gap: tenant resolution runs only for `RequireTenantAttribute`; module checks run for `RequireModuleAttribute`. A module route without the tenant marker could rely on an ambient tenant context if one were populated by future middleware.
+- Mitigation implemented: `TenantModuleEntitlementMiddleware` now requires both `RequireTenantAttribute` and a resolved tenant context before querying the entitlement store. A module route missing the tenant marker returns 403 and never reaches the endpoint or entitlement store.
+- Regression coverage: added `Module_endpoint_fails_closed_when_tenant_metadata_is_missing`; normal module test endpoints explicitly carry both markers. Modern workflow #335 passed all 33 API tests.
+- Remaining action: when real tenant/module route groups are introduced, add route-inventory/architecture tests to ensure every tenant-owned route declares both requirements; the middleware guard is not a substitute for reviewing future endpoint mappings.
 
 ### F-05 — Fail-closed store outages need operational observability
 - Severity: MEDIUM before production persistence.
@@ -71,7 +73,8 @@ This is a focused review of the security foundation, not a complete source-code 
 - [x] CI #313 technical baseline recorded.
 - [ ] Pre-authentication CSRF design and tests completed before login endpoints.
 - [ ] HTTPS/HSTS/trusted-proxy deployment design tested for all supported hosting profiles.
-- [ ] Endpoint metadata architecture tests added before tenant/module feature routes.
+- [x] Module middleware rejects `RequireModule` endpoints missing `RequireTenant`; regression test passed in CI #335.
+- [ ] Route-inventory architecture tests added before tenant/module feature routes.
 - [ ] Structured operational telemetry for authority-store outages implemented.
 - [ ] Complete security review and owner sign-off.
 
