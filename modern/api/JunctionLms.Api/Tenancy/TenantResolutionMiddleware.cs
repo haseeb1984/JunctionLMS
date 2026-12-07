@@ -35,10 +35,6 @@ internal sealed class TenantResolutionMiddleware(RequestDelegate next, ILogger<T
         {
             logger?.LogWarning(new EventId(2102, "InvalidTenantClaim"),
                 "Tenant-scoped request rejected because the tenant claim is missing, invalid, or ambiguous.");
-            logger?.LogWarning(new EventId(2103, "InvalidUserIdentityClaim"),
-                "Tenant-scoped request rejected because the stable user identity is missing or ambiguous.");
-            logger?.LogWarning(new EventId(2104, "TenantMembershipDenied"),
-                "Tenant-scoped request rejected because active membership was not confirmed.");
             httpContext.Response.StatusCode = StatusCodes.Status403Forbidden;
             return;
         }
@@ -53,6 +49,8 @@ internal sealed class TenantResolutionMiddleware(RequestDelegate next, ILogger<T
             .ToArray();
         if (userIdentifiers.Length != 1 || string.IsNullOrWhiteSpace(userIdentifiers[0]))
         {
+            logger?.LogWarning(new EventId(2103, "InvalidUserIdentityClaim"),
+                "Tenant-scoped request rejected because the stable user identity is missing or ambiguous.");
             httpContext.Response.StatusCode = StatusCodes.Status403Forbidden;
             return;
         }
@@ -81,6 +79,8 @@ internal sealed class TenantResolutionMiddleware(RequestDelegate next, ILogger<T
 
         if (!isActiveMember)
         {
+            logger?.LogWarning(new EventId(2104, "TenantMembershipDenied"),
+                "Tenant-scoped request rejected because active membership was not confirmed.");
             httpContext.Response.StatusCode = StatusCodes.Status403Forbidden;
             return;
         }
