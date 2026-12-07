@@ -3,8 +3,8 @@
 - Date: 2026-12-07
 - Branch: `work/legacy-mysql-local-setup`
 - Review scope: API authentication/antiforgery/tenant/module middleware foundation only
-- Evidence commit reviewed: current branch implementation as of 2026-12-07
-- CI evidence: modern workflow run #335, commit `501f7bcc9dfb4b21120f9d18230c1a67fb4832a5` (all four jobs PASS; 33 API tests PASS; isolated Identity/Microting prototype PASS)
+- Evidence commit reviewed: `f58db1c6934c4f71c86b83749afbfaf5a02753ae` for structured telemetry implementation; latest verification run recorded below
+- CI baseline: modern workflow run #381, commit `f58db1c6934c4f71c86b83749afbfaf5a02753ae` (all four jobs PASS; 37 API tests PASS; isolated Identity/Microting prototype PASS)
 - Status: PARTIAL REVIEW — no production authentication or tenant persistence is approved
 
 ## 1. Files inspected
@@ -30,7 +30,7 @@ This is a focused review of the security foundation, not a complete source-code 
 6. Tenant membership is checked by the server-side `ITenantMembershipStore` before the request tenant context is resolved. The client-supplied `X-Tenant-ID` header is not used as authority.
 7. Module entitlements are checked after authorization against a separate platform-controlled store. A module endpoint without a resolved tenant returns 403.
 8. Tenant context cannot be changed to a different tenant once resolved during the request.
-9. Default membership and module-entitlement stores deny access. Store exceptions do not permit the protected endpoint to proceed; tests in CI #313 cover fail-closed behavior and cancellation propagation.
+9. Default membership and module-entitlement stores deny access. Store exceptions do not permit the protected endpoint to proceed; tests in CI #381 cover fail-closed behavior and cancellation propagation.
 10. Middleware ordering in `Program.cs` is authentication → antiforgery → tenant resolution → authorization → module entitlement enforcement.
 
 ## 3. Findings and required follow-up
@@ -56,7 +56,7 @@ This is a focused review of the security foundation, not a complete source-code 
 - Severity: HIGH when tenant/module endpoints are added.
 - Initial gap: tenant resolution runs only for `RequireTenantAttribute`; module checks run for `RequireModuleAttribute`. A module route without the tenant marker could rely on an ambient tenant context if one were populated by future middleware.
 - Mitigation implemented: `TenantModuleEntitlementMiddleware` now requires both `RequireTenantAttribute` and a resolved tenant context before querying the entitlement store. A module route missing the tenant marker returns 403 and never reaches the endpoint or entitlement store.
-- Regression coverage: added `Module_endpoint_fails_closed_when_tenant_metadata_is_missing`; normal module test endpoints explicitly carry both markers. Modern workflow #335 passed all 33 API tests.
+- Regression coverage: added `Module_endpoint_fails_closed_when_tenant_metadata_is_missing`; normal module test endpoints explicitly carry both markers. Modern workflow #381 passed all 37 API tests.
 - Remaining action: when real tenant/module route groups are introduced, add route-inventory/architecture tests to ensure every tenant-owned route declares both requirements; the middleware guard is not a substitute for reviewing future endpoint mappings.
 
 ### F-05 — Fail-closed store outages need operational observability
