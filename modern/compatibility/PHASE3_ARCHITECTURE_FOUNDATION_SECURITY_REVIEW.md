@@ -78,7 +78,8 @@ This is a focused review of the security foundation, not a complete source-code 
 
 ### F-06 — Authentication endpoint protections remain design requirements only
 - Severity: RELEASE BLOCKER before account lifecycle endpoints.
-- Required action: apply explicit rate limits and audit events to login, logout, reset, confirmation and MFA routes; use generic authentication failure responses; test enumeration resistance, account disablement/session invalidation, security-stamp validation, cancellation and credential/token redaction. Do not expose reset tokens or session material in URLs, logs or browser persistent storage.
+- Implemented foundation (not yet active on a route): `Program.cs` registers the named `login` fixed-window policy at five requests per effective remote IP per 15 minutes, with no queue, HTTP 429 rejection and `Retry-After`. It is deliberately opt-in: a future login endpoint must attach `.RequireRateLimiting("login")`. The key uses `Connection.RemoteIpAddress` after trusted forwarded-header processing; untrusted client-supplied forwarded headers are not used. Tests cover policy registration, the five-request threshold, retry metadata, and independent IP partitions. These tests were added after CI #414 and are not yet CI-verified.
+- Remaining action: attach the policy to the actual login endpoint when implemented; add bounded-resource/abuse review and HTTP-pipeline integration coverage. Apply explicit rate limits and audit events to logout, reset, confirmation and MFA routes; use generic authentication failure responses; test enumeration resistance, account disablement/session invalidation, security-stamp validation, cancellation and credential/token redaction. Do not expose reset tokens or session material in URLs, logs or browser persistent storage.
 
 ## 4. Exit criteria for this review slice
 
@@ -93,6 +94,7 @@ This is a focused review of the security foundation, not a complete source-code 
 - [x] Structured, secret-minimizing authority-store failure telemetry and regression tests implemented.
 - [ ] Production log sink, retention, alert thresholds and on-call routing configured and exercised.
 - [ ] Complete security review and owner sign-off.
+- [ ] CI-verify the opt-in login rate-limit policy and its threshold/IP-partition tests; attach it to the login route when that endpoint is introduced.
 
 ## 5. Phase 3 guardrails
 
