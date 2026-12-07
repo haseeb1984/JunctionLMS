@@ -26,8 +26,6 @@ internal sealed class TenantModuleEntitlementMiddleware(RequestDelegate next, IL
         {
             logger?.LogWarning(new EventId(3101, "TenantContextRequiredForModule"),
                 "Module-protected request rejected because tenant metadata or a resolved tenant context is missing.");
-            logger?.LogWarning(new EventId(3102, "TenantModuleNotEnabled"),
-                "Module-protected request rejected because the module entitlement is not enabled.");
             httpContext.Response.StatusCode = StatusCodes.Status403Forbidden;
             return;
         }
@@ -54,6 +52,8 @@ internal sealed class TenantModuleEntitlementMiddleware(RequestDelegate next, IL
 
         if (!enabled)
         {
+            logger?.LogWarning(new EventId(3102, "TenantModuleNotEnabled"),
+                "Module-protected request rejected because the module entitlement is not enabled.");
             httpContext.Response.StatusCode = StatusCodes.Status403Forbidden;
             return;
         }
