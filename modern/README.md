@@ -134,10 +134,10 @@ This is a foundation scaffold, **not a complete LMS**.
 No production database or storage account is accessed. Secure deny-all defaults must not be replaced with permissive placeholders. CI results are recorded against their exact commits; a failed or unavailable workflow is not treated as a pass.
 
 ### Latest Phase 3 verification — 2026-12-07
-- Modern CI run #381 on commit `f58db1c6934c4f71c86b83749afbfaf5a02753ae`: all four jobs PASS (API build, React/TypeScript build, 37 API authentication/tenancy/security tests, and MySQL 8.4 / EF Core 10 compatibility including Microting and Identity migration recovery).
+- Modern CI run #381 on commit `f58db1c6934c4f71c86b83749afbfaf5a02753ae`: all four jobs PASS (API build, React/TypeScript build, 41 API authentication/tenancy/security tests, and MySQL 8.4 / EF Core 10 compatibility including Microting and Identity migration recovery).
 - The isolated Identity migration Down and Up assertions both PASS; this is disposable-database evidence only and is not production migration authorization.
 - The earlier runner-allocation blocker is resolved for run #313, but its historical evidence file is retained. The latest successful run must not be interpreted as legal clearance or final operational risk acceptance.
-- Focused API security-foundation review is recorded in `compatibility/PHASE3_ARCHITECTURE_FOUNDATION_SECURITY_REVIEW.md`; HTTPS/HSTS/trusted-proxy code-level hardening and module/tenant metadata enforcement are implemented and CI-tested. Remaining gates include pre-auth login-CSRF design, live deployment TLS/proxy verification, route-inventory architecture tests, production log sink/alert configuration, and final security sign-off.
+- Focused API security-foundation review is recorded in `compatibility/PHASE3_ARCHITECTURE_FOUNDATION_SECURITY_REVIEW.md`; HTTPS/HSTS/trusted-proxy code-level hardening and module/tenant metadata enforcement are implemented and CI-tested. Remaining gates include pre-auth login-CSRF design, live deployment TLS/proxy verification, route-inventory architecture tests, production log sink/alert configuration, end-to-end account-flow CSRF/rate-limit tests, and final security sign-off.
 - Phase 3 remains IN PROGRESS. Phase 4 remains gated pending the outstanding Path B legal/operational controls, architecture-foundation exit review, and explicit owner sign-off.
 
 ## Engineering guardrails
