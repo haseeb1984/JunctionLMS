@@ -145,6 +145,23 @@ try
     Ensure(emailIndex.IsUnique, "Normalized email index is not unique in the EF model.");
     Console.WriteLine("PASS: database unique index rejects duplicate normalized email inserts.");
 
+    const string resetPassword = "Junction-Reset-Password-2026!";
+    var resetToken = await users.GeneratePasswordResetTokenAsync(user);
+    Ensure(!string.IsNullOrWhiteSpace(resetToken),
+        "Identity did not generate a password-reset token.");
+    var resetResult = await users.ResetPasswordAsync(user, resetToken, resetPassword);
+    Ensure(resetResult.Succeeded, "Identity rejected a valid password-reset token.");
+    Ensure(!await users.CheckPasswordAsync(user, password),
+        "The previous password remained valid after password reset.");
+    Ensure(await users.CheckPasswordAsync(user, resetPassword),
+        "The replacement password was not accepted after password reset.");
+    var replayResult = await users.ResetPasswordAsync(
+        user, resetToken, "Junction-Replay-Password-2026!");
+    Ensure(!replayResult.Succeeded &&
+           replayResult.Errors.Any(error => error.Code == "InvalidToken"),
+        "A password-reset token was reusable after a successful reset.");
+    Console.WriteLine("PASS: password-reset token changes credentials and cannot be replayed.");
+
     var oldStamp = user.SecurityStamp;
     var stampResult = await users.UpdateSecurityStampAsync(user);
     Ensure(stampResult.Succeeded, "Security stamp update failed.");
