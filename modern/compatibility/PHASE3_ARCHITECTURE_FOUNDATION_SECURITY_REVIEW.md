@@ -3,8 +3,8 @@
 - Date: 2026-12-07
 - Branch: `work/legacy-mysql-local-setup`
 - Review scope: API authentication/antiforgery/tenant/module middleware foundation only
-- Evidence commits: `962a584a7421f8b55af2e2c616e6203d2f105365` (pre-auth CSRF) and `f58db1c6934c4f71c86b83749afbfaf5a02753ae` (structured telemetry)
-- Latest CI verification: modern workflow run #414, commit `962a584a7421f8b55af2e2c616e6203d2f105365` (all four jobs PASS; 42 API tests PASS; isolated Identity/Microting prototype PASS)
+- Evidence commits: `962a584a7421f8b55af2e2c616e6203d2f105365` (pre-auth CSRF), `f58db1c6934c4f71c86b83749afbfaf5a02753ae` (structured telemetry), and `d17cba727693f3b31cf4487e812ac14e47683ef1` (rate-limit test API correction)
+- Latest CI verification: modern workflow run #47906355066, commit `d17cba727693f3b31cf4487e812ac14e47683ef1` (all four jobs PASS; 45 API tests PASS; isolated Identity/Microting prototype PASS)
 - Status: PARTIAL REVIEW — no production authentication or tenant persistence is approved
 
 ## 1. Files inspected
@@ -78,7 +78,7 @@ This is a focused review of the security foundation, not a complete source-code 
 
 ### F-06 — Authentication endpoint protections remain design requirements only
 - Severity: RELEASE BLOCKER before account lifecycle endpoints.
-- Implemented foundation (not yet active on a route): `Program.cs` registers the named `login` fixed-window policy at five requests per effective remote IP per 15 minutes, with no queue, HTTP 429 rejection and `Retry-After`. It is deliberately opt-in: a future login endpoint must attach `.RequireRateLimiting("login")`. The key uses `Connection.RemoteIpAddress` after trusted forwarded-header processing; untrusted client-supplied forwarded headers are not used. Tests cover policy registration, the five-request threshold, retry metadata, and independent IP partitions. These tests were added after CI #414 and are not yet CI-verified.
+- Implemented foundation (not yet active on a route): `Program.cs` registers the named `login` fixed-window policy at five requests per effective remote IP per 15 minutes, with no queue, HTTP 429 rejection and `Retry-After`. It is deliberately opt-in: a future login endpoint must attach `.RequireRateLimiting("login")`. The key uses `Connection.RemoteIpAddress` after trusted forwarded-header processing; untrusted client-supplied forwarded headers are not used. Tests cover policy registration, the five-request threshold, retry metadata, and independent IP partitions; all passed in CI #47906355066 (45 API tests total).
 - Remaining action: attach the policy to the actual login endpoint when implemented; add bounded-resource/abuse review and HTTP-pipeline integration coverage. Apply explicit rate limits and audit events to logout, reset, confirmation and MFA routes; use generic authentication failure responses; test enumeration resistance, account disablement/session invalidation, security-stamp validation, cancellation and credential/token redaction. Do not expose reset tokens or session material in URLs, logs or browser persistent storage.
 
 ## 4. Exit criteria for this review slice
@@ -94,7 +94,7 @@ This is a focused review of the security foundation, not a complete source-code 
 - [x] Structured, secret-minimizing authority-store failure telemetry and regression tests implemented.
 - [ ] Production log sink, retention, alert thresholds and on-call routing configured and exercised.
 - [ ] Complete security review and owner sign-off.
-- [ ] CI-verify the opt-in login rate-limit policy and its threshold/IP-partition tests; attach it to the login route when that endpoint is introduced.
+- [x] CI-verify the opt-in login rate-limit policy and its threshold/IP-partition tests (run #47906355066, 45 API tests PASS); attach it to the login route when that endpoint is introduced.
 
 ## 5. Phase 3 guardrails
 
