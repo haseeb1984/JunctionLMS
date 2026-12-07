@@ -234,6 +234,7 @@ public sealed class AuthenticationFoundationTests : IClassFixture<AuthenticatedW
         var cookiePair = setCookie.Split(';', 2)[0];
 
         var context = new DefaultHttpContext { RequestServices = _factory.Services };
+        context.Request.IsHttps = true;
         context.Request.Method = HttpMethods.Post;
         context.Request.Headers.Cookie = cookiePair;
         context.Request.Headers["X-CSRF-TOKEN"] = payload!.RequestToken;
