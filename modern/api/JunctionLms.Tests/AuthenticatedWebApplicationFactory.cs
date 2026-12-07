@@ -10,6 +10,9 @@ public sealed class AuthenticatedWebApplicationFactory : WebApplicationFactory<P
 {
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
+        builder.UseEnvironment("Production");
+        builder.UseSetting("https_port", "443");
+
         builder.ConfigureTestServices(services =>
         {
             services.AddAuthentication(options =>
