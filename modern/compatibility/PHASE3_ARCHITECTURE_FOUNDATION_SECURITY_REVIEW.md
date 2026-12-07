@@ -61,8 +61,18 @@ This is a focused review of the security foundation, not a complete source-code 
 
 ### F-05 — Fail-closed store outages need operational observability
 - Severity: MEDIUM before production persistence.
-- Current state: membership/entitlement exceptions stop execution (fail closed), but this focused review does not establish structured alerting, health diagnostics, or safe operator-facing outage telemetry.
-- Required action: add structured, secret-free logs/metrics and operational alerts for store failures. Do not expose tenant identifiers, claims, cookies, tokens or credential data in public error responses.
+- Mitigation implemented: tenant membership and module entitlement middleware now emit structured warning/error events with stable EventIds. Store failures are logged without exception messages, stack traces, tenant/user identifiers, module keys, claims, cookies or tokens; only the exception type is included. Client-request cancellation is rethrown without being misclassified as a backend outage. Store exceptions still stop the request.
+- Event catalog:
+  - 2101 `TenantAuthenticationRequired`
+  - 2102 `InvalidTenantClaim`
+  - 2103 `InvalidUserIdentityClaim`
+  - 2104 `TenantMembershipDenied`
+  - 2199 `TenantMembershipStoreFailure`
+  - 3101 `TenantContextRequiredForModule`
+  - 3102 `TenantModuleNotEnabled`
+  - 3199 `TenantModuleEntitlementStoreFailure`
+- Regression coverage: tenant membership and module entitlement outage tests assert that the respective store-failure EventIds are emitted while the protected endpoint is not executed.
+- Remaining action: production logging sinks/retention and alert rules are deployment-specific and not configured in this repository. Configure alerts on 2199 and 3199 with rate/window thresholds, route to the on-call owner, and verify alert delivery in each hosting profile. Avoid alerting on every 401/403; use aggregate rates for denial events.
 
 ### F-06 — Authentication endpoint protections remain design requirements only
 - Severity: RELEASE BLOCKER before account lifecycle endpoints.
@@ -78,7 +88,8 @@ This is a focused review of the security foundation, not a complete source-code 
 - [ ] Live TLS/proxy topology verified separately for each actual deployment.
 - [x] Module middleware rejects `RequireModule` endpoints missing `RequireTenant`; regression test passed in CI #335.
 - [ ] Route-inventory architecture tests added before tenant/module feature routes.
-- [ ] Structured operational telemetry for authority-store outages implemented.
+- [x] Structured, secret-minimizing authority-store failure telemetry and regression tests implemented.
+- [ ] Production log sink, retention, alert thresholds and on-call routing configured and exercised.
 - [ ] Complete security review and owner sign-off.
 
 ## 5. Phase 3 guardrails
