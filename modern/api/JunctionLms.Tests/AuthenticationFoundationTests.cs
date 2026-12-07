@@ -93,6 +93,63 @@ public sealed class AuthenticationFoundationTests : IClassFixture<AuthenticatedW
     }
 
     [Fact]
+    public void Login_rate_limit_allows_five_requests_and_rejects_the_sixth_for_same_ip()
+    {
+        var policy = _factory.Services.GetRequiredService<IOptions<RateLimiterOptions>>()
+            .Value.GetPolicy("login");
+        Assert.NotNull(policy);
+
+        var context = new DefaultHttpContext();
+        context.Connection.RemoteIpAddress = System.Net.IPAddress.Parse("192.0.2.10");
+        var partition = policy!.GetPartition(context);
+        using var limiter = partition.Factory(partition.PartitionKey);
+
+        for (var attempt = 0; attempt < 5; attempt++)
+        {
+            using var lease = limiter.Acquire();
+            Assert.True(lease.IsAcquired);
+        }
+
+        using var rejectedLease = limiter.Acquire();
+        Assert.False(rejectedLease.IsAcquired);
+        Assert.True(rejectedLease.TryGetMetadata(MetadataName.RetryAfter, out var retryAfter));
+        Assert.True(retryAfter > TimeSpan.Zero);
+        Assert.True(retryAfter <= TimeSpan.FromMinutes(15));
+    }
+
+    [Fact]
+    public void Login_rate_limit_uses_independent_buckets_for_different_remote_ips()
+    {
+        var policy = _factory.Services.GetRequiredService<IOptions<RateLimiterOptions>>()
+            .Value.GetPolicy("login");
+        Assert.NotNull(policy);
+
+        var firstContext = new DefaultHttpContext();
+        firstContext.Connection.RemoteIpAddress = System.Net.IPAddress.Parse("192.0.2.11");
+        var firstPartition = policy!.GetPartition(firstContext);
+        using var firstLimiter = firstPartition.Factory(firstPartition.PartitionKey);
+
+        for (var attempt = 0; attempt < 5; attempt++)
+        {
+            using var lease = firstLimiter.Acquire();
+            Assert.True(lease.IsAcquired);
+        }
+
+        using (var rejected = firstLimiter.Acquire())
+        {
+            Assert.False(rejected.IsAcquired);
+        }
+
+        var secondContext = new DefaultHttpContext();
+        secondContext.Connection.RemoteIpAddress = System.Net.IPAddress.Parse("192.0.2.12");
+        var secondPartition = policy.GetPartition(secondContext);
+        using var secondLimiter = secondPartition.Factory(secondPartition.PartitionKey);
+        using var secondIpLease = secondLimiter.Acquire();
+
+        Assert.True(secondIpLease.IsAcquired);
+    }
+
+    [Fact]
     public async Task Fallback_policy_requires_an_authenticated_user()
     {
         var provider = _factory.Services.GetRequiredService<IAuthorizationPolicyProvider>();
