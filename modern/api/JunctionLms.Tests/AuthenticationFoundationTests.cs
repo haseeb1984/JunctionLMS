@@ -76,7 +76,7 @@ public sealed class AuthenticationFoundationTests : IClassFixture<AuthenticatedW
         Assert.Equal(1, options.ForwardLimit);
         Assert.True(options.RequireHeaderSymmetry);
         Assert.Empty(options.KnownProxies);
-        Assert.Empty(options.KnownNetworks);
+        Assert.Empty(options.KnownIPNetworks);
     }
 
     [Fact]
