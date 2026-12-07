@@ -17,6 +17,7 @@
     </PackageReference>
   </ItemGroup>
   <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
     <ProjectReference Include="../JunctionLms.Api/JunctionLms.Api.csproj" />
   </ItemGroup>
 </Project>
