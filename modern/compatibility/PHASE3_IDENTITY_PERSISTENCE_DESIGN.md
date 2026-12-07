@@ -113,3 +113,18 @@ Exact successful verification:
 - MySQL 8.4 / EF Core 10 compatibility — PASS, including Microting provider evaluation, Identity design-time context, migration scaffolding/model snapshot verification, disposable Identity migration apply/rollback/re-apply, SignInManager generic-failure/lockout checks, dependency license-metadata gates, and Microting package signature verification.
 
 The generic-result assertion is at the Identity API/harness level. No HTTP login endpoint exists, so this is not evidence of a generic HTTP response body, end-to-end login CSRF, cookie issuance/session rotation, security-stamp session invalidation, account disablement, or a production authentication flow. Those remain separate implementation and release gates. The migration remains a CI review artifact, not an approved production migration. Legal/operational provider gates and explicit production integration approval remain open; Phase 3 remains IN PROGRESS.
+
+
+## 10. Password-reset token lifecycle verification — 2026-12-08
+
+The isolated ASP.NET Core Identity + Microting harness now exercises the password-reset token lifecycle against the guarded loopback MySQL database. It generates a reset token, successfully changes the password with that token, verifies the old password no longer works and the new password does, then replays the same token and asserts InvalidToken.
+
+Exact verification:
+- Commit: a07851f6a7a4d83af28a277a3854a0191f5edad3
+- Workflow run #47916270367: https://github.com/haseeb1984/JunctionLMS/actions/runs/47916270367
+- React/TypeScript build — PASS.
+- ASP.NET Core API build — PASS.
+- API authentication and tenancy tests — PASS.
+- MySQL 8.4 / EF Core 10 compatibility — PASS, including the isolated provider and Identity harness, migration design-time/scaffolding checks, migration apply/rollback/re-apply, SignInManager generic-failure/lockout, password-reset success/old-password rejection/new-password acceptance/token-replay rejection, dependency license-metadata checks and Microting package signature verification.
+
+This is Identity API behavior in a disposable harness, not an HTTP password-reset endpoint or production account lifecycle. Reset-token delivery, authorization and anti-enumeration behavior, HTTP rate limiting, audit events, session invalidation, production persistence and production migrations remain unimplemented/unverified. All provider legal/operational gates remain open; Phase 3 remains IN PROGRESS.
