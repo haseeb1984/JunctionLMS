@@ -42,14 +42,14 @@ public sealed class AuthenticationFoundationTests : IClassFixture<AuthenticatedW
     {
         using var client = _factory.CreateClient(new WebApplicationFactoryClientOptions
         {
-            BaseAddress = new Uri("http://localhost"),
+            BaseAddress = new Uri("http://junctionlms.test"),
             AllowAutoRedirect = false
         });
 
         using var response = await client.GetAsync("/health");
 
         Assert.Equal(System.Net.HttpStatusCode.TemporaryRedirect, response.StatusCode);
-        Assert.Equal("https://localhost:443/health", response.Headers.Location?.ToString());
+        Assert.Equal("https://junctionlms.test/health", response.Headers.Location?.ToString());
     }
 
     [Fact]
@@ -57,7 +57,7 @@ public sealed class AuthenticationFoundationTests : IClassFixture<AuthenticatedW
     {
         using var client = _factory.CreateClient(new WebApplicationFactoryClientOptions
         {
-            BaseAddress = new Uri("https://localhost")
+            BaseAddress = new Uri("https://junctionlms.test")
         });
 
         using var response = await client.GetAsync("/health");
