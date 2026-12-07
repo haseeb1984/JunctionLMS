@@ -1,0 +1,610 @@
+# Junction LMS — Audit Progress & Action-Level Coverage Matrix
+
+**As of:** 2026-10-25  
+**Branch:** `work/phase-1-discovery`  
+**Purpose:** A truthful coverage ledger; source-file review is not the same as action-level verification.
+
+## Progress percentage (estimate, not certification)
+
+Overall audit completion is currently estimated at **44%** using the explicit weighted model below. This is a project-management estimate, not a vulnerability score or proof of safety.
+
+| Workstream | Weight | Estimated completion | Weighted contribution |
+|---|---:|---:|---:|
+| Repository discovery, requirements and static source/schema review | 35% | 90% | 31.50% |
+| Action-by-action authorization, tenant, module and business-rule evidence | 35% | 35% | 12.25% |
+| Build, database execution, integration/security and recovery verification | 30% | 0% | 0% |
+| **Total** | **100%** |  | **43.75% (rounded to 44%)** |
+
+Current baseline: **44% complete; 56% remains**. This is a weighted planning estimate, not a vulnerability score or assurance claim. Keep this single baseline consistent until documented evidence changes. Runtime verification is 0% because no build, DB migration, app runtime, integration/security or restore test has been executed.
+
+## Focused high-risk Razor view review (2026-10-25)
+
+Added [Focused View Review — Authentication, Shared Layout and Data Grids](FOCUSED_VIEW_REVIEW_AUTH_LAYOUT_DATA_GRIDS.md). Read representative authentication, shared layout, documents/assignment, people, settings and financial grid views. Confirmed `Html.Raw` on stored tenant/school branding/footer, GET sign-out link, login/registration forms requiring server-side CSRF/policy verification, DataTables action/cell HTML string construction, financial export controls and file metadata links. This is a representative focused pass, **not** individual closure of all 380 Razor views or all corresponding action/view pairs.
+
+## Scope and coverage caveat
+
+Current tree snapshot has 1,865 blob entries (tree SHA `fc8c6f4c00745f785c2e6c623b958af0c461d61f`). Functional audit excludes `.vs/`, IDE state/cache, package binaries and generated output. The 1,212 extension-filtered source/config/markup candidates are only a broad candidate set that includes vendor assets and generated files; do not report that number as first-party files fully reviewed. A complete source audit still needs a path-level disposition list for first-party code and a specific route/action/download coverage matrix.
+
+## Owner scope clarification and latest source inventory
+
+The owner clarified: inspect **project source-code files only**; do not spend time on `.vs/`, IDE caches, package binaries, generated output, or indiscriminate third-party assets. Latest tree snapshot `3ccdffd580c43ce70f4fa7bc3acc1b3bb345adc8` contains 1,864 blobs, including 219 C# files, 65 legacy MVC controllers, 380 Razor views, 61 domain models and 61 EF mappings. The 821-file `SeekerGateway/Content/` subtree is mostly bundled static/vendor assets and is not equivalent to 821 first-party business-code files.
+
+Added [Modern Frontend & API Scaffold Review](FOCUSED_FULL_FILE_REVIEW_MODERN_FRONTEND_API_SCAFFOLD.md). The React UI is currently a hard-coded demo with local-only state and no API calls. The API `Program.cs` only maps `/` and `/health`; no real business endpoints, authentication scheme or persistence are visible there. Tenant/module middleware artifacts remain unverified and must not be represented as a complete security implementation.
+
+## Additional full-module batches reviewed
+
+- Email, Hostel, Library & Transport: 12 controllers; report `FULL_MODULE_REVIEW_EMAIL_HOSTEL_LIBRARY_TRANSPORT.md`.
+- Masters, Settings & Dashboard: 14 controllers; report `FULL_MODULE_REVIEW_MASTERS_SETTINGS_DASHBOARD.md`.
+
+Key confirmed source patterns: whole-table materialization in grids, direct `Find(id)`, full entity modification, caller-supplied parent IDs in child grids, unscoped settings/dashboard aggregates, and legacy magic role threshold. These are static concerns; exploitability/runtime behavior not tested.
+
+## Latest reviewed source batch — files and uploads
+
+Added static review of document/attachment/assignment upload flows, notification routes, student/guardian/user related grids, shared layout, bundles and DI setup. Report: `FOCUSED_FULL_FILE_REVIEW_DOCUMENTS_UPLOADS_LAYOUT_NOTIFICATIONS.md`. Major evidence-backed risks: upload helper source is only in a compiled DLL; hidden posted filenames are accepted; upload destinations use `~/Uploads`; sensitive grids lack visible tenant/owner filters; layout uses `Html.Raw` for stored school name/footer; sign-out is GET. No runtime validation performed.
+
+## Latest reviewed source batch
+
+Completed static full-file review of 12 files: `Env.cs`, `ModalDialogExtensions.cs`, `BaseRepository.cs`, `IBaseRepository.cs`, `RouteConfig.cs`, `WebApiConfig.cs`, `FilterConfig.cs`, `Startup.Auth.cs`, `Startup.cs`, `Global.asax.cs`, `BaseController.cs`, and `LayoutController.cs`. Findings recorded in `FOCUSED_FULL_FILE_REVIEW_STARTUP_AUTHORIZATION_HELPERS_REPOSITORY.md`. High-priority items include empty catch blocks around authorization, cache invalidation/tenant-awareness, fixed DES crypto, raw HTML/script construction, and raw SQL API boundary. Call-site/runtime exploitability remains unverified.
+
+## Owner clarification — audit/documentation only
+
+The owner has clarified that the current phase is **analysis and documentation only**. Do not implement application features or continue code changes until the owner explicitly authorizes the implementation phase. The objective is a complete, evidence-backed Markdown handoff so a future agent does not repeat discovery.
+
+During the previous turn, tenant-context and module-entitlement source files were added under `modern/api/JunctionLms.Api/Tenancy/` and `Modules/`, and `Program.cs` was changed. These changes were made prematurely relative to the clarified phase. Treat them as **unverified, unapproved implementation artifacts**, not owner-approved architecture and not evidence of working authentication, tenant isolation, or module allocation. Document their paths and limitations; do not extend them or silently present them as production-ready. No build or tests were run.
+
+## Definitions
+
+- **File pass complete:** source file was located/read and common patterns were reviewed. This does not mean every method is secured.
+- **Focused static review:** controller is covered in a focused action-level document or direct source trace, but may still have actions with incomplete route/auth/tenant/business-rule evidence.
+- **Action-level closed:** not assigned to any controller yet. It requires every route/action to have actor, verb, inherited/global auth, tenant predicate, module entitlement, resource ownership, DTO allowlist, side effects, failure behavior and tests recorded.
+- **Runtime verified:** not assigned. Requires safe environment, actual build/migration/runtime/test evidence.
+
+## MVC controller file inventory
+
+**Controller source files discovered:** 65. No separate legacy file named `*ApiController.cs` was found under the legacy Controllers tree; Web API route configuration still exists, so confirm API controller types and non-Controller endpoint surfaces from the full project tree before declaring endpoint inventory complete.
+
+| Controller source file | File pass | Focused static review | Action-level status |
+|---|---|---|---|
+| `SeekerGateway/Controllers/Accounting/ExpenseController.cs` | Complete | Partial / documented | Open — route/action evidence and tests pending |
+| `SeekerGateway/Controllers/Accounting/FeesHeadController.cs` | Complete | Partial / documented | Open — route/action evidence and tests pending |
+| `SeekerGateway/Controllers/Accounting/IncomeController.cs` | Complete | Partial / documented | Open — route/action evidence and tests pending |
+| `SeekerGateway/Controllers/Accounting/InvoiceController.cs` | Complete | Partial / documented | Open — route/action evidence and tests pending |
+| `SeekerGateway/Controllers/Accounting/LedgerHeadController.cs` | Complete | Partial / documented | Open — route/action evidence and tests pending |
+| `SeekerGateway/Controllers/Accounting/SalaryPaymentController.cs` | Complete | Partial / documented | Open — route/action evidence and tests pending |
+| `SeekerGateway/Controllers/Announcement/EventController.cs` | Complete | Partial / documented | Open — route/action evidence and tests pending |
+| `SeekerGateway/Controllers/Announcement/HolidayController.cs` | Complete | Partial / documented | Open — route/action evidence and tests pending |
+| `SeekerGateway/Controllers/Announcement/NewsController.cs` | Complete | Partial / documented | Open — route/action evidence and tests pending |
+| `SeekerGateway/Controllers/Announcement/NoticeController.cs` | Complete | Partial / documented | Open — route/action evidence and tests pending |
+| `SeekerGateway/Controllers/Attendance/StudentAttendanceController.cs` | Complete | Pattern pass only | Open — route/action evidence and tests pending |
+| `SeekerGateway/Controllers/Attendance/UserAttendanceController.cs` | Complete | Pattern pass only | Open — route/action evidence and tests pending |
+| `SeekerGateway/Controllers/BaseIdentity/AccountController.cs` | Complete | Partial / documented | Open — route/action evidence and tests pending |
+| `SeekerGateway/Controllers/BaseIdentity/BaseController.cs` | Complete | Partial / documented | Open — route/action evidence and tests pending |
+| `SeekerGateway/Controllers/BaseIdentity/LayoutController.cs` | Complete | Pattern pass only | Open — route/action evidence and tests pending |
+| `SeekerGateway/Controllers/BaseIdentity/MenuController.cs` | Complete | Pattern pass only | Open — route/action evidence and tests pending |
+| `SeekerGateway/Controllers/BaseIdentity/MenuPermissionController.cs` | Complete | Partial / documented | Open — route/action evidence and tests pending |
+| `SeekerGateway/Controllers/BaseIdentity/RoleController.cs` | Complete | Partial / documented | Open — route/action evidence and tests pending |
+| `SeekerGateway/Controllers/BaseIdentity/RoleUserController.cs` | Complete | Partial / documented | Open — route/action evidence and tests pending |
+| `SeekerGateway/Controllers/Class/AssignmentController.cs` | Complete | Partial / documented | Open — route/action evidence and tests pending |
+| `SeekerGateway/Controllers/Class/ClassRoutineController.cs` | Complete | Pattern pass only | Open — route/action evidence and tests pending |
+| `SeekerGateway/Controllers/Class/ClassesController.cs` | Complete | Pattern pass only | Open — route/action evidence and tests pending |
+| `SeekerGateway/Controllers/Class/SectionController.cs` | Complete | Pattern pass only | Open — route/action evidence and tests pending |
+| `SeekerGateway/Controllers/Class/SubjectController.cs` | Complete | Pattern pass only | Open — route/action evidence and tests pending |
+| `SeekerGateway/Controllers/Class/SyllabusController.cs` | Complete | Pattern pass only | Open — route/action evidence and tests pending |
+| `SeekerGateway/Controllers/Dashboard/HomeController.cs` | Complete | Pattern pass only | Open — route/action evidence and tests pending |
+| `SeekerGateway/Controllers/Email/EmailAttachmentController.cs` | Complete | Partial / documented | Open — route/action evidence and tests pending |
+| `SeekerGateway/Controllers/Email/EmailMemberController.cs` | Complete | Partial / documented | Open — route/action evidence and tests pending |
+| `SeekerGateway/Controllers/Email/EmailMessageController.cs` | Complete | Partial / documented | Open — route/action evidence and tests pending |
+| `SeekerGateway/Controllers/Exam/CertificateTypeController.cs` | Complete | Pattern pass only | Open — route/action evidence and tests pending |
+| `SeekerGateway/Controllers/Exam/ExamAttendanceController.cs` | Complete | Pattern pass only | Open — route/action evidence and tests pending |
+| `SeekerGateway/Controllers/Exam/ExamMarkController.cs` | Complete | Pattern pass only | Open — route/action evidence and tests pending |
+| `SeekerGateway/Controllers/Exam/ExamScheduleController.cs` | Complete | Pattern pass only | Open — route/action evidence and tests pending |
+| `SeekerGateway/Controllers/Exam/ExamSuggestionController.cs` | Complete | Pattern pass only | Open — route/action evidence and tests pending |
+| `SeekerGateway/Controllers/Exam/ExamTermController.cs` | Complete | Pattern pass only | Open — route/action evidence and tests pending |
+| `SeekerGateway/Controllers/Exam/PromotionController.cs` | Complete | Pattern pass only | Open — route/action evidence and tests pending |
+| `SeekerGateway/Controllers/FileManager/MyDocumentController.cs` | Complete | Partial / documented | Open — route/action evidence and tests pending |
+| `SeekerGateway/Controllers/Hostel/HostelController.cs` | Complete | Partial / documented | Open — route/action evidence and tests pending |
+| `SeekerGateway/Controllers/Hostel/HostelMemberController.cs` | Complete | Partial / documented | Open — route/action evidence and tests pending |
+| `SeekerGateway/Controllers/Hostel/HostelRoomController.cs` | Complete | Partial / documented | Open — route/action evidence and tests pending |
+| `SeekerGateway/Controllers/Hostel/HostelTypeController.cs` | Complete | Partial / documented | Open — route/action evidence and tests pending |
+| `SeekerGateway/Controllers/Library/LibraryBookController.cs` | Complete | Partial / documented | Open — route/action evidence and tests pending |
+| `SeekerGateway/Controllers/Library/LibraryIssueAndReturnController.cs` | Complete | Partial / documented | Open — route/action evidence and tests pending |
+| `SeekerGateway/Controllers/Library/LibraryMemberController.cs` | Complete | Partial / documented | Open — route/action evidence and tests pending |
+| `SeekerGateway/Controllers/Masters/DesignationController.cs` | Complete | Pattern pass only | Open — route/action evidence and tests pending |
+| `SeekerGateway/Controllers/Masters/ExamGradeController.cs` | Complete | Pattern pass only | Open — route/action evidence and tests pending |
+| `SeekerGateway/Controllers/Masters/GenderController.cs` | Complete | Pattern pass only | Open — route/action evidence and tests pending |
+| `SeekerGateway/Controllers/Masters/GuardianRelationController.cs` | Complete | Pattern pass only | Open — route/action evidence and tests pending |
+| `SeekerGateway/Controllers/Masters/LanguageController.cs` | Complete | Pattern pass only | Open — route/action evidence and tests pending |
+| `SeekerGateway/Controllers/Masters/MDayController.cs` | Complete | Pattern pass only | Open — route/action evidence and tests pending |
+| `SeekerGateway/Controllers/Masters/PaymentMethodController.cs` | Complete | Pattern pass only | Open — route/action evidence and tests pending |
+| `SeekerGateway/Controllers/Masters/SalaryGradeController.cs` | Complete | Pattern pass only | Open — route/action evidence and tests pending |
+| `SeekerGateway/Controllers/Masters/SalaryTypeController.cs` | Complete | Pattern pass only | Open — route/action evidence and tests pending |
+| `SeekerGateway/Controllers/Masters/SessionYearController.cs` | Complete | Pattern pass only | Open — route/action evidence and tests pending |
+| `SeekerGateway/Controllers/Masters/SubjectTypeController.cs` | Complete | Pattern pass only | Open — route/action evidence and tests pending |
+| `SeekerGateway/Controllers/Notification/NotificationController.cs` | Complete | Partial / documented | Open — route/action evidence and tests pending |
+| `SeekerGateway/Controllers/Setting/AppSettingController.cs` | Complete | Partial / documented | Open — route/action evidence and tests pending |
+| `SeekerGateway/Controllers/Setting/SettingController.cs` | Complete | Partial / documented | Open — route/action evidence and tests pending |
+| `SeekerGateway/Controllers/Transport/TransportMemberController.cs` | Complete | Partial / documented | Open — route/action evidence and tests pending |
+| `SeekerGateway/Controllers/Transport/TransportRouteController.cs` | Complete | Partial / documented | Open — route/action evidence and tests pending |
+| `SeekerGateway/Controllers/Transport/TransportVehicleController.cs` | Complete | Partial / documented | Open — route/action evidence and tests pending |
+| `SeekerGateway/Controllers/Users/GuardianController.cs` | Complete | Partial / documented | Open — route/action evidence and tests pending |
+| `SeekerGateway/Controllers/Users/StudentController.cs` | Complete | Partial / documented | Open — route/action evidence and tests pending |
+| `SeekerGateway/Controllers/Users/UserController.cs` | Complete | Partial / documented | Open — route/action evidence and tests pending |
+| `SeekerGateway/Controllers/Users/VisitorController.cs` | Complete | Partial / documented | Open — route/action evidence and tests pending |
+
+## Cross-cutting areas
+
+| Area | Static status | Remaining evidence |
+|---|---|---|
+| Legacy SQL vs EF6 schema | Static text comparison completed for documented dimensions | Disposable SQL Server migration/catalog check; unsupported/less-common type/default/index semantics |
+| MVC authorization pipeline | Focused source trace documented | Runtime route table, inherited attributes, direct URL/verb tests, fail-closed exception tests |
+| Web API | Route registration inspected | Enumerate API controller classes/actions and effective auth policies |
+| Identity/password/session | High-risk source findings documented | Safe login/recovery/role/session/CSRF tests and all credential call-site tracing |
+| Tenant isolation | Legacy schema/controller evidence indicates no standard tenant key/predicate | Modern architecture proof and cross-tenant negative tests for every resource and async path |
+| Module entitlement | Product requirement documented | Server-side policy implementation and disabled-module negative tests across APIs/jobs/files/exports |
+| Uploads/downloads | Shared external helper dependency identified | Helper guarantee review, file validation, storage ACL and unauthorized-download tests |
+| Finance/payroll | Focused static reviews documented | Transaction semantics, idempotency, reversal, concurrency and accounting invariant tests |
+| Build/runtime | Not run | Supported toolchain/dependency audit, clean build and runtime smoke tests |
+| Backup/restore | Runbook requirements documented | Actual backup and restore drill, file consistency and recovery measurements |
+
+## Exit criteria for 100% audit closure
+
+1. Inventory all MVC and Web API routes/actions including inherited/global filters and verbs; produce a machine-readable action matrix.
+2. For every action, record role/actor, module entitlement, trusted tenant context, object/relationship ownership, input DTO allowlist, sensitive output fields, side effects, fail-closed behavior and evidence.
+3. Review all model binding, repository/query methods, background tasks, exports, uploads/downloads and integrations—not only controller methods.
+4. Build in a clean supported environment; run migrations against a disposable DB and compare the live catalog with intended schema.
+5. Run risk-based automated tests for authentication, tenant isolation, module disabling, permissions, CSRF, over-posting, uploads, academic rules, finance idempotency/reversal, and concurrent updates.
+6. Execute and record backup/restore drill, deployment configuration review, secret scan/history response, and dependency/license review.
+7. Keep all results tied to commit SHA, command, environment and pass/fail output. No checklist item is closed by assumption.
+
+## Safety / boundaries
+
+- No production DB access/writes, production deployment or merge to `main`.
+- Legacy SQL sample inserts are dummy data and are not a migration source.
+- Static source patterns do not alone establish exploitability or absence of protections elsewhere.
+
+
+## Latest continuation update (2026-10-25)
+
+A separate [Focused Action Inventory — High-Risk Legacy MVC Controllers](FOCUSED_ACTION_INVENTORY_HIGH_RISK_CONTROLLERS.md) now lists **155 public action-like signatures across 12 controllers** and records nearby HTTP/anti-forgery attributes plus limited static class-level scans. This improves endpoint inventory visibility, but does not close action-level review: route inheritance, effective policies, query ownership, module entitlement, DTO allowlists and negative-test evidence remain open. The weighted overall estimate stays **42%** until workstream completion criteria are evidenced; do not raise the percentage merely because more signatures were enumerated.
+
+
+## Continuation update — 2026-10-25 (second focused review)
+
+Added [Action-Level Review — Authorization Administration, Academic Operations & Communications](ACTION_LEVEL_REVIEW_AUTHZ_ACADEMIC_COMMUNICATIONS.md): 12 additional controllers, 142 public action-like signatures catalogued, with prioritized design requirements and negative-test cases. This extends source inventory and risk analysis but does not close the action-level workstream: every action remains open for full call-path, tenant/resource policy, module entitlement and test evidence. The weighted estimate remains **42% complete** pending exit-criteria evidence; no build or runtime tests were run.
+
+
+## Canonical handoff consolidation — 2026-10-25
+
+Added `modern/SYSTEM_ANALYSIS_AND_REBUILD_BLUEPRINT.md` and linked it as the first-read document in `modern/AGENT_HANDOFF_AND_SYSTEM_GUIDE.md`.
+
+This work consolidates existing evidence and verified scaffold facts; it **does not close additional controller actions or change the weighted audit estimate**. Overall remains 42% complete / 58% remaining under the existing model. Runtime/build/database/security/recovery verification remains 0% verified.
+
+Newly stated explicitly in the canonical blueprint:
+- The legacy Web API route is registered at `api/{controller}/{id}` in addition to MVC routing; API controller types/action selectors and endpoint surfaces must be inventoried by source type and route, not filenames alone.
+- The modern API currently contains only root, health and development OpenAPI scaffolding; identity, tenant context, persistence, module entitlement and domain workflows are not implemented there yet.
+- The modern React dashboard uses hard-coded demo data and in-memory student creation; this is not persistent functionality.
+- The license text has visible attribution/derivative distribution terms requiring written rights clarification before white-labeling or redistribution.
+- Full action-level source analysis and all executable verification gates remain open.
+
+No build, test, database migration, runtime security test, backup/restore drill, merge to `main`, or production deployment was performed as part of this documentation update.
+
+
+## Additional focused source review — announcements (2026-10-25)
+
+Reviewed the full public action bodies in `EventController`, `HolidayController`, `NewsController`, and `NoticeController`. Added [Action-Level Review — Announcements](ACTION_LEVEL_REVIEW_ANNOUNCEMENTS_EVENTS_HOLIDAYS_NEWS_NOTICES.md).
+
+- 4 controllers / 44 public action signatures (11 per controller, counting overloads) reviewed at method-body level in this pass.
+- Concrete findings documented: unpaged full-table grids, full news body in grid, broad entity binding and EF Modified updates, `ValidateInput(false)`, legacy upload plus client-controlled hidden image path, exception message returned to client, no visible tenant predicate in these action bodies, and publication/audience rules not demonstrated by CRUD methods.
+- This is static review only. Effective inherited authorization, view encoding, reachability, runtime behavior and exploitability remain open. No controller marked closed.
+- This adds evidence but does not change the weighted estimate: **42% complete / 58% remaining**. No build, test, migration or runtime verification was performed.
+
+
+## Additional focused source review — academic structure (2026-10-25)
+
+Reviewed public action signatures and source patterns in ClassRoutine, Classes, Section and Subject controllers. Added [Academic Structure Action-Level Review](ACTION_LEVEL_REVIEW_ACADEMIC_STRUCTURE_CLASSES_SECTIONS_SUBJECTS.md).
+
+- 4 controllers / 65 public signatures inventoried; 26 grid/list helpers across those controllers.
+- Concrete concerns: full-table `ToArray()` grids, student personal data in nested grids, direct ORM entity binding, EF Modified updates, numeric role ID assumptions, related resource lookups by ID, and no visible tenant predicates in these action files. Timetable conflicts and academic relationship invariants need explicit rules.
+- Source static only; inherited authorization and runtime reachability remain open. No action closed and no tests run.
+- Overall weighted estimate remains **42% complete / 58% remaining**; executable verification remains unperformed.
+
+
+## Further source-review continuation — authorization, library and visitor (2026-10-25)
+
+- Added [Focused Security Review — Legacy BaseController Authorization](FOCUSED_SECURITY_REVIEW_LEGACY_BASECONTROLLER_AUTHORIZATION.md). Direct source trace confirms empty catch blocks around login-presence and permission checks, and a missing-menu AJAX branch that does not redirect to unauthorized. This is a high-priority fail-closed design concern; no runtime exploit test has been performed.
+- Added [Library and Visitor Register Action Review](ACTION_LEVEL_REVIEW_LIBRARY_AND_VISITOR_REGISTER.md), covering 35 public action signatures across LibraryBook, LibraryMember and Visitor controllers.
+- New concrete items: library cover uploads accept a hidden client-provided image path, library circulation child-grid authorization/concurrency must be explicit, and visitor grids include personal contact/visit details requiring strict access and retention.
+- All items are static evidence; no action marked closed, no build or runtime tests run. Weighted estimate remains **42% complete / 58% remaining** pending evidence-based recalculation.
+
+
+## Additional source review — transport and hostel (2026-10-25)
+
+Added `ACTION_REVIEW_TRANSPORT_HOSTEL.md` after reviewing four controller files: TransportRoute (12 signatures), TransportVehicle (11), Hostel (12), HostelMember (11), total 46 signatures. Static concerns include broad entity binding, EF Modified updates, full-table grids, exception-text responses, and unproven tenant scoping/relationship authorization. Business rules such as capacity, occupancy and expiry alerts are recorded as owner decisions rather than invented requirements. Runtime tests remain unrun; no actions closed. Overall estimate remains 42% complete / 58% remaining.
+
+
+## Endpoint-surface and repository review — 2026-10-25
+
+Added [Endpoint Surface and Repository Security Review](ENDPOINT_SURFACE_AND_REPOSITORY_SECURITY_REVIEW.md).
+
+- Confirmed source registration of both MVC and legacy Web API routing; legacy Web API enables attribute routing and `api/{controller}/{id}`.
+- Confirmed MVC global filter registration shows `HandleErrorAttribute`, not a global authorization filter in that file. Effective auth may still come from controller attributes/other layers and remains open.
+- Repository base class has unrestricted generic query helpers and a raw-string `ExecuteSqlQuery(string sql)`; call-site trace is required before deciding exploitability.
+- Modern minimal API source currently exposes root and static liveness-style health only; no auth, tenant, module entitlement or domain persistence is visible in the inspected `Program.cs`.
+- This adds source evidence only. **Overall weighted estimate remains 42% complete / 58% remaining**; runtime/build/database/security/recovery verification remains 0%. No build, test, HTTP request, DB operation, merge or deployment was performed.
+
+
+## Project/dependency baseline cross-check — 2026-10-25
+
+The endpoint review now records project-file evidence: the legacy MVC project targets .NET Framework 4.5.1 and references older MVC/Web API/EF6/Identity/OWIN/JQuery packages; the modern API project targets `net10.0` and treats warnings as errors. This strengthens the clean-environment/toolchain and dependency-scan requirements but does not prove a specific package is exploitable. No SDK check, build, or dependency scan was run. Overall weighted audit estimate remains **42%**.
+
+
+## Focused review — email, attendance, exam marks and repository boundaries (2026-10-25)
+
+Added [Action-Level Review: Email, Attendance, Exam, Repository](ACTION_LEVEL_REVIEW_EMAIL_ATTENDANCE_EXAM_REPOSITORY.md).
+
+- Repository: generic reads do not enforce tenant/ownership/pagination; `Edit` marks whole entities Modified; raw SQL helper is SQL Server-specific and lacks a parameterized interface at this boundary. All call sites still need classification.
+- Email: broad message grid includes full body; recipient grid materializes all recipient rows; child grids rely on parent IDs; exception details are returned in some write paths; full delivery workflow is not established.
+- Student attendance: full-table grid and entity binding; business key/status semantics and relationship validation need explicit rules.
+- Exam marks: full-table grid and entity binding; linked-record consistency, marks range, publication/correction and duplicate prevention need server-side enforcement.
+- This expands static evidence, not runtime closure. Weighted estimate stays **42% complete / 58% remaining**. Runtime/build/database/security/recovery verification remains 0%.
+
+
+## Focused review — uploads, finance, staff attendance (2026-10-25)
+
+Added [Action-Level Review: Uploads, Finance and Staff Attendance](ACTION_LEVEL_REVIEW_UPLOADS_FINANCE_STAFF_ATTENDANCE.md).
+
+- File/document controllers use a legacy upload helper targeting `~/Uploads`; hidden form values can supply the stored filename when no new upload is submitted. Helper implementation and all file-serving routes remain open.
+- Document and email attachment grids materialize all rows; parent resource and tenant authorization must be enforced separately from file identifiers/URLs.
+- Finance CRUD patterns need DTOs, server-calculated amounts, scoped/paginated reads, idempotent payment handling, immutable invoice snapshots and explicit reversal/reconciliation workflows.
+- Staff attendance needs a defined business key, status model, tenant/user validation and correction audit.
+- This is source evidence, not runtime verification. Weighted estimate remains **42%**; build/runtime/database/security/recovery verification remains 0%.
+
+## Focused review — MVC authorization, output encoding and API surface (2026-10-25)
+
+Added [Focused Review: MVC Authorization, Output Encoding and API Surface](FOCUSED_REVIEW_MVC_AUTHORIZATION_OUTPUT_ENCODING_API_SURFACE.md).
+
+- MVC global filter registration inspected here adds only error handling; Web API routing is enabled, but branch-local endpoint inventory is still not conclusive.
+- Legacy `BaseController` catches broad exceptions around identity/menu checks; this can permit execution to continue after authorization logic errors and needs default-deny redesign plus isolated tests.
+- Shared layout uses `Html.Raw` for tenant school name/footer; selected DataTables views concatenate database values into HTML strings. These are output-encoding/stored-XSS sinks to remediate and test, not runtime-confirmed exploits.
+- GET sign-out and login POST anti-forgery posture require modernization/verification.
+- Generic repository raw SQL method has no parameter interface; call sites still need conclusive enumeration.
+- No build/tests/HTTP/database operations occurred. Weighted audit estimate remains 42%.
+
+
+## Focused review — identity claims, role grids and permission cache (2026-10-25)
+
+Added [Focused Review: Identity, Role and Permission Cache](FOCUSED_REVIEW_IDENTITY_ROLE_PERMISSION_CACHE.md).
+
+- Legacy role administration grids project `Password` from user, guardian and student records. This confirms a sensitive-field response projection in source, not unauthenticated exposure; effective authorization needs isolated verification.
+- Identity helpers use `SingleOrDefault()` for claims and callers parse claim values; duplicate/malformed claims can throw. Base controller swallows broad exceptions around identity and menu permission checks, a fail-closed redesign requirement.
+- Navigation helper concatenates database-backed menu icon/text/URL into a hand-built `MvcHtmlString`, another output-encoding sink.
+- Per-user menu permission cache lasts 50 minutes, alongside a separate global cache; permission invalidation requires a consistent server-side policy, not UI-only checks.
+- Legacy DES utility uses a fixed key/IV constant; all call sites remain to be enumerated.
+- No build, tests, HTTP requests or database operations. Weighted estimate remains 42%; action-level and runtime gates remain open.
+
+
+## Full-file batch reviewed — EF6 core/finance/operations mappings (2026-10-25)
+
+Added [Focused Full-File Review — EF6 Mappings: Core, Finance and Operations](FOCUSED_FULL_FILE_REVIEW_EF6_MAPPINGS_CORE_FINANCE_OPERATIONS.md). This batch reviewed 20 complete mapping files: User, Student, Guardian, Role, RoleUser, MenuPermission, Invoice, SalaryPayment, MyDocument, EmailAttachment, Setting, student/staff attendance, exam marks/schedule, promotion, library circulation, transport/hostel memberships and notifications.
+
+Key architectural evidence:
+- Credentials are represented directly on User/Student/Guardian profiles in legacy mappings; rebuild must centralize credentials in identity and never expose them in profile DTOs.
+- User has direct RoleId while RoleUser separately maps user-role assignments; choose one canonical authorization model after confirming semantics.
+- No explicit tenant FK is visible in these 20 mapping constructors. This is not proof that the whole legacy system has no indirect scoping, but modern tenant ownership must be explicit.
+- Cascades can remove attendance, exam, email, membership and salary-payment history; deletion/retention rules must be designed per entity.
+- Optional principal links for documents/transport/hostel require ownership invariants; stored file URLs and notification process URLs are not authorization.
+- Finance, attendance, exam and promotion constraints require server-side business validation plus appropriate DB constraints/transactions/idempotency.
+
+This is a 20-file batch, not closure of all 61 mappings. No DB catalog query, migration, build or tests were run. Progress estimate stays 42% until action-level and runtime exit criteria have measurable evidence.
+
+
+## New evidence — all EF6 mapping files reviewed (2026-10-25)
+
+- [Core/finance/operations mappings review](FOCUSED_FULL_FILE_REVIEW_EF6_MAPPINGS_CORE_FINANCE_OPERATIONS.md): first 20 mapping files.
+- [Academic/finance/facilities mappings review](FOCUSED_FULL_FILE_REVIEW_EF6_MAPPINGS_ACADEMIC_FINANCE_FACILITIES.md): remaining 41 mapping files.
+- Combined coverage: all **61/61** files in `SeekerGateway.DataAccess/Maping/` have received focused full-file static inspection. This closes the mapping-file reading inventory, not actual SQL catalog/migration semantics, domain model validation, controller authorization or runtime verification.
+- Static source/schema workstream estimate moved from 85% to 90% based on closure of this inventory; action-level evidence remains 35%, runtime/build/database/recovery verification remains 0%. Weighted total = 35%×90% + 35%×35% + 30%×0% = 43.75%, displayed as 44%.
+
+
+## Full-file review — domain models batch 1 (2026-10-25)
+
+Added [Focused Full-File Review — Domain Models Batch 1](FOCUSED_FULL_FILE_REVIEW_DOMAIN_MODELS_BATCH_1.md). Twenty complete model files were read: identity/people, roles/menu permissions, tenant school settings, classes/routines/assignments/certificate templates, invoice/income/expense/payroll, student attendance and email recipients/attachments.
+
+Evidence-based conclusions:
+- Legacy User, Student and Guardian model classes contain Password fields; modern identity credentials must be centralized and excluded from profile DTOs.
+- User has RoleId and a RoleUser collection; RoleUser is a separate user-role join, so target authorization needs one canonical role assignment model.
+- AppSetting has school-level configuration but no TenantId property in this class; modern tenant-owned configuration needs explicit tenant association.
+- Attendance uses nullable IsPresent without a richer status/business key in this model; academic and finance invariants need explicit domain validation, constraints and transactional handling.
+- Invoice and payroll model properties do not by themselves establish immutable transaction history, idempotency, reconciliation or audited reversals.
+- Menu metadata, certificate templates, school footer and stored file URLs are untrusted content/resource references, not safe HTML or authorization.
+
+This is 20 model files, not all 62 model files or a closed controller audit. No build, test, HTTP, database or migration work was performed. The weighted overall estimate remains **44% complete / 56% remaining**: static discovery/schema 90% of 35%; action-level evidence 35% of 35%; executable verification 0% of 30%. Historical entries above retain their original as-of snapshots; this is the latest baseline.
+
+
+## Full-file review — domain models batch 2 (2026-10-25)
+
+Added [Focused Full-File Review — Domain Models Batch 2](FOCUSED_FULL_FILE_REVIEW_DOMAIN_MODELS_BATCH_2.md). Sixteen complete model files were reviewed: exam term/schedule/marks/grades/attendance/suggestions, fee heads, events, holidays, hostel/rooms/members and reference lookups.
+
+Key evidence-based requirements:
+- ExamMark contains student, term, class, subject, section, marks and grade links; the class itself does not enforce those linked records are consistent or that marks follow configured bounds.
+- ExamGrade mark ranges require ordering/non-overlap rules; ExamSchedule requires time and room-conflict validation.
+- Event and Holiday need tenant/calendar/audience scope and valid date ranges.
+- HostelMember has optional UserId and StudentId while requiring a room; the target needs an exactly-one-principal rule, capacity checks, effective dates and transactional occupancy.
+- FeesHead changes must not silently alter historical issued invoices; use effective dating and invoice snapshots.
+- Lookup models require an explicit decision about platform-global versus tenant-configurable ownership.
+
+This is a further 16-file batch, not closure of all model classes or related controllers. No build, test, HTTP, database or migration work was performed. Weighted audit baseline remains **44% complete / 56% remaining**; runtime verification remains 0%. Historical status entries retain their original as-of snapshots.
+
+
+## Full-file review — domain models batch 3 (2026-10-25)
+
+Added [Focused Full-File Review — Domain Models Batch 3](FOCUSED_FULL_FILE_REVIEW_DOMAIN_MODELS_BATCH_3.md). Twenty-two complete model files were reviewed in this batch (Income/Invoice were re-read for cross-check and are not new-file count): library book/member/circulation, documents, notifications, news/notices, ledger/payment methods/payroll grades, academic session/subject/section/syllabus/promotion, generic settings and transport.
+
+Key cross-file requirements:
+- Library title/catalogue and physical copies must be distinguished if copy-level circulation is required; issue/return must be transactional and prevent concurrent duplicate issue.
+- Document and notification URL fields are references, not authorization. Use private storage, typed resource IDs and relationship/tenant-aware checks.
+- News/notice need tenant-scoped audience and explicit publication lifecycle, with safe HTML handling.
+- Session uniqueness, class/section/subject consistency, exam-mark relationships and student promotion require transactional business validation.
+- Payroll and finance values need typed numeric fields, server-side calculations and immutable snapshots/reversals.
+- Transport route vehicle assignment should be relational, not a free-form string; membership needs exactly-one-principal and capacity/eligibility rules.
+- Generic key/value settings are not a secret store and need separation between platform and tenant configuration.
+
+No build, tests, HTTP requests, database access, migrations or catalog queries were performed. Weighted baseline remains **44% complete / 56% remaining**; action-level and runtime verification gates remain open.
+
+
+## Domain model full-file inventory closure — 2026-10-25
+
+Added [Focused Full-File Review — Domain Models Batch 4](FOCUSED_FULL_FILE_REVIEW_DOMAIN_MODELS_BATCH_4.md). The final three model classes reviewed were EmailMessage, UserAttendance and Visitor.
+
+**File-pass status:** all **61/61** C# files under `SeekerGateway.Models/Models/` have now received full-file static review across four batch reports:
+- [Batch 1 — identity, permissions, academic basics and finance](FOCUSED_FULL_FILE_REVIEW_DOMAIN_MODELS_BATCH_1.md)
+- [Batch 2 — exams, fees, events, holidays and hostel](FOCUSED_FULL_FILE_REVIEW_DOMAIN_MODELS_BATCH_2.md)
+- [Batch 3 — library, documents, communications, settings, promotion and transport](FOCUSED_FULL_FILE_REVIEW_DOMAIN_MODELS_BATCH_3.md)
+- [Batch 4 — final three model files](FOCUSED_FULL_FILE_REVIEW_DOMAIN_MODELS_BATCH_4.md)
+
+This closes the model-class *file-reading* inventory only. It does not establish runtime safety, close controller actions, prove all database constraints or complete route/tenant/module authorization evidence. No build, tests, HTTP requests, database operations, migrations, merge or deployment were performed. Weighted audit baseline remains **44% complete / 56% remaining**.
+
+
+## Full-file EF6 mapping review — batch 1 (2026-10-25)
+
+Added [Focused Full-File Review — EF6 Mappings Batch 1: Exams, Messaging, Fees, Events & Hostel](FOCUSED_FULL_FILE_REVIEW_EF6_MAPPINGS_BATCH_1_EXAMS_MESSAGING_HOSTEL.md). Twelve complete mapping files were reviewed and compared with model-class observations.
+
+Important confirmed mapping details:
+- ExamAttendance, ExamMark, ExamSchedule and ExamSuggestion all have required ExamTerm relationships configured with cascade delete enabled; this can affect historical exam child records if a term is deleted, subject to deployed schema/runtime behavior.
+- ExamMark requires Student, Term, Class, Subject, Section and Grade relationships, but those FKs do not establish that the linked records are mutually consistent or tenant/session aligned.
+- HostelMember requires HostelRoom with cascade delete enabled and has optional User and Student relationships; the mapping does not declare an exactly-one-principal or occupancy-capacity invariant.
+- Event targets a Role relationship; this alone does not establish tenant-aware audience scope.
+- Mapping-level constraints include several text max lengths; business invariants such as grading ranges, schedule conflicts, fee snapshots and date validity remain unproven by these mapping files.
+
+This is 12/61 mapping files in the current mapping review sequence. No build, tests, HTTP requests, DB access, migrations, catalog queries, merge or deployment were performed. Weighted audit baseline remains **44% complete / 56% remaining**.
+
+
+## Full-file EF6 mapping review — batch 2 (2026-10-25)
+
+Added [Focused Full-File Review — EF6 Mappings Batch 2: Finance, Identity, Library & Hostel](FOCUSED_FULL_FILE_REVIEW_EF6_MAPPINGS_BATCH_2_FINANCE_IDENTITY_LIBRARY.md). Twelve more complete mapping files were read and cross-checked: Expense, Gender, Guardian, GuardianRelation, HostelRoom, HostelType, Income, Invoice, Language, LedgerHead, LibraryBook and LibraryIssueAndReturn.
+
+Key observations:
+- Expense/Income require ledger-head and payment-method references; Income also requires a session. These FKs do not establish tenant/accounting-period alignment, idempotency, settlement or reversals.
+- Invoice requires Student, PaymentMethod is optional, and the mapping does not by itself provide immutable invoice/payment ledger semantics.
+- Guardian requires GuardianRelation and Role; legacy Guardian.Password is mapped with max length 100. Modern credentials must be centralized, and role assignment must be server-controlled.
+- LibraryBook.Price is mapped as a bounded string; target design should use typed monetary values and distinguish catalogue from physical copies when circulation requires it.
+- HostelRoom requires Hostel but mapping does not encode room-number uniqueness or occupancy/capacity rules.
+- LedgerHead has a self-referencing parent; prevent cycles and unsafe mutation/deletion of posted-account references.
+
+Mapping review progress: **24/61** files across batches 1–2. No build, tests, HTTP requests, database access, migrations or catalog queries were performed. Weighted audit baseline remains **44% complete / 56% remaining**.
+
+
+## Full-file EF6 mapping review — batch 3 (2026-10-25)
+
+Added [Focused Full-File Review — EF6 Mappings Batch 3: Permissions, Documents, Promotion](FOCUSED_FULL_FILE_REVIEW_EF6_MAPPINGS_BATCH_3_PERMISSIONS_DOCUMENTS_PROMOTION.md). Twelve complete mapping files reviewed: LibraryMember, MDay, Menu, MenuPermission, MyDocument, News, Notice, Notification, PaymentMethod, Promotion, Role and RoleUser.
+
+Important findings:
+- LibraryMember and MyDocument each have optional User and Student FKs but no invariant in the mapping requiring exactly one owner; confirm SQL constraints and enforce the intended owner rule in the modern model.
+- MenuPermission requires Role and cascades on role deletion; RoleUser cascades on role and user deletion. Menu metadata is not complete authorization enforcement. Legacy direct role fields plus RoleUser join still need canonical semantics.
+- Notification stores table-name/resource-like and URL fields; a stored URL is not access authorization. Modern design should use typed references and authorize when opened.
+- Promotion has required student/session/class/section/exam-mark relationships, but these FKs alone do not guarantee cross-record consistency or unique destination roll numbers.
+- News/Notice mappings do not themselves establish tenant audience, publication workflow or recipient-level authorization.
+
+Mapping review progress: **36/61** across batches 1–3. No build, tests, HTTP calls, database operations or migrations have been run. Weighted audit baseline remains **44% complete / 56% remaining**.
+
+
+## EF6 mapping inventory closure — batch 5 (2026-10-25)
+
+Added [Focused Full-File Review — EF6 Mappings Batch 5: Transport, Attendance & Identity](FOCUSED_FULL_FILE_REVIEW_EF6_MAPPINGS_BATCH_5_TRANSPORT_ATTENDANCE_IDENTITY.md).
+
+**Static mapping inventory: 61/61 files reviewed in full across five batches.** Reports:
+- `FOCUSED_FULL_FILE_REVIEW_EF6_MAPPINGS_BATCH_1_EXAMS_MESSAGING_HOSTEL.md`
+- `FOCUSED_FULL_FILE_REVIEW_EF6_MAPPINGS_BATCH_2_FINANCE_IDENTITY_LIBRARY.md`
+- `FOCUSED_FULL_FILE_REVIEW_EF6_MAPPINGS_BATCH_3_PERMISSIONS_DOCUMENTS_PROMOTION.md`
+- `FOCUSED_FULL_FILE_REVIEW_EF6_MAPPINGS_BATCH_4_PAYROLL_ACADEMICS_TRANSPORT.md`
+- `FOCUSED_FULL_FILE_REVIEW_EF6_MAPPINGS_BATCH_5_TRANSPORT_ATTENDANCE_IDENTITY.md`
+
+Batch 5 findings include: route-to-vehicle assignment is a string field rather than a mapped TransportVehicle FK in TransportRouteMap; staff User profile still maps Password; staff attendance cascades on User deletion; and visitor mapping does not establish tenant/site scope or retention rules. Verify the actual SQL catalog and application behavior before treating any missing mapping-level constraint as absent from the deployed schema.
+
+This closes only the **static EF6 mapping-file inventory**, not the repository audit. No build, tests, HTTP calls, database connection, migration or catalog query was performed. Weighted overall audit baseline remains **44% complete / 56% remaining**.
+
+
+## Full-file EF6 migration/context/SQL review (2026-10-25)
+
+Added [Focused Full-File Review — EF6 Initial Migration, Context & SQL Script](FOCUSED_FULL_FILE_REVIEW_EF6_INITIAL_MIGRATION_CONTEXT_SQL_SCRIPT.md). Complete static reads covered `SIContext.cs`, the initial migration, its generated designer metadata, `Configuration.cs`, and `db script.sql`.
+
+Static text counts:
+- SIContext: 61 DbSets and 61 explicit mapping registrations.
+- Initial migration: 61 CreateTable, 61 primary keys, 91 foreign keys, 91 index declarations, 18 cascade-delete FKs, and 61 DropTable operations in Down().
+- SQL script: 62 tables (61 domain tables plus `__MigrationHistory`), 91 FK additions, 18 cascade-delete clauses, and 332 INSERT statements.
+- Parsed migration/script table names align: same 61 domain tables; SQL script additionally includes `__MigrationHistory`.
+
+Key operational cautions: migration rollback drops all domain tables; SQL script selects a fixed database and contains SQL Server-specific syntax and sample data; migration configuration disables automatic migrations and Seed() is empty. These files were not executed and no database catalog was queried. The counts describe checked-in source only, not a live database. Overall weighted audit baseline remains 44% complete / 56% remaining.
+
+
+## DataAccess project/configuration review (2026-10-25)
+
+Added [Focused Full-File Review — DataAccess Project Configuration, Packages & Metadata](FOCUSED_FULL_FILE_REVIEW_DATAACCESS_PROJECT_CONFIG_PACKAGES_METADATA.md). Complete static reads covered `SeekerGateway.DataAccess.csproj`, `packages.config`, `App.config` and the initial migration's embedded `.resx`.
+
+Key findings:
+- Legacy non-SDK MSBuild project targets .NET Framework 4.5.1 and explicitly includes 61 mapping files, EF6 6.2.0 and SQL Server provider references.
+- DataAccess packages.config declares EntityFramework 6.2.0 targeting net451.
+- App.config configures EF6 SQL Server and LocalDB; it does not configure MySQL/PostgreSQL or a portable provider switch.
+- The context's named connection string is supplied by the consuming application's effective config; library App.config itself does not prove production connection configuration.
+- The .resx contains generated compressed target-model metadata and dbo default schema, not an independently executable migration or proof of application.
+
+No build, restore, vulnerability scan, database connection or migration was performed. Overall weighted audit baseline remains 44% complete / 56% remaining.
+
+
+## Legacy repository abstraction full-file review (2026-10-25)
+
+Added [Focused Full-File Review — Legacy Repository Abstraction](FOCUSED_FULL_FILE_REVIEW_LEGACY_REPOSITORY_ABSTRACTION.md). Complete reads covered BaseRepository, IBaseRepository, project/config/package files, AssemblyInfo and repository notes.
+
+Key findings:
+- Repository notes say this generic repository is optional/not currently used; confirm audited-branch call sites before assuming it is a live universal access path.
+- GetAll/GetAllCustom/GetAllIncluding/GetById provide no built-in tenant/resource authorization scope.
+- Edit(T entity) marks the full entity Modified, which is risky when combined with direct client entity binding.
+- ExecuteSqlQuery(string sql) uses SQL Server SqlCommand with no parameter API at this boundary; injection depends on upstream call sites, which still require tracing. Connection/command cleanup is not exception-safe.
+- Legacy repository project targets .NET Framework 4.5.1 and EF6/SQL Server.
+
+No build, tests, HTTP/runtime trace, database operation or exploit attempt was performed. Weighted overall audit baseline remains 44% complete / 56% remaining.
+
+
+## MVC/Web API bootstrap and effective configuration review (2026-10-25)
+
+Added [Focused Full-File Review — MVC/Web API Bootstrap and Web.config](FOCUSED_FULL_FILE_REVIEW_MVC_WEBAPI_BOOTSTRAP_AND_WEB_CONFIG.md). Complete reads covered MVC/Web API route registration, OWIN startup/auth, Global.asax, web project/package manifest and Web.config.
+
+Key findings:
+- Both MVC conventional routes and Web API conventional/attribute routes exist; MVC filename inventory alone cannot prove the API endpoint surface is complete.
+- OWIN cookie auth is configured, but startup itself does not establish global API authorization or trusted tenant-resolution policy. MVC global filters previously inspected include HandleError rather than global authorization; per-endpoint protection remains to be inventoried.
+- Web.config has source-controlled privileged SQL credentials (secret intentionally omitted here), debug enabled, customErrors off and Full trust. Rotate/review any live or reused credentials; remove secrets from code/history and harden production configuration.
+- Project targets .NET Framework 4.5.1 and uses legacy MVC/Web API/Identity/OWIN/EF packages. The csproj has two Newtonsoft.Json reference HintPaths (6.0.4 and 5.0.6), while packages.config declares 6.0.4; actual resolution requires build verification.
+- SQL Server provider is configured; no provider-neutral MySQL/PostgreSQL support is established.
+
+No build, restore, advisory scan, HTTP/runtime test or DB operation was performed. Overall weighted audit baseline remains 44% complete / 56% remaining.
+
+
+## Controller route/inheritance surface sweep (2026-10-25)
+
+Added [Controller Surface Sweep — Route and Inheritance Inventory](CONTROLLER_SURFACE_SWEEP_ROUTE_INHERITANCE_INVENTORY.md). The branch tree has 65 C# controller paths. Source sweeps in coherent batches classified common inheritance/routing patterns and checked for direct repository raw-SQL helper calls.
+
+Key observations:
+- Web API route registration exists, but no controller filename in the MVC controller directory contains “Api”; this does not conclusively prove there are no API controller classes elsewhere.
+- `AccountController` and `LayoutController` inherit directly from MVC `Controller`, not `BaseController`; their protection and output behavior require separate review.
+- Controller batches reviewed predominantly use `BaseController` and scaffolded `[HttpPost]` write actions; verb attributes alone do not prove authorization, anti-forgery, tenant scope or validation.
+- No direct `ExecuteSqlQuery(`, `SqlCommand`, `ExecuteSqlCommand` or `FromSql` token was found in the controller files scanned; this does not exclude raw SQL in services/helpers or alternate APIs.
+- Full C# API-type scan, action-by-action matrix and file-serving route inventory remain outstanding.
+
+No build, HTTP/runtime test, database operation or exploit attempt was performed. Overall weighted audit baseline remains 44% complete / 56% remaining.
+
+
+## Complete module review — Accounting & Finance (2026-10-25)
+
+Added [Full Module Review — Accounting & Finance](FULL_MODULE_REVIEW_ACCOUNTING_FINANCE.md). All six controllers in `SeekerGateway/Controllers/Accounting/` were read in full as one module: Expense, FeesHead, Income, Invoice, LedgerHead and SalaryPayment.
+
+Key cross-module findings:
+- List grids commonly materialize full tables with `ToArray()`, without visible paging or tenant predicates.
+- Detail/edit/delete paths use `Find(id)`; controller actions do not visibly enforce tenant/resource ownership.
+- Writes bind ORM entities directly; Edit/MultiViewIndex often mark the full entity Modified.
+- Many write actions have anti-forgery attributes, but also `ValidateInput(false)`; actions return raw exception messages.
+- Financial deletes are direct EF removals; no controller-level reversal/void/immutable audit workflow is visible.
+- Invoice controller accepts entity fields including subtotal/discount/status/due/total; server-side reconciliation/payment ledger is not established by this controller.
+- Payroll controller accepts salary components/totals and does not visibly recalculate gross/net or enforce period uniqueness.
+- LedgerHead child grids filter by parent ID but do not visibly enforce tenant ownership or tree cycle rules.
+
+This report is a complete controller-file review, not a runtime/security certification. No build, tests, HTTP requests or DB operations were performed. Overall weighted audit baseline remains 44% complete / 56% remaining.
+
+
+## Complete module review — Identity, People & Access Control (2026-10-25)
+
+Added [Full Module Review — Identity, People & Access Control](FULL_MODULE_REVIEW_IDENTITY_PEOPLE_ACCESS_CONTROL.md). Complete-file review covered nine controllers together: Student, Guardian, User, Visitor, Account, Role, RoleUser, MenuPermission and Menu.
+
+Key findings:
+- Student/User/Guardian grid projections include legacy Password fields; Account login directly compares submitted password with stored value and registration assigns submitted password to user.Password. This plaintext-password pattern must not be reused.
+- AccountController directly inherits MVC Controller, outside BaseController; route exposure/runtime behavior is not proven and needs independent verification.
+- User role assignment appears to have two mechanisms (direct RoleId and RoleUser join); effective precedence remains unresolved.
+- Student and other profile controllers use direct entity binding and full-entity Modified state, and list/detail paths do not visibly enforce tenant/resource ownership in the action body.
+- Student linked grids expose related attendance, exam, promotion, library, transport, hostel, document and invoice data by supplied StudentId; filtering by ID is not authorization.
+- Menu CRUD flags are not a complete endpoint authorization policy; modern system requires default-deny endpoint and resource policies, trusted tenant context and relationship-based guardian access.
+- Student image updates accept a client-provided hidden filename when no upload is supplied; file ownership cannot rely on that field.
+
+No build, tests, HTTP/runtime auth tests or DB operations were performed. Overall weighted audit baseline remains 44% complete / 56% remaining.
+
+
+## Complete module review — Announcements & Calendar (2026-10-25)
+
+Added [Full Module Review — Announcements & Calendar](FULL_MODULE_REVIEW_ANNOUNCEMENTS_CALENDAR.md). Read all four controllers in full as one module: Event, Holiday, News and Notice.
+
+Key findings:
+- All four grids materialize the full table; explicit tenant scope and pagination are not visible in the action body.
+- Event/News image handling accepts a client-supplied hidden filename when no new upload is supplied.
+- Event/News/Notice accept free text, and write actions use `ValidateInput(false)`; safe rendering/sanitization is not established by the controller.
+- Direct entity binding and full-entity updates create over-posting risk; raw exception messages are returned.
+- Publication lifecycle, audience enforcement, schedule/expiry, delivery receipts and content revision/audit rules are not established by these controllers.
+- Holiday/event date validation and tenant/session/optional campus scope require explicit domain rules.
+
+No build, tests, HTTP/runtime verification or DB operations were performed. Overall weighted audit baseline remains 44% complete / 56% remaining.
+
+
+## Complete module review — Attendance (2026-10-25)
+
+Added [Full Module Review — Attendance](FULL_MODULE_REVIEW_ATTENDANCE.md). Both attendance controllers were reviewed in full together: StudentAttendance and UserAttendance.
+
+Key findings:
+- Both GetGrid actions materialize the complete table; explicit tenant scope and paging are not visible in the action body.
+- Create binds full entities with submitted StudentId/UserId; Edit/MultiViewIndex mark the whole entity Modified.
+- Details/Edit/Delete use Find(id) with no visible resource ownership predicate in these actions.
+- Delete physically removes attendance rows; no correction reason or immutable before/after audit is implemented in these controllers.
+- Boolean IsPresent is insufficient for richer policy states without defined semantics; date/session/shift and unique business key rules require explicit modeling.
+- No controller-level duplicate/idempotent bulk marking, concurrency handling or correction approval flow is established.
+- POST anti-forgery attributes are present, but do not replace authorization, tenant checks or safe DTO binding.
+
+No build, tests, HTTP/runtime verification or DB operations were performed. Overall weighted audit baseline remains 44% complete / 56% remaining.
+
+
+## Complete module review — Academic Structure, Timetable & Assignments (2026-10-25)
+
+Added [Full Module Review — Academic Structure, Timetable & Assignments](FULL_MODULE_REVIEW_ACADEMIC_STRUCTURE_TIMETABLE_ASSIGNMENTS.md). Complete-file review covered Classes, Section, Subject, ClassRoutine, Syllabus and Assignment controllers together.
+
+Key findings:
+- ClassesController contains numerous child grids for students, subjects, sections, routines, syllabus, assignments, exam records and promotions; child grids filter by supplied class ID but do not visibly authorize the parent/resource tenant in the action.
+- StudentGetGrid includes the legacy Password field; never reproduce credential material in modern DTOs.
+- Teacher filtering uses magic `RoleId == 3`; use named roles/policies.
+- Timetable conflict checks (teacher, room, class/section, time overlap) are not established by CRUD actions.
+- Syllabus/Assignment file handling accepts a client-supplied hidden filename if no new file is uploaded; private storage and authorized download required.
+- Assignment controller manages metadata/file only; student submissions, resubmission, feedback/grading and submission audit are not established.
+- Direct entity binding, whole-entity Modified updates, physical deletes, unbounded grids and raw exception text recur across these controllers.
+- Class fee fields are not a substitute for student-specific fee assessment/invoices/ledger.
+
+No build, tests, HTTP/runtime verification, file upload tests or DB operations were performed. Overall weighted audit baseline remains 44% complete / 56% remaining.
+
+
+## Complete module review — Examinations, Results & Promotion (2026-10-25)
+
+Added [Full Module Review — Examinations, Results & Promotion](FULL_MODULE_REVIEW_EXAMINATIONS_RESULTS_PROMOTION.md). Complete-file review covered CertificateType, ExamAttendance, ExamMark, ExamSchedule, ExamSuggestion, ExamTerm and Promotion controllers.
+
+Key findings:
+- ExamTerm child grids filter by supplied term ID but do not visibly validate tenant/resource ownership.
+- ExamSchedule CRUD does not visibly enforce time range, room/class/subject consistency or collision prevention.
+- ExamMark accepts entity fields for maximum/obtained mark and grade; range validation, server-side grade calculation, versioned grading policy, finalization lock and correction audit are not established by the controller.
+- ExamAttendance uses Boolean IsPresent; duplicate prevention and correction audit are not established.
+- Promotion does not visibly verify source student/session/class, exam-mark consistency, destination class/section or unique destination roll number, nor does the controller show an atomic enrollment update.
+- CertificateType accepts rich text and a client-controlled hidden background filename; safe rendering and upload validation require view/helper review.
+- Common issues: unbounded grids, direct EF entity binding, full-entity Modified writes, physical deletes, raw exception text.
+
+No build, tests, HTTP/runtime checks or DB operations were performed. Keep overall weighted audit estimate at 44% until the full evidence rubric is recalculated; controller/report counts alone must not be substituted for weighted audit completion.
+
+
+## Progress-accounting correction — 2026-10-25
+
+The prior **44%** headline was repeatedly carried forward without recalculating newly completed static-review coverage. That made the reported progress look stuck and is not a useful representation of the owner's requested work. The old weighted figure mixed static analysis with build/runtime/DB verification, even though the owner explicitly excluded test/build/DB execution from this phase. Do not reuse 44% as the static-audit completion figure.
+
+### Separate completion tracks from this point forward
+
+- **Static analysis/documentation track (in scope):** judge only by first-party source/config files and routes/actions actually inspected, with an explicit reviewed/partial/not-reviewed ledger. A file pass is not action-level closure. Report a percentage only after deduplicating covered paths/actions against the current branch tree and updating the denominator.
+- **Runtime/build/database verification track (out of scope by owner instruction):** leave marked **Not performed / intentionally excluded**, not as unfinished work that blocks completion of the requested static audit. Do not run tests, builds, migrations, DB operations or deployment unless separately authorized.
+- **Production readiness:** cannot be inferred from a completed static audit; retain explicit limitations and unverified assumptions.
+
+### Immediate next closure work
+
+1. Deduplicate the existing module reports against all 65 legacy controller source paths; report the number of unique files with full-file review evidence, not the sum of report counts.
+2. For each controller, record its public action names and relevant HTTP/route attributes, inherited authorization source, tenant/resource predicate evidence, module gate evidence, data mutation/export/upload side effects, and status. Use **Partial** or **Not reviewed** where source evidence is missing; never treat a finding list as proof every action was checked.
+3. Inspect branch-local Web API/minimal endpoints, repository raw-SQL call sites and first-party views/download handlers that are not covered by the existing reports.
+4. Reconcile this ledger and the canonical handoff guide once the path/action table is actually complete. Do not claim 100% until every in-scope first-party path has a disposition and every discovered action/endpoint has a recorded status.
+
+This correction changes the progress-reporting method; it does not claim new audit coverage by itself.

@@ -12,7 +12,7 @@
 - [ ] Deployment engineer has the correct skill level and access for the chosen environment.
 - [ ] Client has nominated a technical contact and an authorized decision-maker.
 - [ ] Approved release/version, change window, acceptance criteria, and rollback owner are documented.
-- [ ] Client has confirmed legal rights to install/use the software and migrate the supplied data.
+- [ ] Client has confirmed legal rights to install/use the software. The purchased legacy database/seed data is dummy/sample data; legacy data migration is not part of this rebuild unless separately approved in writing.
 - [ ] Client has approved data handling, retention, region/residency, and maintenance arrangements.
 - [ ] Secure channel or secrets manager is available; passwords, API keys, certificates, and connection strings will not be sent in the runbook or committed to Git.
 
@@ -39,8 +39,8 @@
 - [ ] Database host/service is provisioned, reachable from the application, and has adequate capacity.
 - [ ] Database, schema, runtime account, and separate migration/admin credentials are prepared with least privilege.
 - [ ] TLS/network restrictions are configured where supported.
-- [ ] Migration scripts/tooling, pre-migration backup, and tested rollback/recovery plan are available for existing data.
-- [ ] Client has supplied and validated any migration source data; a rehearsal was completed for non-trivial migrations.
+- [ ] For this fresh rebuild, no legacy sample database or seed records are migrated. Schema creation and approved reference-data seeding are handled by the release procedure.
+- [ ] If a future, separately approved migration is added to scope, migration scripts/tooling, source-data validation, pre-migration backup, rehearsal, and tested rollback/recovery are mandatory.
 
 ### E. File storage and backup prerequisites
 - [ ] Chosen storage backend (local disk, persistent server volume, or Azure Blob) is supported by the release.
@@ -52,7 +52,7 @@
 - [ ] Recovery objectives (RPO/RTO), retention period, and the person responsible for checking backup health are agreed.
 
 ### F. Client data and security prerequisites
-- [ ] Client has approved a data migration plan and source-data backup if migrating from a legacy LMS.
+- [ ] Confirm this release uses a fresh data store and does not import the purchased repository's dummy/sample records. Any later migration requires explicit scope approval and a separate validated plan.
 - [ ] Test/UAT uses synthetic or explicitly approved data.
 - [ ] Initial super-admin identity and MFA/recovery process are agreed; no shared default password will be used.
 - [ ] Privacy, access roles, tenant/school boundaries, and audit requirements are documented.
@@ -75,7 +75,8 @@
 - Rollback owner:
 - Approval / change ticket:
 - Data classification and retention requirements:
-- Confirm client has authority to install and migrate this software: Yes / No
+- Confirm client has authority to install/use this software: Yes / No
+- Legacy sample-data migration in scope: No (default); any exception requires written approval
 
 **Stop** if there is no approved release, no authorized client contact, no backup/rollback owner for an existing installation, or required secrets are being sent in chat/email or committed to source control.
 
@@ -139,8 +140,8 @@ If a mandatory item fails, mark deployment **Blocked** and escalate to the relea
 - [ ] Create a dedicated application login with only required privileges; separate migration/admin credentials from runtime credentials.
 - [ ] Configure connection settings through environment variables or protected secret configuration.
 - [ ] Verify encrypted database connections where supported and restrict network access.
-- [ ] Take a pre-migration backup if this is an upgrade or data migration.
-- [ ] Review the migration plan and expected downtime; obtain client approval.
+- [ ] This rebuild starts with a new database; do not import the legacy sample database or its seed rows.
+- [ ] If a separately approved future migration applies, take a pre-migration backup and review the plan/downtime with client approval.
 - [ ] Apply only release-approved migrations using the documented deployment mechanism.
 - [ ] Verify schema/version and seed only approved reference data.
 - [ ] Run database connectivity, CRUD, transaction, and tenant-isolation checks.
@@ -168,11 +169,14 @@ If a mandatory item fails, mark deployment **Blocked** and escalate to the relea
 Complete every item in the actual application setup wizard where implemented; until then, use this runbook and record evidence.
 
 - [ ] Set client/school identity, locale, time zone, academic year, and regional formats.
-- [ ] Create the first named super-admin using a unique account and strong authentication.
+- [ ] Create the first named platform Super Admin using a unique account and strong authentication.
+- [ ] During each customer/tenant configuration, the platform Super Admin explicitly allocates/enables only the modules included for that customer; customer/school admins cannot change module allocation.
+- [ ] Verify module entitlement is enforced server-side across APIs, background jobs, exports, files and integrations; hiding navigation alone is insufficient.
 - [ ] Verify password reset and account recovery route.
 - [ ] Enable MFA where supported and required by policy.
 - [ ] Remove or disable default/demo accounts and default credentials.
 - [ ] Configure role permissions and least privilege; verify school/tenant isolation.
+- [ ] Confirm module allocation and user-role permissions are separate controls; tenant admins cannot grant themselves an unallocated module.
 - [ ] Configure email/SMS provider only if required; store credentials securely.
 - [ ] Configure notification recipients, escalation contacts, and alert delivery tests.
 - [ ] Configure database and file storage providers, then verify connectivity.
@@ -344,3 +348,19 @@ Do not mark an environment production-ready until this gate is completed for the
 
 Record evidence links, tool/version, date, scope, result, reviewer, exceptions and retest outcome. Standards are targets until verified; this checklist does not itself constitute a legal opinion, certification or compliance attestation.
 
+
+
+## Security deployment gate — legacy findings and rebuild controls
+
+The reference `SeekerGateway/Web.config` contains a hard-coded privileged SQL credential, `customErrors=Off`, debug compilation enabled and a legacy .NET Framework 4.5.1 target. Its Release transform is not evidence of a complete safe production configuration. Do not copy those values into any new environment. If the credential is live or reused, rotate/revoke it and inspect repository history, forks, artifacts and distributed copies; a source edit alone cannot remove historical copies. Use least-privilege database identities, environment-specific secret injection, supported runtimes, production-safe errors and debug-disabled release configuration.
+
+Before a client deployment can be called production-ready, verify from the actual deployment artifact (not just source config):
+- no committed or bundled credentials/secrets; required secrets are injected and not logged;
+- least-privilege database permissions and TLS/network boundaries are in place;
+- production debug is disabled and remote errors do not reveal stack traces, SQL or configuration;
+- backups are encrypted, off-host, monitored and a restore drill is recorded;
+- tenant-isolation and authorization negative tests pass against the release candidate;
+- module entitlements are enforced server-side; disabled/unallocated modules cannot be reached through direct APIs/jobs/files;
+- upload storage is non-executable, access-controlled and tested for malicious/oversized/invalid files.
+
+This checklist is a gate, not a claim that these controls have been implemented or tested. No production deployment or database operation was performed in this audit.

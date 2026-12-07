@@ -1,6 +1,12 @@
+using JunctionLms.Api.Modules;
+using JunctionLms.Api.Tenancy;
+
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddOpenApi();
+builder.Services.AddAuthorization();
+builder.Services.AddTenantContext();
+builder.Services.AddTenantModuleEntitlements();
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("LocalFrontend", policy =>
@@ -18,6 +24,10 @@ if (app.Environment.IsDevelopment())
     app.UseCors("LocalFrontend");
     app.MapOpenApi();
 }
+
+app.UseAuthorization();
+app.UseTenantResolution();
+app.UseTenantModuleEntitlements();
 
 app.MapGet("/health", () => Results.Ok(new
 {

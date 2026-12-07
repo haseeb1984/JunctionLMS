@@ -2,8 +2,53 @@
 
 **Document status:** Initial discovery baseline; incomplete until legacy source inventory and product-owner review are completed.  
 **Baseline inspected:** 2026-10-24  
-**Modern rebuild branch:** `modern/rebuild-foundation`  
+**Modern rebuild foundation:** `modern/rebuild-foundation`  
+**Current discovery branch:** `work/phase-1-discovery`  
+**Requirements register:** [`PHASE_1_DISCOVERY_AND_REQUIREMENTS_REGISTER.md`](PHASE_1_DISCOVERY_AND_REQUIREMENTS_REGISTER.md)  
+**Canonical future-agent handoff:** [`AGENT_HANDOFF_AND_SYSTEM_GUIDE.md`](AGENT_HANDOFF_AND_SYSTEM_GUIDE.md) — read first to avoid repeating discovery.  
+**Controller inventory:** [`LEGACY_CONTROLLER_INVENTORY.md`](LEGACY_CONTROLLER_INVENTORY.md)  
+**Identity/access audit:** [`IDENTITY_AUTHORIZATION_AUDIT.md`](IDENTITY_AUTHORIZATION_AUDIT.md)  
 **Safety rule:** No merge to `main`, production deployment, live-data migration, or production database changes without explicit approval.
+
+
+
+## Identity and persistence audit update (source-level, not runtime verified)
+
+The reference `BaseController` performs authentication/menu-permission handling in controller hooks and suppresses exceptions in those paths. The menu-permission, role-user, role and menu controllers expose CRUD-style actions over security configuration. These patterns require targeted verification; they do not alone prove a reachable bypass. The rebuild must use explicit fail-closed framework policies and tenant/resource checks on every request, not menu visibility.
+
+The EF6 `SIContext` declares entity sets and mapping registrations across identity, academic, finance and optional operations domains. This establishes the breadth of the reference ORM model only. SQL-table parity, relationships, constraints, indexes and seed dependencies are still unverified. No tenant-aware persistence boundary was established by this context-level pass; tenant identity and authorization remain mandatory rebuild foundations.
+
+**Next verification gate:** reconcile SQL tables against EF entities/maps, then build a route-to-role-to-tenant access matrix. Required negative cases include anonymous access, direct URL/API access without permission, cross-tenant CRUD/export/file access, unauthorized role/module grants, and authorization-store/cache failure. These tests have not been run.
+
+## Legacy schema reconciliation update (static source inventory)
+
+The checked-in SQL script contains 62 `CREATE TABLE` declarations, including `__MigrationHistory`. The EF6 context declares 61 `DbSet<T>` properties and 61 explicit mapping registrations; the remaining 61 SQL tables broadly align by count/name with the domain entity inventory. The script contains 91 foreign-key constraint additions detected by a static pattern scan. This is only a first-pass inventory: column types, primary keys, nullability, delete behavior, indexes/unique constraints and actual database behavior are not verified.
+
+No matches for conventional `tenant`, `schoolid`, `organizationid` or `customerid` column names were found in the legacy SQL script. That is a warning that the sample schema does not visibly encode the required tenant boundary with these names; it is not a substitute for full entity/query review. The rebuild must model tenant ownership and tenant-aware constraints explicitly. No database was connected, and no build, migration or test was run.
+
+## Entity spot-check update: identity, permission model and finance
+
+A targeted read of the User/Student models and their EF mappings confirms that both legacy entities carry a required password string (mapped with a 100-character maximum). This reinforces the rebuild requirement to separate authentication credentials from student/staff profile data and use a vetted identity/password-hashing implementation. Actual database password contents were not inspected in this pass.
+
+The legacy permission model has role-level and optional user-specific MenuPermission records with Create/Read/Update/Delete flags; RoleUser links roles and users. Precedence, deny semantics, multi-role policy and tenant boundaries remain unresolved. The new system must define these rules and enforce them in server-side authorization rather than relying on menu configuration.
+
+The Invoice entity stores totals, due amount, discount, a payment-status string and optional payment-method relationship. That model alone does not establish an immutable payment/receipt/refund ledger. The rebuild needs explicit transaction semantics, idempotency, reconciliation and audit history.
+
+## CRUD workflow and data-exposure audit update
+
+A confirmed sensitive-data issue exists in the legacy Student grid source: `StudentController.GetGrid` explicitly includes the student's `Password` property in its JSON projection. The inherited authorization and runtime route have not been tested, but the rebuild must never return password or password-hash fields from any profile/list API.
+
+Sampled Invoice, StudentAttendance, ClassRoutine, Assignment, ExamMark, LibraryIssueAndReturn and Notice controllers use broad entity binding or broad DbSet queries in action bodies. This supports requirements for tenant-scoped queries, DTO allowlists, server-side relationship validation, safe error handling and audit history. It does not by itself prove every route is unauthenticated or exploitable; base-controller filters and runtime behavior remain unverified.
+
+Assignment source confirms a file field/upload path, not a complete learner submission and feedback workflow. The new LMS must explicitly specify submissions, resubmissions, teacher feedback, grading and progress where required.
+
+## Deployment and data-integrity audit update
+
+The legacy `Web.config` includes a hard-coded privileged SQL credential, debug compilation enabled, detailed custom errors enabled and a .NET Framework 4.5.1 target. The inspected Release transform removes the debug attribute but does not establish a complete safe production configuration. The credential is intentionally not repeated in documentation. If live or reused, rotate/revoke it and review Git history/distributed copies; the rebuild must use least privilege and managed secret injection.
+
+Model spot-checks show student attendance with a nullable present flag but no date/session field in the sampled entity; timetable records link class/section/subject/teacher/day/times; exam marks link student/term/class/subject/section and numeric marks; library circulation links book/member and issue/due/return dates. Define the missing business rules and integrity constraints explicitly during the rebuild. These observations do not prove that no validation exists elsewhere in legacy code.
+
+No runtime host, database or credential was tested.
 
 ## 1. How to read this document
 
@@ -57,7 +102,8 @@ This is the target workflow map, not a claim that these workflows have already b
 - Academic year, terms/semesters, holidays and working days
 - Classes, sections, subjects, rooms and grading configuration
 - School-specific policies, numbering schemes and document templates
-- Optional subscription/plan/feature limits — **decision required**
+- Super-Admin-controlled module allocation/entitlements, with server-side enforcement — **required**
+- Optional commercial subscription/plan limits — **decision required**
 
 ### B. Identity, access and audit
 - Sign-in/sign-out, password setup/reset, account recovery
@@ -65,7 +111,7 @@ This is the target workflow map, not a claim that these workflows have already b
 - Staff/student/guardian account linking
 - Session security, rate limiting and failed-login handling
 - Audit trail for sensitive changes and financial actions
-- Legacy password-hash compatibility/migration — **decision and technical spike required**
+- Fresh identity implementation with secure password hashing and verified account recovery; no legacy password/data migration is planned because the reference database contains dummy/sample data.
 
 ### C. Admissions, students and guardians
 - Enquiry/application if required
@@ -184,7 +230,7 @@ For each workflow, record: actor/permission, preconditions, screen/API, validati
 
 ## 6. Current verified status snapshot
 
-- **Legacy architecture found in source:** ASP.NET MVC 5 / .NET Framework 4.5.1, Entity Framework 6, SQL Server connection configuration and a legacy schema script. Full controller/action, view, mapping and database reconciliation is still required.
+- **Reference-only legacy architecture found in source (not a production migration target):** ASP.NET MVC 5 / .NET Framework 4.5.1, Entity Framework 6, SQL Server connection configuration and a legacy schema script. Full controller/action, view, mapping and database reconciliation is still required.
 - **Legacy domain evidence:** entity sets/source references cover identity/access, students/guardians, staff, academic setup, attendance, assignments, exams, finance, library, transport, hostel, documents and communications. Each workflow must be checked against actual controller/service logic and safe evidence.
 - **Modern foundation:** React + TypeScript/Vite frontend and ASP.NET Core API scaffold exist on a separate rebuild branch. A health endpoint and sample dashboard UI exist.
 - **Modern demo limitation:** dashboard metrics, student rows and attendance/activity content are sample data. The Add Student interaction is in-memory only and is not a persisted student workflow.
@@ -254,8 +300,13 @@ Update this map, requirements inventory, architecture/configuration guide, deplo
 ### 11.3 Audit status and next evidence needed
 
 - **Legacy source found:** broad domain areas above; role/permission entities and controllers; one aggregate dashboard; payment-method/invoice structures.
-- **Not yet verified:** each controller action's authorization, all views and role landing flows, full payment behaviour, exact branch/campus support, schema constraints/foreign keys, database-to-code parity, file upload protections, notification delivery, build/runtime compatibility and live behaviour.
-- **Next audit pass:** enumerate all controller/action and view pairs; map each to EF entities and SQL tables; inspect role seeds/default roles and menu records; inspect payment, invoice and finance controllers; inspect database script for tenant/campus entities and credential-bearing fields; record findings in a source-to-feature matrix. No production access or database writes should be used for this discovery.
+- **Additional source areas inspected:** student/staff/guardian records, student/staff attendance, assignments, classes/subjects/timetable, exam terms/schedules/marks/grades/promotion, invoice/fee heads/income/expenses/payroll, visitors, notices/news/notifications and library circulation.
+- **Source-level risks recorded:** hard-coded privileged database credential; plaintext password comparison/storage in legacy account code; password fields in student/staff/guardian grid projections; broad exception suppression in the legacy menu-permission hook; assignment upload/error-handling concerns; CRUD paths requiring explicit resource/tenant authorization and DTO validation review.
+- **Not yet verified:** every controller action/view, inherited filters, exact route authorization, schema constraints/foreign keys, code-to-schema parity, upload implementation safety, notification delivery, full payment/reconciliation behavior, tenant/campus entities across all source areas, build/runtime compatibility and live behavior.
+- **Next audit pass:** complete source-to-feature matrix; reconcile SQL tables/columns/relationships with EF entities; inspect default roles/menu records and settings; review transport/hostel and external integrations; resolve MVP/module scope and architecture decisions. No production access or database writes are used for discovery.
+- **Data scope:** the purchased database/seed records are dummy/sample data and are not migrated to the fresh rebuild. No legacy password migration is required.
+- **Module governance:** platform Super Admin alone allocates modules to each customer during configuration. Customer/School Admin cannot self-enable modules; backend enforcement must cover APIs, jobs, exports, files and integrations.
+- **Evidence status:** these are source findings only. No modern build, automated test, runtime workflow or deployment has been verified by this audit pass.
 
 ## Trust, Security, Compliance, Accessibility and Engineering Standards (baseline policy)
 
@@ -291,3 +342,67 @@ This is the required control framework for the modernization. It is a target and
 ### Verification status and rule
 Every control is labelled `Not assessed`, `Planned`, `Implemented—unverified`, `Verified with evidence`, `Not applicable (reason recorded)`, or `Exception accepted (owner/date/expiry recorded)`. Source-code presence is not proof of runtime behaviour; automated scans are not proof of complete security or accessibility. Current legacy findings and all gaps remain tracked separately until retested.
 
+
+
+## Role and permission controller review (static source, not runtime verified)
+
+The legacy identity controllers implement role, role-user, menu and menu-permission CRUD and expose grid endpoints. A role grid projection includes a user password field; the login/register path also compares/stores password strings directly. This is a confirmed unsafe source pattern, not a claim about a tested live exploit. The inherited `BaseController` wraps authentication/menu access logic in broad exception suppression, so fail-closed behavior is not established. No runtime tests were run.
+
+**Rebuild direction:** use framework authentication with adaptive password hashing; keep credentials out of profile entities and API projections; define explicit platform Super Admin, tenant administrator, staff, student and guardian permission boundaries; enforce authorization at each API/resource and tenant scope; restrict module allocation to platform Super Admin; use allow-listed request DTOs and audited privileged changes. Menu configuration is UI navigation, not the security boundary.
+
+**Verification gate:** create a route/action inventory and negative authorization suite before marking security complete. Cover direct calls, missing permission records, authorization-store failure, role escalation, stale sessions, sensitive-field leakage and cross-tenant attempts. These remain open.
+
+
+### Account lifecycle: registration and sign-out (static review)
+
+The inspected legacy `AccountController` includes a registration POST that assigns a fixed role ID and stores the submitted password directly, without visible anti-forgery protection on that action; registration intent and external route restrictions remain unknown. Its sign-out action is GET-based. Modern account provisioning must prevent self-assigned platform privileges, validate invitation/registration policy, hash passwords, use anti-forgery protection for cookie-authenticated state changes, and invalidate sessions on logout or privilege revocation. These are source observations; no endpoint was exercised.
+
+
+## Entity mapping review — identity and invoice model
+
+Targeted EF6 mapping reads show credentials embedded in both `User` and `Student` entities; staff account data also directly requires designation, salary grade/type and a role. Separately, the mappings include both `User.RoleId` and a `RoleUser` join entity, so role assignment has two apparent representations whose actual runtime semantics remain unresolved. The modern system should separate identity credentials from student/staff domain profiles and define a single canonical role-assignment model.
+
+The legacy `MenuPermission` mapping permits optional menu/user links while requiring a role and cascading on role deletion. Effective permission precedence and nullable-record behavior need explicit definition and negative tests. The `Invoice` mapping links a student and optional payment method and stores status/fee-head text; it does not by itself establish a payment ledger, idempotent settlement, tenant ownership or immutable financial audit history.
+
+No runtime tests or live database operations were performed. Modern design gate: tenant-scoped resource access, one role model, identity-only credentials, explicit invoice/payment states and audited/idempotent settlement.
+
+## Controller/domain spot-audit — second and third passes (static source only)
+
+This section records additional source-level findings from targeted controller reads. It is not an exhaustive route inventory, and no endpoint was exercised. Where inherited authorization, filters, service-layer checks or runtime routing have not been traced, the finding is explicitly limited to the inspected action/source.
+
+### People, attendance, exams and communications
+
+- **Guardian records:** the inspected guardian grid projection includes a `Password` property. Do not expose credentials or hashes from any modern list/detail endpoint. Guardian access must be relationship-scoped to the linked student and permitted data categories; knowing a student or guardian ID is not authorization.
+- **Visitor records:** the grid includes visitor identity/contact/origin, person to meet, reason and visit date. Define least-privilege visibility, retention and access auditing for reception/security and management roles.
+- **Exam attendance:** the grid links student, term and subject with a present flag. Define valid assessment eligibility, tenant/class enrolment checks, duplicate prevention, correction/locking and audit semantics.
+- **Exam suggestions:** title, term, class, subject, suggestion and note fields are present. Specify intended audience, draft/published state, content sanitization and visibility rules.
+- **Notices and news:** source records include publish dates, role targeting/details and image/text fields. A record alone does not establish scheduling, delivery, read tracking or secure media handling. Define publication state, audience resolution, tenant scope, safe rich-text/media handling and delivery evidence.
+- **Notifications:** the inspected notification grid contains a table name, table ID, details and process URL. Treat these as untrusted references, not authorization. Use typed resource identifiers, re-authorize access when opened, avoid sensitive payloads in notification text, and record delivery/read/failure only where actually implemented.
+- **Assignments:** source confirms assignment metadata and an upload path, but the sampled source does not establish a complete student submission, resubmission, feedback, grading and progress workflow. Treat those as requirements to implement/verify rather than claiming they already exist.
+
+### Finance, configuration and documents
+
+- **Fee heads:** a name, amount and note are present. Decide whether amounts are defaults or binding charges, how effective dates work, and how issued invoices preserve historical charge/discount snapshots.
+- **Payroll and salary payments:** source exposes salary grade, base pay, allowances, deductions, gross/net, overtime, bonus, penalty, month and payment method, with an expense-ledger relationship. Calculations, period locking, approvals, settlement/reversal and accounting treatment require explicit rules and server-side recomputation.
+- **Expenses:** records include ledger head, payment method, amount, date, running year and note. Enforce tenant-scoped valid references, period/closing rules, approval thresholds and audited correction/reversal rather than silently editing posted transactions.
+- **Promotion:** source links student, source/destination session and class, destination section/roll and an exam remark. Define eligibility, destination roll uniqueness, atomic bulk processing, failure recovery and an immutable promotion history.
+- **Exam schedules:** term/class/subject/date/time/room fields are present. Validate start/end order, duration, room and teacher/resource conflicts, enrolment/tenant scope and concurrent schedule edits.
+- **My documents:** source includes optional user/student links, title, file name/extension/size. Enforce owner/tenant checks on upload, metadata, download and delete; validate content rather than trusting extensions; use storage abstraction, safe generated storage keys, size limits, scanning policy and retention controls.
+- **School settings:** the inspected app-setting source includes school name/contact, currency/language, logo, academic year/location and social links. Separate tenant-editable school configuration from platform-only configuration and secrets. Generic settings tables must never serve as a secret vault.
+- **Library/transport/email path discovery:** the actual controller paths have now been located under `SeekerGateway/Controllers/Library`, `/Transport` and `/Email`; initial failed lookups were incorrect path guesses, not missing features. Targeted source reads are summarized below. This still does not establish end-to-end completeness or runtime behavior.
+
+### Cross-cutting implementation constraints
+
+1. Build the remaining route/action inventory from the actual repository tree and trace inherited base-controller filters, attributes, service checks and route configuration before assigning endpoint exposure status.
+2. For every route, record HTTP verb/route, authentication requirement, platform-vs-tenant actor, module entitlement, resource-level permission, tenant predicate, request DTO, response fields, side effects and negative test evidence.
+3. Avoid entity binding for write endpoints and broad unbounded grid queries. Use allow-listed DTOs, server-side relationship validation, pagination, sorting/filter allowlists and tenant-scoped query services.
+4. A module entitlement check must cover direct API calls, scheduled/background work, exports, files and integrations. Hiding a navigation item is not a control.
+5. Treat stored notification URLs, uploaded filenames, file extensions, role IDs and client-supplied tenant IDs as untrusted input. Authorize the target resource on every access.
+6. No build, endpoint test, database connection, migration, deployment or live-data operation was performed for these observations. The audit status remains **static source review; behavior unverified**.
+### Additional source evidence after resolving controller paths
+
+- **Library catalogue and circulation:** `LibraryBookController` exposes grid fields including title, book identifier, ISBN, edition, author, language, price, quantity, location and cover image. `LibraryIssueAndReturnController` links a book and library member with issue, due and return dates. The inspected grid actions materialize the full corresponding table before projecting rows; upload code writes under `~/Uploads`. This does not prove copy-level inventory, barcode uniqueness, reservations, renewals, fines or tenant isolation. Modern design should distinguish a catalogue title from individually trackable copies where circulation rules require it.
+- **Transport routes and vehicles:** `TransportRouteController` exposes route title, start/end, fare and assigned vehicle; `TransportVehicleController` exposes vehicle number/model, driver, licence, contact and note. These source records do not establish vehicle capacity, driver credential expiry, student route allocation correctness, transport billing or safety/compliance workflows. Define unique identifiers, capacity/assignment validation and tenant-scoped access.
+- **Email messages, members and attachments:** `EmailMessageController.GetGrid` projects sender ID, subject, full `MailText`, send date and approval-related fields; `EmailMemberController` exposes recipient user ID and read state; `EmailAttachmentController` stores an attachment file URL and soft-delete flag, with upload to `~/Uploads`. The source fields suggest message/member/attachment records and an approval concept, but do not prove SMTP/provider delivery, recipient authorization, retry handling, delivery receipts or safe attachment download. Do not return full message bodies in broad grids; authorize sender/recipient/tenant access and keep uploaded content behind a protected storage/download service.
+- **Shared pattern in sampled controllers:** grid actions use unbounded `ToArray()` calls and create string-array JSON projections; create/edit actions commonly bind ORM entities directly and return exception messages in response content. These patterns warrant pagination, DTO allowlists, explicit field-level validation and safe error handling in the rebuild. They do not alone prove that every route is externally reachable or exploitable; inherited filters and runtime routing still need tracing.
+- **Upload validation status:** the sampled library cover, email attachment and document actions use a common upload helper and server upload directory. The helper's validation guarantees, generated filename behavior, allowed content types, size limits, malware scanning and download authorization were not established by these controller reads and must not be assumed.

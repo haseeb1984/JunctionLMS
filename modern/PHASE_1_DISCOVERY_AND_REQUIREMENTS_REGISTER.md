@@ -1,0 +1,533 @@
+# Junction LMS — Phase 1 Discovery & Requirements Register
+
+**Status:** Working baseline; discovery is not complete.
+**Created:** 2026-10-24
+**Working branch:** `work/phase-1-discovery`
+**Base:** `modern/rebuild-foundation`
+**Product:** Junction LMS — Powered by Junction Systems
+**Safety:** Do not merge to `main`, deploy to production, connect to a live customer database, or perform destructive operations without explicit owner approval.
+
+## 1. Purpose
+
+Establish an evidence-backed functional inventory and approved product architecture before implementing production workflows. The purchased repository and its SQL script are reference material and contain sample/dummy data for this rebuild. The target is a fresh modern product; no production-data migration from the purchased sample database is planned.
+
+This register records decisions, not claims that the corresponding functionality has already been implemented.
+
+## 2. Agreed product decisions
+
+| ID | Decision | Status | Implementation consequence |
+|---|---|---|---|
+| DEC-001 | Modern rebuild, not an incremental modernization of the legacy runtime | Agreed | Use the old source only to discover workflows, domain rules and requirements; do not carry forward unsafe implementation patterns. |
+| DEC-002 | Frontend: React + TypeScript | Agreed | Keep frontend strongly typed and separated from backend/domain logic. |
+| DEC-003 | Backend target: modern ASP.NET Core; proposed target is .NET 10 | Planned baseline | Verify supported SDK/runtime availability and hosting constraints before implementation lock. |
+| DEC-004 | Multi-tenant customer separation, tenant identity and authorization are core architecture | Agreed | Tenant scope must be enforced server-side across requests, data access, background jobs, files, exports, cache keys and audit events. |
+| DEC-005 | Advanced Branch/Campus Management is optional | Agreed | Do not make campus hierarchy mandatory for the core tenant model. |
+| DEC-006 | Modules are plug-and-play, but only the platform Super Admin controls customer module allocation | Agreed | During customer provisioning/configuration, Super Admin assigns/enables/disables the modules that customer is entitled to use. Customer/School Admin cannot change module allocation. Runtime enforcement is server-side; module allocation is separate from user role permissions. Enabling a module cannot imply that unimplemented code magically becomes available. |
+| DEC-007 | Database choice should be configurable where support is verified | Agreed in principle | Begin with a well-tested provider; design provider boundaries. SQL Server is the initial candidate because it is present in the reference source. MySQL/PostgreSQL support must not be claimed until migrations and workflows are tested. MongoDB is deferred pending a concrete requirement. |
+| DEC-008 | Deployment targets include local/on-premises PC or server, VPS/web hosting and cloud/Azure | Agreed target | Document profile-specific prerequisites, persistent storage, TLS, operations and backup constraints. Validate each profile before claiming support. |
+| DEC-009 | Secrets must not be hard-coded in source | Agreed | Use environment-based configuration or a secret manager; keep safe examples in source and never log secret values. |
+| DEC-010 | Passwords use secure adaptive hashing | Agreed | Use a vetted framework hasher/identity stack; never store or return plaintext passwords. |
+| DEC-011 | Account recovery is required | Agreed | Implement verified recovery, single-use expiring tokens, rate limits, non-enumerating responses, notifications and tenant-safe administrator-assisted recovery. |
+| DEC-012 | Backup and restore are first-class capabilities | Agreed | Include database plus file consistency, retention, off-site copy, alerting, restore verification and documented recovery objectives. |
+| DEC-013 | Testing is module/workflow based, risk based and evidence backed | Agreed | Avoid arbitrary test-per-line work. Test complete workflows, authorization boundaries, negative/failure paths and regression relevant to the change. |
+| DEC-014 | No merge to `main` or production deployment without explicit approval | Agreed | Work on feature/work branches and use reviewable pull requests. |
+| DEC-015 | Legacy database and seed records are dummy/sample data; production-data migration is not a target | Owner-confirmed | Build fresh schema and controlled development seed data. Do not infer that source-code credentials or unsafe patterns are safe just because sample records are dummy. |
+| DEC-016 | Security, accessibility and compliance evidence must be tracked honestly | Agreed | Target WCAG 2.2 AA and use a risk-appropriate OWASP ASVS baseline; do not claim certifications/compliance without assessment evidence. |
+
+## 3. Architecture principles
+
+1. **Tenant boundary first:** tenant identity is established by trusted server-side context, not an arbitrary client-supplied tenant ID. Cross-tenant access must fail closed.
+2. **Authorization is server-side:** hiding a menu or button is not permission enforcement. Check actions, resources and object-level access.
+3. **Secure identity lifecycle:** sign-in, sign-out, password setup/reset, recovery, session revocation, MFA/SSO extension points where appropriate, and administrative recovery policies are designed together.
+4. **No secret leakage:** secrets are configuration, never committed source. Do not expose credentials in logs, API responses, exports, diagnostics or browser bundles.
+5. **Provider-neutral domain boundaries, provider-specific verification:** provider abstraction must not pretend SQL dialects and migration behavior are identical.
+6. **Persistent, auditable workflows:** demo/in-memory UI must be labelled as such and never described as production functionality.
+7. **Super-Admin-controlled module allocation:** during customer provisioning/configuration, the platform Super Admin chooses which available modules are assigned/enabled for each tenant. Customer/School Admin can configure the school's data and users only within those assigned modules; they cannot enable, disable, purchase, or grant themselves additional modules. Enforce allocation on the server across APIs, background jobs, exports and integrations. Keep four concepts distinct: platform module availability, tenant entitlement/allocation, module runtime enabled state, and user role/permission. A future change to allocation is a privileged, auditable Super Admin action. Disabling a module must not leave unsafe API routes or scheduled jobs accessible.
+8. **Operational readiness is product functionality:** health checks, structured logs, backup/restore, migrations, configuration validation, release/rollback guidance and support diagnostics.
+9. **Data minimization:** return only the fields needed for the current actor and task; passwords and recovery secrets are never serialized.
+10. **Evidence before claims:** distinguish planned, source-found, implemented-unverified and verified behavior.
+
+## 4. Module inventory — discovery status
+
+The entries below are domains to reconcile against source and owner requirements, not a statement that every feature is required in release one.
+
+| Domain | Initial disposition | Discovery work still required |
+|---|---|---|
+| Platform/tenant provisioning | Core | Tenant lifecycle, initial owner setup, plans/entitlements decision, tenant-safe support operations |
+| Authentication, users, roles, permissions, recovery | Core | Personas, permission matrix, account lifecycle, recovery channels and session policy |
+| School profile, academic years/terms, classes, sections, subjects | Core candidate | Confirm mandatory first-release setup and academic rules |
+| Admissions, students, guardians | Core candidate | Field inventory, guardian relationships, transfers/withdrawal, imports, privacy |
+| Staff and HR | Audit then scope | Separate essential staff records from optional HR/payroll |
+| Attendance | Audit then scope | Daily/period rules, correction/locking, reporting and guardian visibility |
+| Timetable and teaching | Audit then scope | Confirm legacy source behavior and LMS teaching requirements |
+| Learning content, lessons, assignments, submissions, feedback, progress | Product requirement to validate | Build complete learning workflows, not just school-administration screens |
+| Exams, marks, grades, report cards, promotion | Audit then scope | Grading calculations, moderation, locking, correction and promotion rules |
+| Fees, invoices, receipts, payments, refunds, expenses | Audit then scope | Financial invariants, numbering, partial payments, reconciliation and approvals |
+| Notifications | Shared capability | In-app first; email/SMS/WhatsApp adapters only when configured and approved |
+| Reports and exports | Shared capability | Role and tenant scoping, export permissions, data minimization |
+| Documents/files | Shared capability | Storage abstraction, authorization, limits, safe upload/download and retention |
+| Library | Optional module candidate | Confirm business need and exact source workflows |
+| Transport | Optional module candidate | Confirm business need and exact source workflows |
+| Hostel | Optional module candidate | Confirm business need and exact source workflows |
+| Advanced Branch/Campus Management | Optional | Must not be a prerequisite for core tenant identity |
+| Junction LMS subscription billing | Separate product decision | Do not confuse SaaS subscription billing with a school's student fee ledger |
+| Online payment gateways | Optional integrations | Verify providers, merchant onboarding, webhook security, idempotency and reconciliation before claims |
+| Backup/restore/disaster recovery | Core platform capability | Select scheduling mechanism by deployment profile and verify restores |
+| Audit/security/operations | Core platform capability | Threat model, audit events, incident response, dependency inventory and monitoring |
+| Localization/accessibility | Platform foundation | WCAG 2.2 AA target; locale, time zone, calendar and language requirements |
+| Mobile app | Decision required | Do not assume native apps are required; assess responsive web and API requirements first |
+| Advanced analytics/proctoring/AI | Not approved as must-have | Only add after a validated business case |
+
+## 5. Initial source audit findings (sampled, not exhaustive)
+
+These are source-level observations from the purchased reference repository. They do **not** prove a production exploit or that every action is reachable; inherited filters, views, hosting configuration and runtime behavior still need targeted review. Legacy code is reference material for the fresh rebuild, not a production patch target.
+
+| Area | Source evidence | Observation / risk to carry into rebuild | Status |
+|---|---|---|---|
+| Database credentials | `SeekerGateway/Web.config`, `SIConnectionString` | Source contains a hard-coded privileged SQL Server credential. Do not repeat the secret in docs. If the credential was ever real or reused, rotate/revoke it and review repository history; use environment/secret-manager configuration and least privilege in the rebuild. | Source found; credential validity and history exposure not assessed |
+| Password handling | `SeekerGateway/Controllers/BaseIdentity/AccountController.cs` | Account code directly compares a submitted password with a stored password field and assigns submitted password text to that field. Rebuild with vetted identity/password hashing and secure recovery; do not migrate the sample passwords. | Source found; runtime reachability not assessed |
+| User-list projections | `SeekerGateway/Controllers/Users/StudentController.cs`, `SeekerGateway/Controllers/Users/UserController.cs` | Grid projections include a password property. Inspect response/view path to confirm exposure; rebuild must never return password hashes or secrets to browser-facing responses. | Potential data exposure; exact rendered response not verified |
+| Assignment file upload | `SeekerGateway/Controllers/Class/AssignmentController.cs` | Upload handling writes into an application uploads directory; action uses `ValidateInput(false)` and returns exception text in response. File-type/size/content validation and safe error handling require review; rebuild must use generated storage keys, allowlists, limits, authorization and non-sensitive errors. | Source found; exploitability not assessed |
+| Invoice CRUD | `SeekerGateway/Controllers/Accounting/InvoiceController.cs` | Grid reads invoice records and create/edit bind a full entity from the request. No tenant scoping is visible in these action bodies. Verify inherited authorization and query filters; rebuild must enforce tenant/resource authorization and explicit DTO allowlists on every operation. | Source found; inherited controls not fully assessed |
+| Exam-mark CRUD | `SeekerGateway/Controllers/Exam/ExamMarkController.cs` | CRUD actions bind and persist the entity, and the grid projects student/exam/class/subject/section/grade details. Verify action-level permissions, tenant scoping and mark-range/business-rule validation; rebuild needs server-side authorization, validated DTOs, grade rules and audit history. | Source found; inherited controls and rules not fully assessed |
+| Legacy authorization hook | `SeekerGateway/Controllers/BaseIdentity/BaseController.cs` | Authentication redirect and menu-permission logic are implemented in a base controller, while broad exception handlers suppress errors in initialization/action checks. This does not by itself establish secure fail-closed authorization; trace all routes, AJAX actions and exception paths. Rebuild must use explicit framework authorization policies and tenant/resource checks, with denial-by-default tests. | Source found; bypass/fail-open behavior not demonstrated |
+| Login and registration | `SeekerGateway/Controllers/BaseIdentity/AccountController.cs` | Login directly compares the submitted password to the stored field; registration stores the submitted password and assigns a role before saving the new user. Review role assignment and persistence ordering as reference behavior only. Rebuild must hash passwords and enforce explicit account-provisioning/role-assignment policy. | Source found; registration runtime outcome not tested |
+| Reference database and seed data | `db script.sql` | SQL script is a reference/sample artifact and includes password columns and sample insert statements. Per owner decision, do not import these records into the new system. | Migration excluded by decision |
+| Deployment readiness | `modern/CLIENT_DEPLOYMENT_RUNBOOK.md` | Runbook correctly warns the current scaffold is not production-ready; it has now been aligned with fresh database setup and Super-Admin-only module allocation. | Documentation updated on discovery branch; runtime features remain unverified |
+
+### Immediate risk-handling notes
+
+1. Treat the hard-coded credential as exposed source material: rotate/revoke if it was ever valid, remove it from active configuration, and assess Git history and any forks/copies. A repository edit alone does not erase history.
+2. Do not patch the purchased legacy application as the production product; implement secure equivalents in the modern rebuild and retain the source findings as acceptance criteria.
+3. For every CRUD/upload/financial action, confirm inherited filters, action-level authorization, object-level tenant checks, DTO binding, validation and error responses before rating severity or claiming exploitability.
+4. The audit is still partial. Findings above are deliberately labelled by evidence level; they are not a complete security certification.
+
+## 6. Functional domain audit — attendance, teaching and examinations (initial source pass)
+
+The following is a controller-level review of the reference source. Views, entity validation, database constraints, complete action paths, and inherited authorization must still be reconciled before a domain can be called fully audited.
+
+| Domain | Reference evidence | What appears in source | Rebuild requirements / unresolved checks | Status |
+|---|---|---|---|---|
+| Student attendance | `SeekerGateway/Controllers/Attendance/StudentAttendanceController.cs` | List/grid, details and create/edit-style CRUD patterns; grid reads attendance rows and projects student name, present flag and audit fields. | Define attendance date/session, class/section, period vs daily model, allowed status values, duplicate prevention, correction/locking, bulk marking, authorized correction history, reports and tenant scoping. Do not assume the boolean present flag covers leave/late/excused states. | Reference source found; business rules not established |
+| Staff attendance | `SeekerGateway/Controllers/Attendance/UserAttendanceController.cs` | List/grid and CRUD pattern for staff/user attendance, projecting username and present flag. | Confirm shift/schedule needs, date uniqueness, correction approvals, privacy and staff-vs-student policy separation. | Reference source found; business rules not established |
+| Assignments | `SeekerGateway/Controllers/Class/AssignmentController.cs` | Assignment listing includes title, class, subject, deadline, file, note and academic year; create/edit flow is present. | LMS rebuild must distinguish teacher-created task, student submission, submission timestamp, resubmission policy, feedback/grade, late policy, file access, notification and progress state. A teacher-side assignment record alone is not a complete learning workflow. | Partial reference workflow; learner submission path not confirmed in this controller |
+| Classes and fees | `SeekerGateway/Controllers/Class/ClassesController.cs` | Class record projects name/alias, teacher and several fee amounts. | Keep class setup separate from student fee ledger; define fee policy, currency, effective dates and whether class fees are merely defaults. Never infer paid balances from class fee fields. | Reference source found; financial semantics need owner decision |
+| Timetable | `SeekerGateway/Controllers/Class/ClassRoutineController.cs` | Routine records relate class, section, subject, teacher, day, start/end time and room. | Validate start before end, overlaps by room/teacher/class, timezone/calendar rules, teacher availability, substitutions and who may publish/edit a timetable. | Reference source found; conflict rules not verified |
+| Subjects and marks | `SeekerGateway/Controllers/Class/SubjectController.cs`, `SeekerGateway/Controllers/Exam/ExamMarkController.cs` | Subject metadata includes class/teacher and pass/full marks; exam-mark grid projects student, exam term, class, subject, section, mark fields, grade and remark. | Establish mark scale, maximum/obtained range, weighting, grade boundaries, rounding, missing/absent handling, moderation, correction approval, result publication and immutable audit history. Verify server-side validation rather than trusting posted entity values. | Partial reference workflow; grading rules not established |
+| Exam schedule | `SeekerGateway/Controllers/Exam/ExamScheduleController.cs` | Exam-term/class/subject/date/time/room/note fields are projected; CRUD pattern is present. | Validate schedule conflicts, date/time ranges, exam-term windows, room capacity if applicable, publication/cancellation and notification behavior. | Reference source found; rules not verified |
+| Shared CRUD/authorization pattern | The sampled controllers inherit `BaseController` and expose grids plus entity-bound create/edit actions. | A common base hook handles menu permissions; broad exception handling exists in that hook. Controller snippets do not prove each action is correctly authorized or tenant-scoped. | Rebuild with explicit authorization policies, resource-level tenant checks, DTO allowlists, validation, structured safe errors and tests for direct API/action access. UI/menu visibility is not a security boundary. | Architecture requirement; legacy runtime behavior not tested |
+
+### Required end-to-end acceptance journeys for these domains
+
+These are proposed meaningful workflow tests, not tests that have been run:
+
+1. **Attendance:** authorized teacher marks attendance for their assigned class/session; duplicate submission is handled deterministically; an unauthorized teacher cannot read or alter another class/tenant's records; an approved correction is audited and appears in reports.
+2. **Timetable:** authorized scheduler creates a valid period; overlapping teacher/room/class assignments are rejected according to approved rules; a permitted edit persists after reload and is visible only to the intended tenant/roles.
+3. **Assignment:** teacher publishes task with due date and allowed materials; assigned student submits a file/text response; invalid/oversized or unauthorized file access is denied; teacher feedback/grade and student progress persist.
+4. **Exams/results:** authorized staff schedules an exam without prohibited conflicts; marks outside configured bounds are rejected; grade calculation matches approved examples; publication/correction follows approval policy and leaves an audit trail.
+
+No runtime build or tests have been run as part of this source pass. Acceptance tests must be implemented/run against the modern rebuild only when the corresponding workflow exists and its rules are agreed.
+
+## 7. Functional domain audit — finance and academic progression (initial source pass)
+
+This is a controller-level source review only. It is not a validation of accounting correctness, database constraints, permissions at runtime, or regulatory suitability.
+
+| Domain | Reference evidence | What appears in source | Rebuild requirements / unresolved checks | Status |
+|---|---|---|---|---|
+| Student invoices / fees | `SeekerGateway/Controllers/Accounting/InvoiceController.cs`, `FeesHeadController.cs` | Invoice grid includes student, date, payment method, subtotal, discount, payment status, due amount, total and fee-head text; fee-head CRUD exposes name/amount/note. | Define invoice line items, currency, invoice numbering, issue/void rules, discount authorization, tax if applicable, partial payments, receipts, refunds/reversals, balance invariants, reconciliation, audit history and idempotency. Do not treat a payment-status field as proof of a secure payment workflow. | Reference CRUD found; ledger semantics and payment workflow not verified |
+| Income and expenses | `SeekerGateway/Controllers/Accounting/IncomeController.cs`, `ExpenseController.cs` | Records reference ledger head, payment method, amount, date, academic year and note. | Define approval and posting rules, permitted account heads, currency/decimal precision, correction/reversal rather than destructive edit, period locking, receipt/evidence attachment, reports and tenant scoping. | Reference CRUD found; accounting controls not verified |
+| Payroll | `SeekerGateway/Controllers/Accounting/SalaryPaymentController.cs` | Grid projects salary components such as basic salary, allowances, deductions, gross/net salary, overtime, bonus/penalty, month and payment method. | Payroll is sensitive and may be optional. Confirm scope; define formula ownership, rounding, statutory deductions by jurisdiction, salary-period uniqueness, approvals, payslips, access restrictions and audit retention. Never infer formula correctness from field names. | Reference fields found; formula and legal rules not verified |
+| Academic progression | `SeekerGateway/Controllers/Exam/PromotionController.cs` | Promotion grid links student, source/destination sessions, current/destination classes, destination section, exam-mark remark and next roll number. | Define eligibility, failed/incomplete results, repeat/hold rules, capacity, duplicate promotion prevention, destination roll-number uniqueness, transactional updates and reversible/audited corrections. Verify promotion changes student placement consistently, not only a history row. | Reference workflow found; rules and transaction behavior not verified |
+| Exam term / grading configuration | `SeekerGateway/Controllers/Exam/ExamTermController.cs`, `SeekerGateway/Controllers/Masters/ExamGradeController.cs` | Exam terms reference academic year and start date; grade records contain name, point and mark-from/mark-to boundaries. | Define date ranges, overlapping grade bands, inclusive/exclusive boundaries, gaps, rounding, grade-point rules, academic-year association and whether grading schemes can vary by program/tenant. Add validation and deterministic boundary tests. | Reference fields found; calculation behavior not verified |
+
+### Finance invariants and meaningful acceptance journeys
+
+These are proposed requirements and tests, not executed test results:
+
+1. Invoice totals are calculated server-side from validated line items/discount policy; clients cannot submit arbitrary due/paid totals.
+2. A payment is recorded exactly once under retry/duplicate webhook conditions; receipt and ledger balances reconcile; reversal/refund is an auditable compensating transaction.
+3. A user without the required finance permission cannot read/export another tenant's invoices, payroll, income or expense data by changing an identifier or directly calling an endpoint.
+4. Period close/locking prevents prohibited backdated edits; authorized corrections retain an audit trail.
+5. Grade-band boundary cases are deterministic, and promotion validates eligibility and destination uniqueness inside a transaction.
+
+### Product boundary
+
+School fee collection is a school operational ledger. Junction's own SaaS subscription billing is a separate product capability and must not share concepts or reports accidentally. Online gateway integrations remain unverified until provider adapters, signed webhook verification, idempotency, reconciliation and merchant onboarding are implemented and tested.
+
+## 8. Functional domain audit — people, communications and library (initial source pass)
+
+| Domain | Reference evidence | What appears in source | Rebuild requirements / unresolved checks | Status |
+|---|---|---|---|---|
+| Students and guardians | `SeekerGateway/Controllers/Users/StudentController.cs`, `GuardianController.cs` | Student records include guardian, contact/address, DOB, class/section, roll/registration, discount and profile fields; guardian records include relation, contact, profession and address. Both sampled grid projections include a password field. | Keep credentials separate from student/guardian profile data; define guardian-to-student many-to-many/relationship rules, multiple guardians, emergency contacts, consent/visibility, admissions, transfers/withdrawal, duplicate detection, safe import/export and tenant-safe access. Exclude password fields from every response. | Reference CRUD found; password projection is a source-level data-exposure risk; relationship rules not established |
+| Staff/users | `SeekerGateway/Controllers/Users/UserController.cs` | User grid filters by role name or a role-ID threshold and projects profile/contact, employment, salary grade/type and account status fields; the projection includes password. | Define account vs employment profile, staff lifecycle, deactivation/session revocation, role assignment authority, private HR field access, multi-role rules and least-privilege exports. Avoid magic role-ID thresholds; use explicit role/policy semantics. | Reference CRUD found; credential projection and role-filter assumptions need review |
+| Visitors | `SeekerGateway/Controllers/Users/VisitorController.cs` | Visitor log fields include name, phone, origin, person to meet, reason, remarks and visit date. | Confirm reception workflow, minimum necessary personal data, retention/deletion, access restrictions and whether check-in/check-out or approval is required. | Reference CRUD found; lifecycle/privacy policy not established |
+| Notices and news | `SeekerGateway/Controllers/Announcement/NoticeController.cs`, `NewsController.cs` | Notice records include publish date, role targeting and details; news records include publish date, image and text. | Define draft/publish/archive, audience/tenant scoping, scheduling, safe rich-text handling, media validation, accessibility, notifications and edit history. Role-targeted notice visibility must be enforced server-side, not just hidden in UI. | Reference CRUD found; publish/audience behavior not fully verified |
+| Notifications | `SeekerGateway/Controllers/Notification/NotificationController.cs` | Notification records project table name/ID, details, process URL, read status, recipient user/role and audit fields. | Rebuild with tenant-bound recipient resolution, authorized deep links, read/unread semantics, delivery/retry/idempotency, retention, privacy-safe content and channel adapters only when configured. Never trust a client-supplied URL/recipient without validation. | Reference fields found; delivery pipeline not verified |
+| Library circulation | `SeekerGateway/Controllers/Library/LibraryIssueAndReturnController.cs` | Issue/return record references book, member, issue date, due date and return date. | Confirm inventory/copy-level tracking, member eligibility, due-date rules, overdue/fine policy, renewals, lost/damaged books, duplicate active loans and atomic availability updates. Separate library membership from platform login identity. | Reference workflow found; inventory and fine rules not established |
+
+### People/data-protection acceptance journeys (proposed, not run)
+
+1. A tenant-authorized registrar creates a student and links one or more permitted guardians; duplicate registration/roll numbers are handled according to approved scope and the record persists after reload.
+2. A guardian can access only linked student information explicitly permitted by policy; changing student IDs or URLs cannot cross tenant or relationship boundaries.
+3. Staff deactivation revokes applicable sessions and blocks subsequent protected requests; changing a role requires a separately authorized action and produces an audit record.
+4. A notice reaches only the intended tenant/roles; direct API access by an excluded user is denied.
+5. Library checkout rejects unavailable copies or duplicate active loans; return updates availability once, including safe handling of retries.
+
+## 9. Functional domain audit — optional operations and configuration (initial source pass)
+
+| Domain | Reference evidence | What appears in source | Rebuild requirements / unresolved checks | Status |
+|---|---|---|---|---|
+| Library catalogue | `SeekerGateway/Controllers/Library/LibraryBookController.cs` | Book fields include title, book ID, ISBN, edition, author, language, price, quantity, storage location and cover picture. | Distinguish title-level bibliographic records from physical copies; define unique barcode/copy identity, stock adjustments, duplicate ISBN handling and file/image validation. | Reference CRUD found; inventory model needs confirmation |
+| Transport assignment | `SeekerGateway/Controllers/Transport/TransportMemberController.cs` | Member record can reference route plus optional user or student. | Define who is eligible, whether student/staff assignment is exclusive, route/stop/vehicle capacity, effective dates, fees, safeguarding and tenant-scoped parent visibility. | Reference relationship found; operational rules not established |
+| Hostel allocation | `SeekerGateway/Controllers/Hostel/HostelMemberController.cs` | Member record references room and optional user or student. | Define bed-level occupancy, room capacity, dates, overlapping stays, gender/safeguarding rules where applicable, fees, incidents and move-out. Room-level assignment alone may not prevent over-occupancy. | Reference relationship found; capacity/occupancy rules not established |
+| School settings | `SeekerGateway/Controllers/Setting/AppSettingController.cs` | Settings include school identity/contact, currency, language, logo, academic year, location and social links. | In the multi-tenant rebuild, settings must be tenant-scoped and must not accidentally become global mutable platform settings. Define locale/time-zone/currency behavior and safe branding uploads. | Reference settings found; tenancy boundaries not established |
+| Generic settings | `SeekerGateway/Controllers/Setting/SettingController.cs` | Generic setting grid exposes setting key, value and group. | Classify settings as public, tenant-configurable, platform-only or secret. Never display secret values in grid/API; restrict writes and audit security-sensitive changes. | Reference settings found; sensitive setting classification not verified |
+| EF model inventory | `SeekerGateway.DataAccess/1 EF/SIContext.cs` | Entity Framework 6 context uses `SIConnectionString` and declares entity sets for identity, academic, student/guardian, attendance, exams, finance and operations. | Reconcile each DbSet and relationship against SQL tables, views, constraints and migrations. EF entity presence alone does not prove table parity, referential integrity or runtime behavior. | Source found; full schema reconciliation pending |
+
+### Optional module activation acceptance requirements (proposed, not implemented/tested)
+
+- Platform Super Admin can allocate only modules that exist and are available in the platform release.
+- Customer/School Admin cannot add or remove entitlements, even by direct API request or altered client payload.
+- A disabled module denies its protected API, jobs, exports, file access and integration entry points; hiding a menu is not sufficient.
+- Re-enabling a module validates dependencies and configuration without silently fabricating missing data or enabling unimplemented functionality.
+- Allocation changes record actor, tenant, previous/new state, timestamp and reason; caches and background workers observe the change safely.
+- Existing tenant data is preserved according to a documented disable/retention policy; module disable is not an implicit data deletion.
+
+## 10. Identity, menu-permission and persistence mapping audit (source pass)
+
+### Identity and access-control observations
+
+| Evidence | Source observation | Risk / rebuild acceptance requirement | Evidence status |
+|---|---|---|---|
+| `SeekerGateway/Controllers/BaseIdentity/BaseController.cs`, `Initialize` | Authentication redirect is wrapped in a broad `catch (Exception)` that suppresses errors. | An exception during identity lookup must not accidentally allow an unauthenticated request to proceed. Use framework authentication middleware and explicit fail-closed policies; test missing/invalid identity and dependency failure paths. | Source pattern confirmed; runtime bypass not demonstrated |
+| `SeekerGateway/Controllers/BaseIdentity/BaseController.cs`, `OnActionExecuting` | Menu-based access logic is centralized in a base controller and wrapped in a broad exception handler that suppresses errors. It derives role/user IDs from session-like helper values, reads menu permissions from shared cache, and branches differently for AJAX requests. | Menu navigation cannot be the security boundary. Rebuild must enforce authenticated identity, tenant scope, role/permission and resource ownership in server-side policies for every API/action, including AJAX, exports, downloads and background jobs. Exceptions must deny access or return a safe error; no authorization failure should be silently swallowed. | Source pattern confirmed; exploitability requires targeted route/runtime tests |
+| `SeekerGateway/Controllers/BaseIdentity/MenuPermissionController.cs` | Grid loads all menu-permission rows; create/edit actions accept a bound entity and persist it. The controller inherits `BaseController`. | Confirm exact effective permission model and whether a privileged administrator boundary exists. Rebuild needs explicit platform-vs-tenant admin policies, DTO allowlists, tenant-safe queries, audit records and tests against direct requests. | CRUD pattern confirmed; effective authorization not fully assessed |
+| `SeekerGateway/Controllers/BaseIdentity/RoleUserController.cs` | Role/user association grid reads all role-user rows; create/edit actions bind and persist the association. | Prevent users from assigning platform-level roles or changing another tenant's role assignments. Enforce role-assignment allowlists, tenant boundaries, least privilege and audit history on the server. | CRUD pattern confirmed; effective authorization not fully assessed |
+| `SeekerGateway/Controllers/BaseIdentity/RoleController.cs` and `MenuController.cs` | Role and menu CRUD patterns exist; grids read the corresponding records. | Treat role definitions and route/menu metadata as privileged configuration. Do not assume menu visibility grants authorization or that a role label is a trusted security claim. | Source found; runtime policies not verified |
+
+### EF model inventory — what this pass establishes
+
+- `SeekerGateway.DataAccess/1 EF/SIContext.cs` declares EF6 `DbSet` properties for identity/access, school setup, people, attendance, teaching, exams, finance, notifications/email, library, transport, hostel and documents.
+- The same context explicitly registers mapping classes in `OnModelCreating`, including maps for those declared entity sets. This confirms a broad legacy ORM model, **not** that every SQL table is represented, every relationship is correct, or the application can successfully run against the script.
+- SQL table-by-table parity, primary/foreign keys, unique constraints, nullability, indexes, delete behavior and seed dependencies remain **pending**. The legacy SQL script is sample/reference data and will not be migrated into the rebuild.
+- The legacy context connects by the named `SIConnectionString`; no tenant-aware query filter or tenant key is established by this context-level inspection. This is not a claim that every entity has been checked. The rebuild must define tenant ownership explicitly and enforce it in persistence and authorization, with cross-tenant negative tests.
+
+### Required role/permission verification matrix (not yet executed)
+
+1. Anonymous request to every protected route/API is denied, including AJAX and file endpoints.
+2. Authenticated user without the relevant permission is denied by direct URL/API request even if the menu item is hidden.
+3. Tenant A cannot read, create, update, delete, export, upload, download or associate records belonging to Tenant B.
+4. School Admin cannot allocate modules or grant platform Super Admin roles.
+5. Platform Super Admin can allocate only released/available modules and every allocation change is audited.
+6. A permission-store/cache/database failure does not turn into allow-by-default behavior.
+7. Read/create/update/delete permissions are tested independently; one permission flag cannot accidentally imply the others.
+8. Role changes and module-allocation changes invalidate relevant caches and apply consistently to APIs and background jobs.
+
+**Execution status:** These are acceptance requirements only. No build, runtime security test, database connection, migration, or destructive operation was performed in this pass.
+
+## 11. Legacy SQL script vs EF6 inventory — first-pass reconciliation
+
+A source-level inventory was performed against `db script.sql` and `SeekerGateway.DataAccess/1 EF/SIContext.cs` on the discovery branch.
+
+| Check | Observed result | Interpretation |
+|---|---|---|
+| SQL `CREATE TABLE` declarations | 62 | Includes `__MigrationHistory`; this is a script inventory, not proof the database was installed or executed. |
+| EF6 `DbSet<T>` declarations | 61 | The context declares 61 domain entity sets. |
+| Explicit EF mapping registrations | 61 | `OnModelCreating` registers 61 mapping classes, matching the DbSet count. |
+| Domain tables vs DbSets/maps | 61 domain tables after excluding `__MigrationHistory`; names broadly correspond to the 61 context entities | Initial count/name-level alignment looks promising; column, type, nullability, key, relationship and mapping parity has not yet been proven. |
+| SQL foreign-key constraints | 91 FK constraint additions detected by source-pattern scan | Requires per-constraint validation and comparison with mapping classes; do not treat the count alone as integrity verification. |
+| Tenant/school/customer ownership columns | No matches for `tenant`, `schoolid`, `organizationid` or `customerid` in this SQL script | Strong signal that the reference schema does not express the required tenant boundary using those conventional column names. Full model review is still required; rebuild must not inherit this limitation. |
+| Database indexes and uniqueness | Not reconciled in this pass | Extract and verify unique constraints/indexes separately, especially identity, attendance, invoices, exam marks and library circulation. |
+
+### Reconciliation limits and next steps
+
+- This was a static text inventory of the checked-in SQL script and EF context, not a live database inspection. No SQL server was contacted and no migration/build/test was run.
+- The SQL script's `__MigrationHistory` table is framework history metadata, not a product domain entity expected as a DbSet.
+- Next, compare each of the 61 entity mappings against the matching table's columns, primary key, foreign keys, delete behavior, indexes and nullability. Then inspect seed insert order and role/menu data, while excluding the sample data from the modern rebuild.
+- The new schema must explicitly represent tenant ownership and enforce tenant-aware uniqueness and relationships. Do not merely add a tenant column without reviewing every foreign key, unique key, query, background job and file/export path.
+- Because this is a modern rebuild, the output of this reconciliation is a requirements/risk checklist; it is not a migration plan for carrying the legacy schema forward.
+
+**Execution status:** Static source inventory only; schema parity and runtime integrity remain unverified.
+
+## 12. Entity and mapping spot-check — identity, permissions and invoices
+
+| Entity/mapping | Source-level evidence | Rebuild consequence | Status |
+|---|---|---|---|
+| User model and `UserMap` | `SeekerGateway.Models/Models/User.cs` declares a required `Password` string; `SeekerGateway.DataAccess/Maping/UserMap.cs` limits it to 100 characters. The controller audit separately found direct password comparison/assignment. | Do not carry this field contract forward. Use a vetted identity implementation with adaptive hashes, credential reset/change flows and no password/hash fields in response DTOs. | Confirmed source design; runtime/storage contents not independently inspected |
+| Student model and `StudentMap` | `SeekerGateway.Models/Models/Student.cs` also declares a required `Password` string; the mapping applies a 100-character maximum. Student records include guardian, class, section, roll/registration and contact fields. | Separate learner profile from authentication credentials. Link an optional identity account through a deliberate relationship; define age-appropriate account provisioning and guardian access. Avoid duplicating credentials on the student profile. | Confirmed source design; learner sign-in flow not fully traced |
+| MenuPermission model/map | Model contains RoleId, optional UserId, MenuId and IsCreate/IsRead/IsUpdate/IsDelete flags. Mapping requires Role and permits optional Menu/User. | Define whether permissions are role defaults, user overrides, or both; specify precedence and deny semantics. Enforce the result in server-side policies and audit privilege changes. UI menu configuration alone is not authorization. | Source fields/relationships confirmed; effective policy remains unresolved |
+| RoleUser model/map | Role-user join stores RoleId and UserId; mapping requires both and configures cascading deletes. | Decide whether multi-role assignment is supported. Add tenant-safe assignment rules, role allowlists and audit events; review cascade behavior against account-retention requirements. | Source fields/relationships confirmed; product rule pending |
+| Invoice model/map | Invoice stores student, date, payment method, subtotal, discount, payment status, due amount, total, fee-head text and audit fields; payment method is optional. No dedicated payment transaction entity is established by this model alone. | Define invoice/receipt/payment/refund ledger semantics, immutable transaction history, currency/rounding, numbering, partial payment allocation, idempotency and reconciliation. Do not treat a status string or due amount as a verified accounting ledger. | Model shape confirmed; complete finance workflow unresolved |
+
+### Tenant-safety note
+
+The sampled User, Student, MenuPermission, RoleUser and Invoice entity contracts do not declare an obvious tenant ownership field. This is a limited spot-check, not a claim about every legacy entity or inherited query. The new design must explicitly define tenant ownership and protect all relationships and lookup paths; never trust client-supplied tenant IDs without validating them against authenticated server-side context.
+
+## 13. CRUD controller and workflow spot-check
+
+The following are source-level observations from the listed controller files. Because these controllers inherit `BaseController`, this pass does not establish whether every route is reachable by an unauthenticated user; inherited authorization, routes, filters and views must be verified. The findings are still concrete rebuild requirements.
+
+| Source | Confirmed source pattern | Rebuild requirement |
+|---|---|---|
+| `SeekerGateway/Controllers/Users/StudentController.cs`, `GetGrid` | JSON grid projection explicitly includes `c.Password` alongside student contact/profile fields. | Never serialize credential material. Remove credential fields from student DTOs entirely; use an explicit response allowlist and regression test that responses contain no password/hash/token fields. Treat the legacy response as sensitive even if current data is dummy. |
+| `SeekerGateway/Controllers/Accounting/InvoiceController.cs` | Grid loads invoices without a visible tenant filter; POST Create binds the full `Invoice` entity; POST Edit marks the submitted entity as modified. Exceptions are returned through response content. | Use tenant-scoped query handlers and narrow create/update DTOs. Calculate totals server-side, constrain mutable fields, preserve transaction/audit history, and return safe error identifiers rather than exception details. |
+| `SeekerGateway/Controllers/Attendance/StudentAttendanceController.cs` | Grid loads attendance records without a visible tenant filter; create binds a full entity and edit marks a submitted entity modified. | Define attendance session/date/status/recording actor and correction rules. Enforce tenant/class/section scope, duplicate prevention, correction audit and server-calculated ownership. |
+| `SeekerGateway/Controllers/Class/ClassRoutineController.cs` | Grid queries all routines; create/edit bind the full routine entity; dropdowns draw classes, sections, subjects and teachers from unscoped sets in the action bodies. | Validate that class, section, subject and teacher belong to the same tenant and valid academic context; prevent teacher/room/time conflicts transactionally. |
+| `SeekerGateway/Controllers/Class/AssignmentController.cs` | Assignment records include title, class, subject, deadline, file, note and session; upload helper writes under `~/Uploads`. The controller record alone does not show student submissions/feedback. | Validate uploads by allowlisted type/size/content, generate safe server filenames, store outside executable web root or behind authorized download endpoints, and implement submission/feedback/progress workflows if confirmed as required. |
+| `SeekerGateway/Controllers/Exam/ExamMarkController.cs` | Create/edit accept a full mark entity and persist it; dropdowns provide student, exam term, class, subject, section and grade. | Validate all relationships are consistent and tenant-scoped; enforce maximum marks, grading rules, moderation/approval and audit history; define controlled corrections and publication. |
+| `SeekerGateway/Controllers/Library/LibraryIssueAndReturnController.cs` | Create/edit bind and persist the full circulation entity; record fields include book/member/issue/due/return dates. | Track physical copy/availability, enforce no invalid double-issue or return transitions, calculate overdue status/fees only by approved rules, and audit circulation changes. |
+| `SeekerGateway/Controllers/Announcement/NoticeController.cs` | Notice grid loads notice rows and exposes title, publish date, target role and details; create/edit bind the full entity. | Scope notices to tenant, validate target audiences and publish windows, sanitize rich text, and distinguish draft/published/archived states. |
+
+### Cross-cutting conclusions
+
+- Several sampled CRUD controllers use direct entity binding and `EntityState.Modified`. This is an over-posting and state-integrity risk pattern that must be replaced with request DTOs and explicit allowed-field updates; runtime exploitability is not asserted here.
+- Sampled grids query broad DbSets without a tenant filter visible in the action body. Since tenant ownership is mandatory for Junction LMS, tenant scope must be enforced by a trusted server-side context and checked on every related entity, not supplied as an arbitrary client parameter.
+- Many actions catch exceptions and return `ex.Message` in response content. The rebuild should log diagnostic detail server-side with correlation IDs and return stable, non-sensitive error responses.
+- A visible assignment file record does not prove a student submission workflow exists. Keep submission, resubmission, feedback, grading and progress as requirements to confirm rather than claiming they exist in the legacy app.
+
+**Execution status:** Source inspection only. No routes were invoked, no exploit was attempted, and no build/test/runtime checks were run.
+
+## 14. Deployment configuration and data-integrity spot-check
+
+### Legacy configuration risks
+
+- `SeekerGateway/Web.config` contains a SQL connection string with a privileged SQL Server login and a hard-coded password. The literal credential is deliberately not reproduced here. If the credential is live or reused anywhere, rotate/revoke it, inspect history and distributed copies, and replace it with a least-privilege identity delivered through an approved secret store/environment configuration. Editing the file alone does not erase Git history.
+- The same config sets `customErrors` to `Off`, compilation debug to `true`, and targets .NET Framework 4.5.1. These are legacy reference findings, not a claim about any deployed environment. The rebuild must use supported runtimes, production-safe error handling, debug disabled in production, secure headers/cookies/TLS and environment-specific configuration validated by deployment checks.
+- `Web.Release.config` removes the debug attribute but does not, in the inspected content, provide a concrete production connection-string override or replace the custom-error setting. Do not assume a Release transform makes the legacy config safe.
+- No production host, live SQL Server, runtime configuration or actual credential validity was tested.
+
+### Data integrity and domain rules surfaced by model spot-check
+
+| Domain | Source evidence | Requirement to specify in rebuild |
+|---|---|---|
+| Student attendance | `StudentAttendance` stores StudentId and nullable boolean `IsPresent`; no attendance date/session field appears in the sampled entity. | Define date/session, statuses (present/absent/late/excused as approved), class/session scope, duplicate prevention, attendance edits and audit history. |
+| Timetable | `ClassRoutine` links class, section, subject, teacher, weekday and start/end times. | Validate start before end; prevent class/section, teacher and room overlaps; verify the selected subject/teacher is valid for the class and tenant. |
+| Exam marks | `ExamMark` links student, term, class, subject, section, mark, obtained mark and grade. | Define maximum marks and numeric precision, obtained-mark bounds, grading algorithm, duplicate result key, moderation and publication workflow. |
+| Library circulation | `LibraryIssueAndReturn` links book/member with issue, due and optional return dates; mapping requires book/member and configures non-cascading deletes. | Define physical-copy inventory, issue/return state transitions, date validity, member eligibility and concurrent issue prevention. |
+
+These are model-shape observations and required domain decisions, not assertions that all validation is absent elsewhere in the application.
+
+**Execution status:** Static configuration/model inspection only. No secret was tested, no credential was used, and no host/database was contacted.
+
+## 15. Discovery procedure and evidence rules
+
+For each domain, inspect and reconcile:
+- Controllers/actions and their call paths
+- Views and browser-facing request/response shapes
+- Models, validation, relationships and mapping configuration
+- EF context and entity sets
+- SQL schema and seed statements as reference artifacts
+- Roles, menu permissions and any action/resource checks
+- File, email, notification, payment and scheduled-job side effects
+- Error handling, duplicate submission/idempotency and data integrity
+- Relevant configuration, dependency versions and licensing notices
+
+Record every finding with source path and symbol, purpose, inputs, actor/permissions, reads/writes, side effects, gaps, modern target, evidence required and status. A menu, controller, entity or SQL table alone does not prove a working feature.
+
+### Status vocabulary
+
+- **Not assessed**
+- **Reference source found**
+- **Partially implemented in reference**
+- **Potential defect / risk**
+- **Planned for rebuild**
+- **Implemented — unverified**
+- **Verified with evidence**
+- **Decision required**
+- **Out of scope (reason recorded)**
+
+Never claim 100% completion until the declared scope, evidence and acceptance gates are complete. If a source search is limited, state its scope; “not found” is not proof of universal absence.
+
+## 16. Test strategy
+
+Use module-level and end-to-end acceptance tests rather than arbitrary line-by-line test creation.
+
+For each module, define:
+- Normal business journey(s)
+- Validation and business-rule boundaries
+- Authentication, role permission, tenant isolation and object-level authorization
+- Persistence and relationship integrity
+- Failure paths, retries, duplicate submissions and external dependency failure
+- Relevant accessibility checks
+- Regression scope based on shared architecture and risk
+- Recorded test evidence, defects and unresolved limitations
+
+Critical shared components (tenant resolution, authorization, authentication/recovery, financial writes, migrations and backup/restore) require broader regression because their impact crosses module boundaries. Do not label a test as passed unless it was actually run and results were observed.
+
+## 17. Immediate work sequence
+
+1. **Freeze the discovery baseline:** confirm branch safety and preserve `main`.
+2. **Inventory reference source:** enumerate controllers/actions, views, models, mappings, SQL tables, configurations, dependencies and license notices.
+3. **Build source-to-feature matrix:** link each discovered feature to its evidence and target module; identify duplicates, gaps and unverified assumptions.
+4. **Define MVP and decisions:** separate must-have school/LMS workflows from optional modules and integrations.
+5. **Lock architecture records:** tenant strategy, auth/recovery, module activation, database provider, file storage, deployment profiles and backup design.
+6. **Update system-flow map and deployment runbook:** keep prerequisites, configuration, flows, risks and release gates synchronized.
+7. **Implement one vertical slice at a time:** start with tenant-safe identity/configuration foundation, then a complete representative workflow; avoid isolated UI-only features.
+8. **Verify and report:** run only justified tests, document actual results, and request owner decisions where rules are genuinely ambiguous.
+
+## 18. Open decisions (do not silently assume)
+
+- Shared database with tenant keys versus database-per-tenant; consider hybrid only if justified.
+- Which database provider is supported first and which are later candidates.
+- First-release role/persona matrix and whether users can hold multiple roles.
+- Whether Junction LMS commercial subscription/plan enforcement is in scope for the first release.
+- Exact grading, promotion, attendance correction, fee/refund, payroll and invoice-numbering rules.
+- Required language(s), calendars and time-zone behavior.
+- Email provider and recovery policy for users without registered email.
+- Required integrations and their customer onboarding/credential ownership.
+- RPO/RTO, backup retention, off-site storage and operator responsibility by hosting profile.
+- Licensing and written rights for white-label, derivative works and redistribution.
+
+## 19. Definition of done for Phase 1
+
+Phase 1 discovery is complete only when:
+- All in-scope source areas have a recorded inspection status.
+- The source-to-feature matrix covers identified controllers/actions, views, models/mappings and SQL tables, with unresolved mappings called out.
+- Product owner has approved MVP modules and critical business rules.
+- Architecture decisions and unresolved decisions are documented.
+- Security, accessibility, deployment, backup/restore and recovery requirements are reflected in the system-flow map and runbook.
+- No unsupported claim is presented as verified behavior.
+- No changes have been merged to `main` or deployed to production.
+
+**Current phase status:** In progress. This document is a working register; the full audit and implementation have not been completed or runtime-verified.
+
+
+## Identity and authorization audit update — role/menu controllers (static source review)
+
+**Evidence reviewed:** `AccountController.cs`, `BaseController.cs`, `RoleController.cs`, `RoleUserController.cs`, `MenuController.cs`, and `MenuPermissionController.cs` on the discovery branch. No runtime request or exploit test was performed.
+
+- The legacy login query compares the submitted password directly with `User.Password`; the registration action assigns the submitted password directly to that property. Rebuild authentication using a vetted identity stack and adaptive password hashing; do not migrate this credential implementation.
+- `RoleController.RoleUserGetGrid` and `RoleController.MenuPermissionGetGrid` project user/permission data; the former role controller's `UserGetGrid` projection includes `c.Password`. Treat this as a confirmed sensitive-field projection in source. Whether a particular grid is reachable and rendered to an unauthorized viewer depends on the inherited controller hook, routing and views and remains unverified.
+- Role, role-user, menu and menu-permission controllers expose CRUD-style actions over authorization configuration. The sampled actions bind posted entities and mark them modified, so the rebuild must use explicit DTOs/allow-listed fields, validate grants against the acting administrator's authority, and audit role/permission changes.
+- `BaseController.Initialize` and `OnActionExecuting` suppress exceptions around authentication/menu authorization. The code also uses menu records as part of access checks. This creates a fail-open risk that must be tested, but source inspection alone does not establish a working bypass.
+- The login action derives a role claim from the first role-user relation. Multiple-role semantics, missing-role handling, session invalidation after role changes and cache invalidation were not established by this review.
+- Menu visibility is not authorization. Every endpoint, including grid, export, AJAX, file, background-job and direct URL/API paths, needs server-side policy and resource/tenant checks.
+
+**Required modern acceptance cases (not yet run):** anonymous request to every protected route; authenticated user without permission calling actions directly; attempted role escalation; missing/duplicate role assignments; authorization-store/cache failure must deny by default; stale session after role revocation; sensitive-field response scan confirming passwords and secrets never appear; cross-tenant role/user/menu manipulation must be rejected.
+
+
+### Additional account-lifecycle observations
+
+- The legacy `register` GET/POST actions are present on `AccountController`; the POST assigns a fixed role ID and accepts a password without visible model validation or an anti-forgery attribute in the inspected action. Whether public registration is intended or route-restricted elsewhere has not been established. In the rebuild, customer user provisioning must follow an explicit policy; tenant users must never self-assign platform roles or module entitlements.
+- The legacy `signout` action is a GET action. The modern application should use a state-changing POST with anti-forgery protection where cookie authentication is used, revoke/expire the session appropriately, and test CSRF and session invalidation.
+- These are source-review findings only. No live endpoint was called and no exploitability claim is made.
+
+
+## Entity and mapping spot-check — identity separation and financial boundaries
+
+**Evidence reviewed:** `UserMap.cs`, `StudentMap.cs`, `RoleUserMap.cs`, `MenuPermissionMap.cs`, and `InvoiceMap.cs` under `SeekerGateway.DataAccess/Maping`. Static source review only.
+
+- `UserMap` maps `User.Password` with a 100-character maximum and requires direct `Role`, `Designation`, `Gender`, `SalaryGrade` and `SalaryType` relationships. Authentication identity is mixed with staff/employment profile fields. The modern design should separate credential/account identity from staff profile and employment/payroll records.
+- `StudentMap` separately maps `Student.Password` and a required `RoleId`, alongside school/class/section fields. Student profile data should not own credentials; student/guardian access should be represented through identity links and explicit relationship policies.
+- `UserMap` has a direct `RoleId` relationship while `RoleUserMap` also models user-to-role associations. The legacy role model therefore has two apparent assignment mechanisms. Their runtime semantics and seed dependencies are unresolved; the rebuild must choose one canonical role-assignment model and test migration/provisioning rules.
+- `MenuPermissionMap` allows optional menu and user references, requires a role, and configures cascade delete for the role relation. The effect of nullable or overlapping role/user grants on effective permissions needs explicit rules; do not carry implicit precedence forward.
+- `InvoiceMap` requires a student, optionally references a payment method, and maps status and fee-head text. This mapping alone does not establish a payment transaction ledger, idempotency key, provider reconciliation, immutable receipt history, tenant ownership or accounting-grade audit trail.
+- No live database was connected and no migrations/tests were run. These are design risks to resolve, not proof of runtime failure.
+
+**Modern acceptance criteria:** account credentials are held only by the identity subsystem; role assignment has one canonical model; tenant and resource scopes are enforced in persistence/service boundaries; invoice issuance and payment settlement are distinct state transitions; payment callbacks are idempotent; financial corrections are audited rather than silently overwriting history.
+
+
+## Controller/action and authorization spot-audit — first-pass matrix
+
+**Evidence reviewed:** controller source for StudentController, UserController, StudentAttendanceController, UserAttendanceController, AssignmentController, ClassRoutineController, ExamMarkController, InvoiceController, MenuPermissionController, and BaseIdentity/BaseController. Static source review only; no endpoints or database were run.
+
+| Domain / controller | Observed legacy action/data surface | Modern requirements and verification gate |
+|---|---|---|
+| Students | Index, grid, details, create/edit/delete patterns; grid projects profile/contact, guardian, class/section, role, registration and password fields | Student profile separated from identity credentials; tenant-scoped list/detail/write; field-level DTOs; guardian relationship access; no credential values in projections |
+| Staff / users | Employee and user listing; grid includes staff profile/employment fields, account flags and password field; default filtering uses a role-name parameter or numeric RoleId > 4 | Explicit role and employment policies; no magic role-ID thresholds; least-privilege projections; staff profile, account state and payroll permissions separated |
+| Student attendance | Grid exposes student and boolean IsPresent; create binds an entity and persists it | Define attendance status, date/session/class scope, uniqueness, correction/approval and audit rules; validate student belongs to tenant/class; prevent duplicate records |
+| Staff attendance | Grid exposes user and boolean IsPresent; entity-bound create and persistence pattern | Define shifts/leave/attendance states if in scope; tenant/resource scoping; duplicate prevention, correction history and permission matrix |
+| Assignments | Grid includes title, class, subject, deadline, file, note and academic session; upload helper writes under application Uploads | Treat teacher assignment creation separately from student submissions, feedback and grading; enforce class/subject ownership; file type/size/content validation, safe storage, download authorization and non-leaking errors |
+| Timetable / class routine | Class, section, subject, teacher, weekday, start/end time and room are exposed; entity-bound create pattern | Validate class-section-subject-teacher consistency, time ranges and conflicting teacher/room/class schedules; tenant scope and audit changes |
+| Exam marks | Grid includes student, exam term, class, subject, section, obtained/full marks, grade and remark; entity-bound create pattern | Server-side mark bounds and enrollment checks; grading policy/version; draft/submit/approve/publish lifecycle if required; prevent duplicate marks and audit corrections |
+| Fee invoice | Grid exposes student, date, payment method, subtotal, discount, status, due, total and fee-head text; create persists an invoice entity | Separate invoice issuance from payment transactions and reversals; derive totals server-side; immutable receipt/audit trail; idempotent payment processing; tenant ownership and reconciliation |
+| Menu / permissions | Menu permission CRUD exposes role, optional user, menu and CRUD flags. BaseController.OnActionExecuting attempts to resolve menu grants, but wraps the overall check in a broad exception handler | Menu visibility must never be the security boundary. Implement centralized server-side authorization policies, default-deny behavior and resource/tenant checks; define role-vs-user grant precedence; test every endpoint and HTTP verb. Broad exception suppression in legacy authorization is a high-priority review signal, not proof by itself that a bypass is exploitable |
+
+### Cross-cutting observations from this sample
+
+- The sampled grid actions commonly serialize full-table query results and return them as JSON; the student/staff projections explicitly include password fields. Rebuild must use purpose-specific response DTOs and tenant-filtered pagination rather than exposing persistence entities.
+- The inspected create actions often accept an ORM entity as a request model. This creates over-posting risk unless the binding surface is constrained; the rebuild should accept validated command DTOs and set protected ownership/audit fields server-side.
+- BaseController uses menu CRUD flags as part of action handling and catches exceptions around the overall authorization check. Static inspection cannot establish the exact runtime outcome for every route, inherited filter or AJAX call. A complete route-by-route authorization matrix and negative tests remain mandatory.
+- No controller in this sample demonstrates a tenant predicate in the displayed query. That is not a complete proof that no other layer adds scope, but the modern design must make tenant scoping explicit and centrally testable.
+- Controller naming and a CRUD screen do not prove a complete user workflow. In particular, an assignment record is not proof of student submission/feedback, and an invoice record is not proof of a payment ledger.
+
+### Next audit gates
+
+1. Finish controller/action inventory across all controller folders, including GET/POST verbs, uploads/downloads, exports, AJAX endpoints and inherited authorization behavior.
+2. Map each action to roles, tenant scope, data sensitivity and module entitlement; record unresolved evidence instead of assuming permissions from menu names.
+3. Inspect corresponding views and model validation for student/staff attendance, assignment submission, exams and finance; identify UI-only rules that require server enforcement.
+4. Define acceptance journeys and negative tests from business workflows, then run only after the modern implementation and test environment are ready. No tests are claimed as run in this discovery pass.
+
+
+## Controller/action audit — second domain sample
+
+**Evidence reviewed:** SalaryPaymentController, ExpenseController, PromotionController, ExamScheduleController, AppSettingController and MyDocumentController. Static source inspection only.
+
+| Domain | Directly observed in inspected controller | Rebuild requirements / open questions |
+|---|---|---|
+| Payroll | Salary payment grid exposes salary grade, basic pay, allowances, deductions, gross/net, overtime, bonus, penalty, month, payment method and expense ledger head | Define payroll period and employee linkage; establish server-owned calculation rules, rounding, approval, payment/reversal state, restricted payroll permissions and immutable audit. Do not trust client-supplied gross/net totals. |
+| Expenses | Expense grid exposes ledger head, payment method, amount, date, running year and note | Define accounting period/tenant, valid ledger relationships, authorization thresholds, attachment/receipt requirements, reversal/correction behavior and reports; validate amounts and period state server-side. |
+| Promotion | Promotion grid links student, source/destination academic sessions and classes, destination section/roll and an exam-mark remark | Define eligibility, repeat/skip/graduate rules, destination capacity and roll-number uniqueness; make bulk promotion transactional, previewable and auditable with a safe rollback/correction process. |
+| Exam scheduling | Schedule grid exposes term, class, subject, date, start/end time, room and note | Validate term/class/subject consistency, nonnegative duration, room/teacher/student conflicts, and publish/change notifications. |
+| School configuration | App settings grid exposes school identity/contact, currency/symbol, language, logo, academic year, location, social links and footer | Split platform configuration from tenant-owned school settings. Apply tenant scope and audit changes; define localization/currency semantics and safe logo/file handling. Secret values must not be stored or returned as ordinary settings. |
+| Documents | MyDocument grid exposes optional user/student association, title, file name, extension and size | Define private ownership and sharing rules, tenant-scoped metadata, malware/content checks, storage abstraction, safe download authorization, retention/deletion and audit. A file identifier must not grant access by itself. |
+
+### Additional cross-cutting design constraints
+
+- Payroll and expense amounts must be calculated/validated server-side and changes must be traceable. The legacy grid fields do not establish correct formulas or accounting controls.
+- Promotion should be a domain operation, not an unrestricted row insert: it can change a student's academic placement and therefore needs eligibility validation, transaction boundaries and an auditable result.
+- School branding/configuration and platform-wide settings are different security scopes. The customer-facing school administrator must never gain platform Super Admin controls by editing generic settings.
+- File metadata is not proof of safe file content or authorization. The modern storage service must enforce tenant/resource authorization on every upload, preview and download, regardless of local disk or cloud provider.
+- These are requirements derived from inspected controller fields and patterns, not claims that every listed workflow exists or is broken in the legacy runtime. Related models, views, routes and inherited policies still require review.
+
+
+## Controller/action audit — family access, exam attendance, notices and configuration
+
+**Evidence reviewed:** GuardianController, VisitorController, ExamAttendanceController, ExamSuggestionController, NoticeController, NewsController, FeesHeadController, and SettingController. Static source review only.
+
+| Domain | Source evidence observed | Modern acceptance requirements |
+|---|---|---|
+| Guardian / family records | Guardian grid projects contact/address, profession, relation, profile/about fields and a Password property | Treat guardian contact and family links as sensitive; remove credentials from all projections; enforce guardian-to-student relationship checks for every student record, document, invoice, attendance and result endpoint |
+| Visitor register | Grid returns visitor identity/contact, origin, intended staff member, reason, remarks and visit date | Limit visibility to authorized office/security staff; define retention and deletion; avoid broad exports; audit access to sensitive visitor logs |
+| Exam attendance | Grid projects student, exam term, subject, present flag and audit fields | Validate the student is eligible for that exam/subject and within the tenant; define duplicate keys, correction authority and reconciliation with published exam results |
+| Exam suggestions | Records contain title, exam term, class, subject, suggestion text and note | Define intended audience and visibility; ensure student-facing content is only published to the correct class/term; sanitize rich text and audit publication/edit history |
+| Notices / news | Notice grid contains title, publish date, role-target field and details; news grid includes title/date/image/text | Distinguish draft, scheduled and published states; enforce audience targeting server-side, tenant ownership, safe rich-text/media handling and publication audit. A role label in a row does not by itself prove correct delivery or access control |
+| Fee heads | Grid contains fee-head name, amount and note | Define fee-head lifecycle, effective dates and whether amount is a default versus a binding charge; preserve historical invoice amounts when fee configuration changes; tenant-scope every fee head |
+| Generic settings | Setting grid exposes key, value and group as ordinary fields | Do not use generic settings as a secret store. Classify keys, allowlist editable values, restrict platform settings to Super Admin, scope school settings to their tenant and audit security-relevant changes |
+
+### Confirmed source-level sensitive-data exposure in this sample
+
+GuardianController.GetGrid explicitly includes Guardian.Password in its projected output. This is a source-level finding, not proof that an unauthenticated user can reach the action; effective exposure depends on routing, inherited authorization, deployment configuration and runtime behavior. The rebuild requirement is unconditional: no API response, grid, export, log or error payload may expose a credential, password hash, reset token or authentication secret.
+
+### Cross-cutting authorization rules to carry into the route matrix
+
+- Guardian access must be relationship-based, not merely “logged in” or “guardian role.” A guardian may access only the student records explicitly linked to that identity and allowed by product policy.
+- Role-targeted notice delivery must check tenant, publication state, audience, and individual/resource permissions on the server; hiding a link is not access control.
+- Generic key/value settings are a potential privilege boundary. Module allocation and platform-wide configuration remain Super Admin responsibilities; school administrators cannot grant modules or change platform security settings.
+- Retention, export and audit requirements apply to visitor logs, family data, student documents, exam records and finance records. Retention periods and local legal requirements remain product decisions to confirm, not assumptions made by this audit.
+
+
+## Optional operations and communications — evidence status refinement
+
+**Evidence reviewed:** HostelController, NotificationController and related previously inventoried model/controller directories. Static source review only; controller path/name mismatches in this repository mean some controller files were not found at the expected paths, so no claims are made about their action implementations without matching source evidence.
+
+- Hostel controller exposes a grid for hostel name/type, address and contact details. This confirms a hostel master-data surface, not a complete accommodation workflow. Room occupancy, capacity enforcement, student allocation, move-out, fees, safeguarding and tenant ownership require model/view/action review.
+- Notification controller exposes notification records with table name, table ID, details and a process URL. A stored notification row does not prove delivery, authorization or safe deep-link behavior. Modern notifications should reference typed domain events/resources, enforce authorization again when opened, avoid exposing sensitive details in payloads, and track delivery/read/failure state only where the product requires it.
+- The legacy project has email-related controller/model areas, but expected controller paths for message/attachment files did not resolve in this branch. Their actual endpoints and delivery behavior remain unverified; do not infer email delivery, attachment security or notification-provider support from folder names.
+- Library, transport and hostel module names indicate potential domain areas, but inventory alone is not evidence of end-to-end workflows. Each optional module needs explicit entitlements, data model, authorized actions, failure behavior and acceptance journeys before being marked complete.
+- Optional modules must be safe when disabled: API calls, background work, navigation, exports, files and integrations must all respect the tenant entitlement. Hiding a menu entry is insufficient. Re-enabling a module must restore only implemented, configured functionality and must not bypass authorization or data migration checks.
+
+**Evidence limitation:** Static reads of individual controllers are partial samples. The complete route table, all HTTP verbs, global filters, inherited controller behavior, views, file download routes, background jobs and runtime authorization still need a systematic pass. Findings should be marked confirmed, suspected or not verified rather than presented as runtime conclusions.
+
+## Additional controller evidence — library, transport, email and routing (static source review)
+
+The actual controller paths have been resolved by listing the repository directories; earlier failed attempts used incorrect guessed filenames and should not be read as evidence that these modules are absent.
+
+- `SeekerGateway/Controllers/Library/LibraryBookController.cs` exposes book catalogue metadata (title/identifier/ISBN/edition/author/language/price/quantity/location/cover image). `LibraryIssueAndReturnController.cs` links a book and member with issue/due/return dates. Copy-level inventory, renewals, reservations, fines, duplicate prevention and tenant scoping are not established by these reads.
+- `SeekerGateway/Controllers/Transport/TransportRouteController.cs` exposes route title/start/end/fare/assigned vehicle; `TransportVehicleController.cs` exposes vehicle number/model, driver, licence, contact and note; `TransportMemberController.cs` links a route to optional user/student records. Capacity, driver credential expiry, assignment conflicts, billing and tenant isolation remain unverified.
+- `SeekerGateway/Controllers/Email/EmailMessageController.cs` grid projection includes the full message body (`MailText`) along with subject, sender and approval-related fields. `EmailMemberController.cs` records recipient/read state; `EmailAttachmentController.cs` records file URL and soft-delete state. These are source records only: external email delivery, approval enforcement, retries, recipient authorization and delivery receipts are not verified. Modern list APIs should not return full message bodies by default.
+- `SeekerGateway/Controllers/FileManager/MyDocumentController.cs`, library cover uploads and email attachment uploads write through a shared helper to `~/Uploads`. The helper's filename generation, content validation, size limits, malware scanning and protected-download behavior were not verified. Do not assume file extensions or stored URLs are safe.
+- `SeekerGateway/App_Start/RouteConfig.cs` uses a conventional `{controller}/{action}/{id}` MVC route. `FilterConfig.cs` registers `HandleErrorAttribute`; this global error filter does not itself establish authentication/authorization. Each controller inherits `BaseController`, but its effective route/action authorization still needs tracing across initialization, action filters, menu permission logic and error paths.
+- The sampled grid actions commonly materialize full tables using `ToArray()` before projecting string-array JSON. Create/edit actions commonly bind ORM entities directly and may return exception messages. Modern endpoints require pagination, request DTO allowlists, tenant-scoped queries, server-side relationship validation and non-sensitive error responses.
+
+**Evidence boundary:** these are static source observations. No routes were invoked, no HTTP authorization tests were run, no email was sent, no file upload was executed, and no database was connected. Continue route-to-role-to-module-to-tenant mapping before assigning exposure or exploitability conclusions.
