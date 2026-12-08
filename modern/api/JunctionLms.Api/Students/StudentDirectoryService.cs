@@ -1,0 +1,113 @@
+using JunctionLms.Api.Tenancy;
+
+namespace JunctionLms.Api.Students;
+
+public sealed record UpdateStudentPersonalDetailsCommand(
+    string FirstName,
+    string LastName,
+    DateOnly DateOfBirth,
+    string? GuardianName,
+    string? GuardianPhone);
+
+public sealed record StudentListQuery(string? Search, int Page = 1, int PageSize = 25);
+
+public sealed record StudentPage(
+    IReadOnlyList<Student> Items,
+    int Page,
+    int PageSize);
+
+public sealed class StudentNotFoundException(Guid studentId)
+    : KeyNotFoundException($"Student '{studentId}' was not found.");
+
+public sealed class StudentDirectoryService(
+    ITenantContext tenantContext,
+    IStudentStore studentStore)
+{
+    private Guid TenantId
+    {
+        get
+        {
+            if (!tenantContext.IsResolved || tenantContext.TenantId == Guid.Empty)
+                throw new InvalidOperationException("A verified tenant context is required.");
+
+            return tenantContext.TenantId;
+        }
+    }
+
+    public async ValueTask<Student> GetAsync(Guid studentId, CancellationToken cancellationToken)
+    {
+        if (studentId == Guid.Empty)
+            throw new ArgumentException("A student identifier is required.", nameof(studentId));
+
+        return await studentStore.FindByIdAsync(TenantId, studentId, cancellationToken)
+            ?? throw new StudentNotFoundException(studentId);
+    }
+
+    public async ValueTask<StudentPage> ListAsync(
+        StudentListQuery query,
+        CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(query);
+
+        if (query.Page < 1)
+            throw new ArgumentOutOfRangeException(nameof(query), "Page must be at least 1.");
+        if (query.PageSize is < 1 or > 100)
+            throw new ArgumentOutOfRangeException(nameof(query), "Page size must be between 1 and 100.");
+
+        var search = string.IsNullOrWhiteSpace(query.Search) ? null : query.Search.Trim();
+        if (search?.Length > 120)
+            throw new ArgumentOutOfRangeException(nameof(query), "Search cannot exceed 120 characters.");
+
+        var offset = checked((query.Page - 1) * query.PageSize);
+        var items = await studentStore.ListAsync(
+            TenantId,
+            search,
+            offset,
+            query.PageSize,
+            cancellationToken);
+
+        return new StudentPage(items, query.Page, query.PageSize);
+    }
+
+    public async ValueTask<Student> UpdatePersonalDetailsAsync(
+        Guid studentId,
+        UpdateStudentPersonalDetailsCommand command,
+        CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(command);
+
+        var tenantId = TenantId;
+        var student = await studentStore.FindByIdAsync(tenantId, studentId, cancellationToken)
+            ?? throw new StudentNotFoundException(studentId);
+
+        student.UpdatePersonalDetails(
+            command.FirstName,
+            command.LastName,
+            command.DateOfBirth,
+            command.GuardianName,
+            command.GuardianPhone,
+            DateOnly.FromDateTime(DateTime.UtcNow));
+
+        if (!await studentStore.UpdateAsync(tenantId, student, cancellationToken))
+            throw new StudentNotFoundException(studentId);
+
+        return student;
+    }
+
+    public async ValueTask<Student> ChangeStatusAsync(
+        Guid studentId,
+        StudentStatus status,
+        CancellationToken cancellationToken)
+    {
+        var tenantId = TenantId;
+        var student = await studentStore.FindByIdAsync(tenantId, studentId, cancellationToken)
+            ?? throw new StudentNotFoundException(studentId);
+
+        student.ChangeStatus(status);
+
+        if (!await studentStore.UpdateAsync(tenantId, student, cancellationToken))
+            throw new StudentNotFoundException(studentId);
+
+        return student;
+    }
+}
