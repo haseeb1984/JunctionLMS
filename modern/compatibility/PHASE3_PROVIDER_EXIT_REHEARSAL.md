@@ -100,3 +100,27 @@ Never mark the rehearsal PASS if a required stage was skipped. A test not run is
 All stages are **NOT RUN**. No alternate provider has been selected. No provider replacement, fork, migration rehearsal, backup/restore rehearsal or production change is claimed.
 
 Phase 3 remains IN PROGRESS. The legal review, named dependency/security owner and backup, approved vulnerability response targets, funded exit contingency, actual rehearsal, and final residual-risk acceptance remain outstanding. Phase 4 remains gated.
+
+
+## 6. Automated disposable-database preflight implementation — 2026-12-08
+
+A fail-closed connection-target preflight has been added:
+
+- `modern/compatibility/mysql-provider-microting/guard_disposable_mysql.py`
+- `modern/compatibility/mysql-provider-microting/test_guard_disposable_mysql.py`
+
+The preflight checks the supplied connection string without opening a database connection and without printing credentials. It requires a loopback host, an exact database name from a short allowlist, the dedicated `junction_lms` CI user, and a non-empty password. It rejects duplicate connection-string keys and explicitly disabled TLS modes.
+
+Six unit tests cover an approved loopback target, remote-host rejection, wrong-database rejection, wrong-user rejection, missing-password rejection, and duplicate-key rejection.
+
+The Microting harness itself now independently checks loopback host, exact `junction_lms_microting_compat` database, and the dedicated CI user before constructing its EF Core context. The workflow runs the preflight regression suite and invokes preflight checks for the Microting and Identity compatibility targets before their database operations.
+
+Implementation commits:
+- Guard: `d84c7294e12fc20d543798e90ca5dd0cee11a4c1`
+- Unit tests: `4651a0ca93dcba309badca12ade41e2a30a968ec`
+- Harness-level Microting guard: `d54e1ccce52818fd8bd0160f9cf93eeab93d3956`
+- CI workflow wiring: `b01b2a7659512f1ea6ebe640c33728dcf2e50d3d`
+
+Verification status: the six-test preflight suite and workflow wiring have been committed, but CI for these new commits has not yet produced a verified result. Do not claim these new checks passed until the workflow run completes. The preflight is a routing guard, not a complete security boundary: database network isolation, secret management, least-privilege grants, and disposable-instance lifecycle controls remain required. It does not itself create, backup, restore, or delete databases.
+
+The provider-exit rehearsal stages A–E remain NOT RUN. This preflight implementation does not select an alternate provider or authorize a migration, production change, or Phase 4.
