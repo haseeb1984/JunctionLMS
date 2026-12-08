@@ -9,6 +9,15 @@ if (string.IsNullOrWhiteSpace(connectionString))
     return 2;
 }
 
+var mysql = new MySqlConnectionStringBuilder(connectionString);
+if (mysql.Server is not ("127.0.0.1" or "localhost" or "::1") ||
+    mysql.Database != "junction_lms_microting_compat" ||
+    mysql.UserID != "junction_lms")
+{
+    Console.Error.WriteLine("Refusing to run: only the loopback junction_lms_microting_compat database and dedicated CI user are allowed.");
+    return 2;
+}
+
 var options = new DbContextOptionsBuilder<CompatibilityDbContext>()
     .UseMySql(connectionString, new MySqlServerVersion(new Version(8, 4, 13)))
     .Options;
