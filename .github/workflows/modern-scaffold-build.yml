@@ -154,6 +154,41 @@ jobs:
         working-directory: modern/compatibility/identity-microting
         run: dotnet run --configuration Release --no-restore
 
+      - name: Generate SPDX 2.3 package inventory for Microting provider evaluation
+        if: always()
+        run: |
+          if [ -f modern/compatibility/mysql-provider-microting/obj/project.assets.json ]; then
+            python3 modern/compatibility/mysql-provider-microting/generate-nuget-spdx.py \
+              modern/compatibility/mysql-provider-microting/obj/project.assets.json \
+              artifacts/sbom/microting-provider.spdx.json \
+              --project-name JunctionLms-Microting-Provider-Compatibility
+          else
+            echo "Microting assets file unavailable; SPDX artifact not generated."
+            exit 1
+          fi
+
+      - name: Generate SPDX 2.3 package inventory for Identity prototype
+        if: always()
+        run: |
+          if [ -f modern/compatibility/identity-microting/obj/project.assets.json ]; then
+            python3 modern/compatibility/mysql-provider-microting/generate-nuget-spdx.py \
+              modern/compatibility/identity-microting/obj/project.assets.json \
+              artifacts/sbom/identity-microting.spdx.json \
+              --project-name JunctionLms-Identity-Microting-Compatibility
+          else
+            echo "Identity assets file unavailable; SPDX artifact not generated."
+            exit 1
+          fi
+
+      - name: Upload package-level SPDX inventories for legal review
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: junctionlms-nuget-spdx-inventories
+          path: artifacts/sbom/*.spdx.json
+          if-no-files-found: error
+          retention-days: 30
+
       - name: Report and enforce resolved Identity prototype dependency license metadata
         if: always()
         run: python3 modern/compatibility/mysql-provider-microting/print-dependency-inventory.py modern/compatibility/identity-microting/obj/project.assets.json --fail-on-missing
