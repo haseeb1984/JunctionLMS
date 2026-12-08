@@ -180,6 +180,13 @@ jobs:
             exit 1
           fi
 
+      - name: Validate SPDX 2.3 inventory structure and cross-references
+        if: always()
+        run: |
+          python3 modern/compatibility/mysql-provider-microting/validate-spdx-inventories.py \
+            artifacts/sbom/microting-provider.spdx.json \
+            artifacts/sbom/identity-microting.spdx.json
+
       - name: Upload package-level SPDX inventories for legal review
         if: always()
         uses: actions/upload-artifact@v4
