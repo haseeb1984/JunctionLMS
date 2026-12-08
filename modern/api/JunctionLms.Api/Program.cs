@@ -8,6 +8,7 @@ using System.Threading.RateLimiting;
 using System.Net;
 using JunctionLms.Api.Modules;
 using JunctionLms.Api.Security;
+using JunctionLms.Api.Students;
 using JunctionLms.Api.Tenancy;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -39,6 +40,7 @@ builder.Services.Configure<ForwardedHeadersOptions>(options =>
 });
 
 builder.Services.AddOpenApi();
+builder.Services.AddStudentApplication();
 
 // Login endpoints must opt into this named policy with RequireRateLimiting("login").
 // The key is the effective remote address after trusted forwarded-header processing;
@@ -114,8 +116,6 @@ if (!app.Environment.IsDevelopment())
     app.UseHsts();
 }
 
-// Redirect HTTP in every environment. Development launch settings expose a
-// local HTTPS endpoint so Secure authentication/antiforgery cookies remain usable.
 app.UseHttpsRedirection();
 
 if (app.Environment.IsDevelopment())
@@ -123,13 +123,8 @@ if (app.Environment.IsDevelopment())
     app.MapOpenApi();
 }
 
-// Endpoint routing must run before endpoint-specific rate limiting. The login
-// policy is attached only to login endpoints, not ordinary authenticated traffic.
 app.UseRouting();
 app.UseRateLimiter();
-
-// Authentication must run before CSRF and tenant checks. Tenant context must
-// be established before authorization policies evaluate tenant-scoped resources.
 app.UseAuthentication();
 app.UseMiddleware<AntiforgeryValidationMiddleware>();
 app.UseTenantResolution();
@@ -157,8 +152,6 @@ app.MapGet("/", () => Results.Ok(new
 
 app.MapGet("/security/antiforgery-token", (IAntiforgery antiforgery, HttpContext context) =>
 {
-    // Request tokens are user/session-specific and must never be cached by
-    // browsers, shared proxies, or intermediary CDNs.
     context.Response.Headers.CacheControl = "no-store";
     context.Response.Headers.Pragma = "no-cache";
 
@@ -171,8 +164,6 @@ app.MapGet("/security/antiforgery-token", (IAntiforgery antiforgery, HttpContext
 
 app.MapGet("/security/pre-auth/antiforgery-token", (IAntiforgery antiforgery, HttpContext context) =>
 {
-    // This token is intentionally available before login. Only anonymous
-    // endpoints explicitly marked RequirePreAuthenticationAntiforgery validate it.
     context.Response.Headers.CacheControl = "no-store";
     context.Response.Headers.Pragma = "no-cache";
 
