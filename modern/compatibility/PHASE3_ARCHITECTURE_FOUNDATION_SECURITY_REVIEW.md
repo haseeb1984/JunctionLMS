@@ -117,3 +117,11 @@ The isolated Identity compatibility harness now verifies reset-token generation,
 Verification commit: a07851f6a7a4d83af28a277a3854a0191f5edad3; workflow run #47916270367: https://github.com/haseeb1984/JunctionLMS/actions/runs/47916270367. All four jobs passed: React/TypeScript build, ASP.NET Core API build, API authentication/tenancy tests, and MySQL 8.4 / EF Core 10 compatibility (including the isolated Microting and Identity harness checks).
 
 No production Identity integration, persistent tenant membership/entitlement store, production migration, merge, deployment, or Phase 4 work is authorized by this evidence. Provider legal/operational gates remain open; Phase 3 remains IN PROGRESS.
+
+## 8. Isolated email-confirmation token lifecycle verification — 2026-12-08
+
+The Identity compatibility harness now verifies that an invalid email-confirmation token is rejected with `InvalidToken` and leaves the account unconfirmed; a generated valid token confirms the email, and the confirmed state persists after reloading the user from the disposable MySQL database.
+
+Verification commit: `23ee6e3600f1d6b80df6ab3c70e38a92c96dc442`; workflow run #47922529384: https://github.com/haseeb1984/JunctionLMS/actions/runs/47922529384. All four modern workflow jobs passed: React/TypeScript build, ASP.NET Core API build, API authentication/tenancy tests, and isolated MySQL 8.4 / EF Core 10 / Microting / Identity compatibility.
+
+This is Identity API harness evidence only. No HTTP confirmation endpoint, email delivery/resend workflow, throttling, anti-enumeration behavior, audit workflow, or production persistence is implemented or verified. No production integration, production migration, merge, deployment, or Phase 4 work is authorized by this evidence. Provider legal/operational gates remain open; Phase 3 remains IN PROGRESS.
