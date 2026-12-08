@@ -160,3 +160,24 @@ The CI workflow now generates and uploads two SPDX 2.3 JSON package inventories 
 **Scope limitation:** these are package-level inventories generated from NuGet restore assets, not a complete source/binary SBOM or a legal review. The generator deliberately records `licenseDeclared` and `licenseConcluded` as `NOASSERTION`; raw nuspec license metadata is preserved in comments for human follow-up. It does not assert SPDX license expressions, prove license compatibility, enumerate bundled files/notices, or encode the full dependency relationship graph. Counsel must review the exact package licenses, notices, provenance, and intended SaaS/on-premise distribution obligations. The artifact is retained temporarily and must be archived immutably by the accountable owner as part of the legal-review evidence.
 
 This closes the initial automated package-inventory generation task only. The mandatory legal review, named internal dependency/security owner and backup, approved vulnerability response targets, funded provider-exit contingency, exit rehearsal, and final residual-risk acceptance remain OPEN. Phase 3 remains IN PROGRESS; Phase 4 and production integration remain gated.
+
+
+## 10. SPDX validator regression controls — 2026-12-08
+
+The targeted SPDX inventory validator now has a committed regression suite and is executed in the modern CI workflow before inventory validation and upload.
+
+Six regression cases are covered:
+- A valid package inventory is accepted.
+- Duplicate package identity is rejected.
+- Missing NuGet PURL is rejected.
+- Unknown relationship endpoint is rejected.
+- Malformed SHA-512 checksum is rejected.
+- An asserted license is rejected while the inventory policy requires license fields to remain `NOASSERTION` pending human review.
+
+Evidence:
+- Test file commit: `2533295`.
+- CI workflow commit: `61c6112`.
+- Workflow run #47964714044: https://github.com/haseeb1984/JunctionLMS/actions/runs/47964714044
+- All four jobs PASS, including all six regression tests, SPDX generation, structural validation and artifact upload, API tests, API build, web build, dependency license-metadata gates, and Microting package signature verification.
+
+The regression suite validates the project's targeted checks only; it is not a complete official SPDX JSON schema validator or legal analysis. No Path B owner-acceptance checkbox is closed by this CI result. Independent legal review, named dependency/security owners, approved response targets, funded provider-exit contingency, exit rehearsal, and final residual-risk acceptance remain pending. Phase 3 remains IN PROGRESS; Phase 4 and production integration remain gated.
