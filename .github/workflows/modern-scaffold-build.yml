@@ -180,6 +180,9 @@ jobs:
             exit 1
           fi
 
+      - name: Test SPDX inventory validator regression cases
+        run: python3 modern/compatibility/mysql-provider-microting/test_validate_spdx_inventories.py
+
       - name: Validate SPDX 2.3 inventory structure and cross-references
         if: always()
         run: |
