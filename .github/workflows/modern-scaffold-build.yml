@@ -86,6 +86,10 @@ jobs:
         with:
           dotnet-version: "10.0.x"
 
+      - name: Test disposable MySQL safety preflight
+        working-directory: modern/compatibility/mysql-provider-microting
+        run: python3 -m unittest -v test_guard_disposable_mysql.py
+
       - name: Run isolated provider compatibility smoke test
         env:
           MYSQL_CONNECTION_STRING: "Server=127.0.0.1;Port=3306;Database=junction_lms_compat;User ID=junction_lms;Password=junction_lms_ci;"
@@ -98,6 +102,11 @@ jobs:
 
       - name: Build isolated Microting EF Core 10 provider evaluation
         run: dotnet build modern/compatibility/mysql-provider-microting/JunctionLms.MySqlMicrotingCompatibility.csproj --configuration Release
+
+      - name: Preflight Microting disposable database target
+        env:
+          MYSQL_CONNECTION_STRING: "Server=127.0.0.1;Port=3306;Database=junction_lms_microting_compat;User ID=junction_lms;Password=junction_lms_ci;"
+        run: python3 modern/compatibility/mysql-provider-microting/guard_disposable_mysql.py --database junction_lms_microting_compat
 
       - name: Run isolated Microting EF Core 10 provider evaluation
         env:
@@ -120,6 +129,11 @@ jobs:
       - name: Build isolated Identity compatibility project
         working-directory: modern/compatibility/identity-microting
         run: dotnet build --configuration Release --no-restore
+
+      - name: Preflight Identity disposable database target
+        env:
+          MYSQL_CONNECTION_STRING: "Server=127.0.0.1;Port=3306;Database=junction_lms_identity_compat;User ID=junction_lms;Password=junction_lms_ci;"
+        run: python3 modern/compatibility/mysql-provider-microting/guard_disposable_mysql.py --database junction_lms_identity_compat
 
       - name: Verify Identity design-time DbContext and provider
         env:
