@@ -145,3 +145,18 @@ The isolated Identity + Microting technical prototype has now completed its full
 - Microting provider smoke/evaluation tests, Identity migration apply, Down rollback (seven tables removed), Up recovery (seven tables recreated), dependency license-metadata gates and NuGet signature verification all PASS.
 
 This closes the isolated prototype's currently implemented technical checks; it does not prove all production workload behavior and does not change any Path B owner-acceptance checkbox. In particular, legal review, named accountable owners, security response process, funded provider-exit contingency and final operational risk acceptance remain PENDING. No production API provider dependency, production Identity store, persistent tenant store, production migration or customer-data operation is authorized by this evidence.
+
+## 9. Package-level SPDX inventory generated and inspected — 2026-12-08
+
+The CI workflow now generates and uploads two SPDX 2.3 JSON package inventories from the restored NuGet `project.assets.json` files:
+
+- Microting provider compatibility closure: 15 resolved package records.
+- Isolated Identity + Microting prototype closure: 27 resolved package records.
+- Both files parsed successfully as JSON and identify SPDX version 2.3. Package SHA-512 checksums are included where NuGet assets supplied them.
+- Workflow run #47954226406: https://github.com/haseeb1984/JunctionLMS/actions/runs/47954226406
+- Artifact: `junctionlms-nuget-spdx-inventories`, artifact ID `16120522861`, SHA-256 `183f5a623e1330ca953d2877ed66ed07c9be516ec95add92123c12f1ae50563b`, retained through 2027-01-07.
+- All four modern workflow jobs PASS, including both SBOM generation steps and artifact upload.
+
+**Scope limitation:** these are package-level inventories generated from NuGet restore assets, not a complete source/binary SBOM or a legal review. The generator deliberately records `licenseDeclared` and `licenseConcluded` as `NOASSERTION`; raw nuspec license metadata is preserved in comments for human follow-up. It does not assert SPDX license expressions, prove license compatibility, enumerate bundled files/notices, or encode the full dependency relationship graph. Counsel must review the exact package licenses, notices, provenance, and intended SaaS/on-premise distribution obligations. The artifact is retained temporarily and must be archived immutably by the accountable owner as part of the legal-review evidence.
+
+This closes the initial automated package-inventory generation task only. The mandatory legal review, named internal dependency/security owner and backup, approved vulnerability response targets, funded provider-exit contingency, exit rehearsal, and final residual-risk acceptance remain OPEN. Phase 3 remains IN PROGRESS; Phase 4 and production integration remain gated.
