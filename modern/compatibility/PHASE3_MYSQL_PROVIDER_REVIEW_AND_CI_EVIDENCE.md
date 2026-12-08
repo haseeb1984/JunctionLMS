@@ -162,3 +162,15 @@ The latest complete modern workflow passed on commit a07851f6a7a4d83af28a277a385
 - MySQL 8.4 / EF Core 10 compatibility — PASS, including Microting provider evaluation, Identity migration design-time/scaffolding and model snapshot checks, disposable migration apply/rollback/re-apply, SignInManager generic-failure/lockout, and password-reset token lifecycle checks.
 
 The password-reset harness generated a token, reset the password successfully, verified rejection of the previous password and acceptance of the new password, and rejected replay of the consumed token. This is isolated Identity API evidence only; no HTTP reset endpoint or production reset flow exists. Dependency metadata screening and package signature verification also passed but do not constitute legal review or final provenance/SBOM approval. Path B legal review, named owners, approved vulnerability response targets, funded provider-exit contingency, final residual-risk acceptance and production integration approval remain outstanding. Phase 3 remains IN PROGRESS; Phase 4 remains gated.
+
+## 12. Email-confirmation lifecycle CI evidence — 2026-12-08
+
+The modern workflow completed successfully on the email-confirmation harness change:
+- Verification commit: `23ee6e3600f1d6b80df6ab3c70e38a92c96dc442`
+- Workflow run #47922529384: https://github.com/haseeb1984/JunctionLMS/actions/runs/47922529384
+- React/TypeScript web build — PASS.
+- ASP.NET Core API (.NET 10) build — PASS.
+- API authentication and tenancy tests — PASS.
+- MySQL 8.4 / EF Core 10 compatibility — PASS, including provider evaluation, Identity design-time/scaffolding and model checks, disposable migration apply/rollback/re-apply, SignInManager generic-failure/lockout, password-reset and email-confirmation token lifecycle checks, dependency license-metadata checks, and Microting package signature verification.
+
+The email-confirmation test rejects an invalid token without changing the unconfirmed state, accepts a generated valid token, and confirms the state persists after reloading from MySQL. This is an isolated harness result, not an HTTP endpoint or production account lifecycle. Automated license-metadata screening and package signature verification do not replace independent legal review or a complete SBOM/provenance assessment. Path B legal review, named dependency/security owners, approved vulnerability response targets, funded provider-exit contingency, final residual-risk acceptance and production integration approval remain outstanding. Phase 3 remains IN PROGRESS; Phase 4 remains gated.
