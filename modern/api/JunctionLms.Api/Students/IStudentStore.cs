@@ -1,17 +1,23 @@
 namespace JunctionLms.Api.Students;
 
 /// <summary>
-/// Tenant-scoped persistence boundary for student records. Implementations must
-/// constrain every read/write by tenantId. TryAddAsync must enforce the
-/// (tenantId, normalized admission number) uniqueness rule atomically in storage.
+/// Tenant-scoped persistence boundary for student records. Every implementation
+/// must constrain all reads and writes by tenantId. Admission number uniqueness
+/// must be enforced atomically by the backing store within each tenant.
 /// </summary>
 public interface IStudentStore
 {
     ValueTask<Student?> FindByIdAsync(Guid tenantId, Guid studentId, CancellationToken cancellationToken);
 
-    /// <summary>
-    /// Atomically inserts the student, returning false when its admission number
-    /// is already assigned within the same tenant.
-    /// </summary>
+    ValueTask<IReadOnlyList<Student>> ListAsync(
+        Guid tenantId,
+        string? search,
+        int offset,
+        int limit,
+        CancellationToken cancellationToken);
+
     ValueTask<bool> TryAddAsync(Student student, CancellationToken cancellationToken);
+
+    /// <summary>Persists changes only when the stored record belongs to tenantId.</summary>
+    ValueTask<bool> UpdateAsync(Guid tenantId, Student student, CancellationToken cancellationToken);
 }
