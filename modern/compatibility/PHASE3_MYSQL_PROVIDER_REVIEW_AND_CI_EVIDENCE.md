@@ -174,3 +174,14 @@ The modern workflow completed successfully on the email-confirmation harness cha
 - MySQL 8.4 / EF Core 10 compatibility — PASS, including provider evaluation, Identity design-time/scaffolding and model checks, disposable migration apply/rollback/re-apply, SignInManager generic-failure/lockout, password-reset and email-confirmation token lifecycle checks, dependency license-metadata checks, and Microting package signature verification.
 
 The email-confirmation test rejects an invalid token without changing the unconfirmed state, accepts a generated valid token, and confirms the state persists after reloading from MySQL. This is an isolated harness result, not an HTTP endpoint or production account lifecycle. Automated license-metadata screening and package signature verification do not replace independent legal review or a complete SBOM/provenance assessment. Path B legal review, named dependency/security owners, approved vulnerability response targets, funded provider-exit contingency, final residual-risk acceptance and production integration approval remain outstanding. Phase 3 remains IN PROGRESS; Phase 4 remains gated.
+
+## 13. SPDX package inventory CI result — 2026-12-08
+
+Workflow #47954226406 completed with all four jobs PASS: React/TypeScript build, ASP.NET Core API build, API authentication/tenancy tests, and MySQL 8.4 / EF Core 10 compatibility. The compatibility job generated and uploaded two SPDX 2.3 JSON package inventories from restored NuGet assets:
+
+- `microting-provider.spdx.json`: 15 package records.
+- `identity-microting.spdx.json`: 27 package records.
+
+Both files were downloaded from artifact `junctionlms-nuget-spdx-inventories` (ID `16120522861`) and parsed successfully. SHA-256 of the ZIP artifact: `183f5a623e1330ca953d2877ed66ed07c9be516ec95add92123c12f1ae50563b`. Artifact expiration: 2027-01-07. The SPDX generator intentionally leaves license declarations/conclusions at `NOASSERTION`; it is a package-level inventory and not a full dependency graph, legal opinion, provenance attestation, or complete source/binary SBOM. Legal review remains outstanding.
+
+Workflow: https://github.com/haseeb1984/JunctionLMS/actions/runs/47954226406
