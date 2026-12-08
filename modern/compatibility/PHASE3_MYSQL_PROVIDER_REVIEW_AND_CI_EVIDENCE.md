@@ -201,3 +201,27 @@ Exact CI evidence:
 - MySQL 8.4 / EF Core 10 compatibility — PASS, including both SPDX generation steps, structural validator, artifact upload, dependency license-metadata checks, and Microting package signature verification.
 
 Scope limitation: this is a targeted structural/invariant validator, not validation against the complete official SPDX JSON schema or an independent SPDX conformance suite. It does not establish license compatibility, legal clearance, complete dependency relationships, source/binary provenance, or a full SBOM. The package inventories remain evidence for independent legal review only. Path B legal review, named dependency/security owners, approved vulnerability response targets, funded provider-exit contingency, final residual-risk acceptance, and production integration approval remain outstanding. No production migration, customer-data operation, merge, or deployment is authorized. Phase 3 remains IN PROGRESS; Phase 4 remains gated.
+
+
+## 15. SPDX validator regression suite CI evidence — 2026-12-08
+
+A regression suite was added at `modern/compatibility/mysql-provider-microting/test_validate_spdx_inventories.py` and wired into the MySQL compatibility job before the inventory validation/upload steps.
+
+The six regression cases cover:
+- Accepting a structurally valid fixture.
+- Rejecting duplicate package identity.
+- Rejecting a missing NuGet PURL.
+- Rejecting a relationship that references an unknown SPDX identifier.
+- Rejecting a malformed SHA-512 checksum.
+- Rejecting an asserted package license where the generator's review-pending policy requires `NOASSERTION`.
+
+CI evidence:
+- Regression test file commit: `2533295` (short SHA).
+- Workflow commit: `61c6112` (short SHA).
+- Workflow run #47964714044: https://github.com/haseeb1984/JunctionLMS/actions/runs/47964714044
+- React/TypeScript web build — PASS.
+- ASP.NET Core API (.NET 10) build — PASS.
+- API authentication and tenancy tests — PASS.
+- MySQL 8.4 / EF Core 10 compatibility — PASS, including all six regression tests, SPDX generation, structural validation, inventory artifact upload, dependency license-metadata gates, and Microting package signature verification.
+
+These tests exercise the project's targeted validator; they do not make it a complete official SPDX schema/conformance validator. The package-level inventories still require independent legal and provenance review. Path B legal review, named dependency/security owners, approved vulnerability response targets, funded provider-exit contingency, final residual-risk acceptance, and production integration approval remain outstanding. No production migration, customer-data operation, merge, or deployment is authorized. Phase 3 remains IN PROGRESS; Phase 4 remains gated.
