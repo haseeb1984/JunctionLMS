@@ -17,9 +17,11 @@ if (string.IsNullOrWhiteSpace(connectionString))
 
 var mysql = new MySqlConnectionStringBuilder(connectionString);
 if (mysql.Server is not ("127.0.0.1" or "localhost" or "::1") ||
-    mysql.Database != "junction_lms_identity_compat")
+    mysql.Database != "junction_lms_identity_compat" ||
+    mysql.UserID != "junction_lms" ||
+    string.IsNullOrWhiteSpace(mysql.Password))
 {
-    Console.Error.WriteLine("Refusing to run: only the loopback junction_lms_identity_compat database is allowed.");
+    Console.Error.WriteLine("Refusing to run: only the loopback junction_lms_identity_compat database and dedicated CI user are allowed.");
     return 2;
 }
 
