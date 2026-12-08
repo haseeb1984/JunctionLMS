@@ -128,3 +128,17 @@ Exact verification:
 - MySQL 8.4 / EF Core 10 compatibility — PASS, including the isolated provider and Identity harness, migration design-time/scaffolding checks, migration apply/rollback/re-apply, SignInManager generic-failure/lockout, password-reset success/old-password rejection/new-password acceptance/token-replay rejection, dependency license-metadata checks and Microting package signature verification.
 
 This is Identity API behavior in a disposable harness, not an HTTP password-reset endpoint or production account lifecycle. Reset-token delivery, authorization and anti-enumeration behavior, HTTP rate limiting, audit events, session invalidation, production persistence and production migrations remain unimplemented/unverified. All provider legal/operational gates remain open; Phase 3 remains IN PROGRESS.
+
+## 11. Email-confirmation token lifecycle verification — 2026-12-08
+
+The isolated ASP.NET Core Identity + Microting harness now verifies the email-confirmation token lifecycle against the guarded loopback MySQL database. An invalid token returns the Identity `InvalidToken` error and leaves `EmailConfirmed` false. A generated valid token successfully confirms the email, and reloading the user from the database verifies that the confirmed state persisted.
+
+Exact verification:
+- Commit: `23ee6e3600f1d6b80df6ab3c70e38a92c96dc442`
+- Workflow run #47922529384: https://github.com/haseeb1984/JunctionLMS/actions/runs/47922529384
+- React/TypeScript build — PASS.
+- ASP.NET Core API (.NET 10) build — PASS.
+- API authentication and tenancy tests — PASS.
+- MySQL 8.4 / EF Core 10 compatibility — PASS, including the isolated Microting provider and Identity harness, migration design-time/scaffolding and apply/rollback/re-apply checks, SignInManager generic-failure/lockout, password-reset token lifecycle, email-confirmation token lifecycle, dependency license-metadata checks, and Microting package signature verification.
+
+This is isolated Identity API behavior only. No HTTP email-confirmation endpoint, delivery mechanism, resend throttling, anti-enumeration response, audit workflow, production Identity store, or production migration exists. Path B legal/operational provider gates remain open; Phase 3 remains IN PROGRESS and Phase 4 remains gated.
