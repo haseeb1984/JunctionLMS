@@ -18,10 +18,12 @@ public sealed class IdentityHarnessDbContextFactory
 
         var mysql = new MySqlConnectionStringBuilder(connectionString);
         if (mysql.Server is not ("127.0.0.1" or "localhost" or "::1") ||
-            mysql.Database != "junction_lms_identity_compat")
+            mysql.Database != "junction_lms_identity_compat" ||
+            mysql.UserID != "junction_lms" ||
+            string.IsNullOrWhiteSpace(mysql.Password))
         {
             throw new InvalidOperationException(
-                "Refusing design-time context creation: only loopback junction_lms_identity_compat is allowed.");
+                "Refusing design-time context creation: only the loopback junction_lms_identity_compat database and dedicated CI user are allowed.");
         }
 
         var options = new DbContextOptionsBuilder<IdentityHarnessDbContext>()
