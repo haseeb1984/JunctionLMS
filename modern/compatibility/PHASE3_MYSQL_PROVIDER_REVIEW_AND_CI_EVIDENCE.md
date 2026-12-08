@@ -124,7 +124,6 @@ Exact evidence:
 
 The rollback test is limited to the isolated disposable compatibility database. It does not authorize or evidence production migration/recovery. The generated migration remains a CI artifact for review; this run does not by itself approve production Identity integration. Legal review, security/maintenance ownership, vulnerability response controls, funded provider-exit contingency, and final operational risk acceptance remain open. Phase 3 remains IN PROGRESS.
 
-
 ## 9. Full Identity + Microting recovery run confirmation — 2026-12-07
 
 The subsequent completed CI run confirms the complete four-job workflow and the previously pending disposable Identity recovery test:
@@ -185,3 +184,20 @@ Workflow #47954226406 completed with all four jobs PASS: React/TypeScript build,
 Both files were downloaded from artifact `junctionlms-nuget-spdx-inventories` (ID `16120522861`) and parsed successfully. SHA-256 of the ZIP artifact: `183f5a623e1330ca953d2877ed66ed07c9be516ec95add92123c12f1ae50563b`. Artifact expiration: 2027-01-07. The SPDX generator intentionally leaves license declarations/conclusions at `NOASSERTION`; it is a package-level inventory and not a full dependency graph, legal opinion, provenance attestation, or complete source/binary SBOM. Legal review remains outstanding.
 
 Workflow: https://github.com/haseeb1984/JunctionLMS/actions/runs/47954226406
+
+## 14. SPDX inventory structural validator CI evidence — 2026-12-08
+
+A standard-library Python validator was added at `modern/compatibility/mysql-provider-microting/validate-spdx-inventories.py` and wired into the modern workflow after both inventory-generation steps and before artifact upload.
+
+The validator checks JSON parsing and selected SPDX 2.3 document/package invariants: required document fields, SPDX identifier syntax and uniqueness, duplicate package identities, package license fields remaining explicitly `NOASSERTION`, NuGet PURL shape, SHA-512 checksum shape, relationship endpoint references, and exact DESCRIBES coverage of the package records. Local fixture checks accepted a valid fixture and rejected a duplicate package identity.
+
+Exact CI evidence:
+- Validator implementation commit: `005ef53bc347ab0745a1752f284aa5a5a2f8deaf`.
+- Workflow wiring commit: `d5c06e94db3ba29258f2003e7be5e62adfef4b74`.
+- Workflow run #47963981047: https://github.com/haseeb1984/JunctionLMS/actions/runs/47963981047
+- React/TypeScript web build — PASS.
+- ASP.NET Core API (.NET 10) build — PASS.
+- API authentication and tenancy tests — PASS.
+- MySQL 8.4 / EF Core 10 compatibility — PASS, including both SPDX generation steps, structural validator, artifact upload, dependency license-metadata checks, and Microting package signature verification.
+
+Scope limitation: this is a targeted structural/invariant validator, not validation against the complete official SPDX JSON schema or an independent SPDX conformance suite. It does not establish license compatibility, legal clearance, complete dependency relationships, source/binary provenance, or a full SBOM. The package inventories remain evidence for independent legal review only. Path B legal review, named dependency/security owners, approved vulnerability response targets, funded provider-exit contingency, final residual-risk acceptance, and production integration approval remain outstanding. No production migration, customer-data operation, merge, or deployment is authorized. Phase 3 remains IN PROGRESS; Phase 4 remains gated.
