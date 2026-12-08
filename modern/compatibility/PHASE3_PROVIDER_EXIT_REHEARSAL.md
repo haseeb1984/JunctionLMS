@@ -124,3 +124,20 @@ Implementation commits:
 Verification status: the six-test preflight suite and workflow wiring have been committed, but CI for these new commits has not yet produced a verified result. Do not claim these new checks passed until the workflow run completes. The preflight is a routing guard, not a complete security boundary: database network isolation, secret management, least-privilege grants, and disposable-instance lifecycle controls remain required. It does not itself create, backup, restore, or delete databases.
 
 The provider-exit rehearsal stages A–E remain NOT RUN. This preflight implementation does not select an alternate provider or authorize a migration, production change, or Phase 4.
+
+## 7. Identity harness guard hardening and CI evidence
+
+The Identity design-time DbContext factory now independently enforces all of the following before creating its EF Core context:
+
+- MySQL server is loopback-only (`127.0.0.1`, `localhost`, or `::1`).
+- Database name is exactly `junction_lms_identity_compat`.
+- Database username is exactly the dedicated CI user `junction_lms`.
+- Password is non-empty.
+
+This is a harness-level guard in addition to the Python preflight; it is not a substitute for network isolation or production safeguards.
+
+Commit: `bc07610d210a80b53481d5a9e5d85941f70834a5`.
+
+Pull-request CI run: [47970927629](https://github.com/haseeb1984/JunctionLMS/actions/runs/47970927629) — all four jobs PASS (API build, web build, API authentication/tenancy tests, and MySQL/EF Core compatibility). The MySQL job includes the Identity guard, migration scaffold/snapshot checks, prototype lifecycle tests, SPDX inventory validation, dependency metadata checks, and Microting package signature verification.
+
+The exit rehearsal stages A–E remain PLAN ONLY — NOT EXECUTED. This CI run does not constitute production provider approval, legal clearance, final risk acceptance, or Phase 3 sign-off.
