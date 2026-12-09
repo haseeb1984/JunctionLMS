@@ -111,7 +111,7 @@ public sealed class Student
         };
 
         if (!allowed)
-            throw new InvalidOperationException($"The student status cannot change from {Status} to {status}.");
+            throw new StudentStatusTransitionException(Status, status);
 
         Status = status;
     }
@@ -134,3 +134,6 @@ public sealed class Student
         return normalized;
     }
 }
+
+public sealed class StudentStatusTransitionException(StudentStatus current, StudentStatus requested)
+    : InvalidOperationException($"The student status cannot change from {current} to {requested}.");
