@@ -154,6 +154,10 @@ public static class StudentEndpoints
         {
             return await next(context);
         }
+        catch (StudentPersistenceUnavailableException)
+        {
+            return Results.Problem(statusCode: StatusCodes.Status503ServiceUnavailable, title: "Student persistence is not configured.");
+        }
         catch (StudentAdmissionNumberConflictException)
         {
             return Results.Conflict(new { error = "admission_number_in_use" });
