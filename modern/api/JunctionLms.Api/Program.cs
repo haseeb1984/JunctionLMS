@@ -131,6 +131,8 @@ app.UseTenantResolution();
 app.UseAuthorization();
 app.UseTenantModuleEntitlements();
 
+app.MapStudentEndpoints();
+
 app.MapGet("/health", () => Results.Ok(new
 {
     status = "ok",
