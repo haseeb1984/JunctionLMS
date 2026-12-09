@@ -166,7 +166,7 @@ public static class StudentEndpoints
         {
             return Results.BadRequest(new { error = "invalid_student_request" });
         }
-        catch (InvalidOperationException exception)
+        catch (StudentStatusTransitionException exception)
         {
             return Results.BadRequest(new { error = "invalid_student_operation", detail = exception.Message });
         }
