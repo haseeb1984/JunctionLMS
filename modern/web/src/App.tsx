@@ -73,6 +73,7 @@ export default function App() {
   const [search, setSearch] = useState("");
   const [mobileNav, setMobileNav] = useState(false);
   const [showAdmission, setShowAdmission] = useState(false);
+  const [editingStudent, setEditingStudent] = useState<Student | null>(null);
   const [students, setStudents] = useState<Student[]>([]);
   const [form, setForm] = useState<StudentForm>(emptyForm);
   const [notice, setNotice] = useState("");
@@ -111,12 +112,12 @@ export default function App() {
     setNotice("");
     try {
       const token = await getAntiforgeryToken();
-      const response = await fetch("/api/students", {
-        method: "POST",
+      const response = await fetch(editingStudent ? `/api/students/${editingStudent.id}` : "/api/students", {
+        method: editingStudent ? "PUT" : "POST",
         credentials: "same-origin",
         headers: { "Content-Type": "application/json", "X-CSRF-TOKEN": token, Accept: "application/json" },
         body: JSON.stringify({
-          admissionNumber: form.admissionNumber.trim(),
+          ...(editingStudent ? {} : { admissionNumber: form.admissionNumber.trim() }),
           firstName: form.firstName.trim(),
           lastName: form.lastName.trim(),
           dateOfBirth: form.dateOfBirth,
@@ -127,14 +128,49 @@ export default function App() {
       if (!response.ok) throw new Error(await readError(response));
       setForm(emptyForm);
       setShowAdmission(false);
+      setEditingStudent(null);
       setActive("Students");
-      setNotice("Student record created successfully.");
+      setNotice(editingStudent ? "Student details updated successfully." : "Student record created successfully.");
       await loadStudents();
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Student record could not be created.");
     } finally {
       setSaving(false);
     }
+  }
+
+  async function changeStudentStatus(student: Student) {
+    const nextStatus: StudentStatus | null = student.status === 1 ? 2 : student.status === 2 ? 3 : null;
+    if (nextStatus === null) return;
+    setError("");
+    setNotice("");
+    try {
+      const token = await getAntiforgeryToken();
+      const response = await fetch(`/api/students/${student.id}/status`, {
+        method: "PATCH", credentials: "same-origin",
+        headers: { "Content-Type": "application/json", "X-CSRF-TOKEN": token, Accept: "application/json" },
+        body: JSON.stringify({ status: nextStatus })
+      });
+      if (!response.ok) throw new Error(await readError(response));
+      setNotice(`Student status changed to ${statusLabels[nextStatus]}.`);
+      await loadStudents();
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "Student status could not be changed.");
+    }
+  }
+
+  function openStudentEditor(student: Student) {
+    setEditingStudent(student);
+    setForm({
+      admissionNumber: student.admissionNumber,
+      firstName: student.firstName,
+      lastName: student.lastName,
+      dateOfBirth: student.dateOfBirth.slice(0, 10),
+      guardianName: student.guardianName ?? "",
+      guardianPhone: student.guardianPhone ?? ""
+    });
+    setError("");
+    setShowAdmission(true);
   }
 
   return (
@@ -169,7 +205,7 @@ export default function App() {
             <section className="students-page">
               <div className="page-heading"><div><div className="eyebrow">SCHOOL DIRECTORY</div><h1>Students</h1><p>Student records from the protected school API.</p></div><button className="primary-button" onClick={() => { setError(""); setShowAdmission(true); }}><Users size={17} /> Add student</button></div>
               <div className="table-card"><div className="table-toolbar"><div><strong>All students</strong><span>{loading ? "Loading records…" : `${students.length} records on this page`}</span></div><label className="table-search"><Search size={16} /><input placeholder="Find by name or admission number…" value={search} onChange={e => setSearch(e.target.value)} /></label></div>
-                <div className="table-scroll"><table><thead><tr><th>STUDENT</th><th>ADMISSION NO.</th><th>DATE OF BIRTH</th><th>STATUS</th></tr></thead><tbody>{students.map(student => <tr key={student.id}><td><div className="student-cell"><span className="student-avatar lavender">{student.firstName.slice(0, 1)}{student.lastName.slice(0, 1)}</span><strong>{student.fullName}</strong></div></td><td className="id-cell">{student.admissionNumber}</td><td>{student.dateOfBirth}</td><td><span className={`status-badge ${student.status === 2 ? "active" : "pending"}`}>{statusLabels[student.status] ?? "Unknown"}</span></td></tr>)}</tbody></table>
+                <div className="table-scroll"><table><thead><tr><th>STUDENT</th><th>ADMISSION NO.</th><th>DATE OF BIRTH</th><th>STATUS</th><th>ACTIONS</th></tr></thead><tbody>{students.map(student => <tr key={student.id}><td><div className="student-cell"><span className="student-avatar lavender">{student.firstName.slice(0, 1)}{student.lastName.slice(0, 1)}</span><strong>{student.fullName}</strong></div></td><td className="id-cell">{student.admissionNumber}</td><td>{student.dateOfBirth}</td><td><span className={`status-badge ${student.status === 2 ? "active" : "pending"}`}>{statusLabels[student.status] ?? "Unknown"}</span></td><td><div className="student-actions"><button type="button" className="secondary-button" onClick={() => openStudentEditor(student)}>Edit</button>{(student.status === 1 || student.status === 2) && <button type="button" className="secondary-button" onClick={() => void changeStudentStatus(student)}>{student.status === 1 ? "Activate" : "Withdraw"}</button>}</div></td></tr>)}</tbody></table>
                   {!loading && students.length === 0 && <div className="empty-state">{error ? "Student records are unavailable." : "No student records found. Add the first student when your school session is ready."}</div>}
                   {loading && <div className="empty-state">Loading student records…</div>}
                 </div><div className="table-foot">Live API integration · Tenant and module access are enforced by the server.</div></div>
@@ -194,16 +230,16 @@ export default function App() {
           )}
         </div>
       </main>
-      {showAdmission && <div className="modal-backdrop" role="presentation" onMouseDown={e => { if (e.target === e.currentTarget && !saving) setShowAdmission(false); }}><section className="admission-modal" role="dialog" aria-modal="true" aria-labelledby="admission-title"><div className="modal-head"><div><div className="eyebrow">STUDENT REGISTRATION</div><h2 id="admission-title">Add a student</h2><p>Create a student record through the API.</p></div><button className="icon-button" aria-label="Close dialog" disabled={saving} onClick={() => setShowAdmission(false)}><X size={18} /></button></div>
+      {showAdmission && <div className="modal-backdrop" role="presentation" onMouseDown={e => { if (e.target === e.currentTarget && !saving) setShowAdmission(false); }}><section className="admission-modal" role="dialog" aria-modal="true" aria-labelledby="admission-title"><div className="modal-head"><div><div className="eyebrow">{editingStudent ? "STUDENT DETAILS" : "STUDENT REGISTRATION"}</div><h2 id="admission-title">{editingStudent ? "Edit student" : "Add a student"}</h2><p>{editingStudent ? "Update this student through the protected API." : "Create a student record through the API."}</p></div><button className="icon-button" aria-label="Close dialog" disabled={saving} onClick={() => { setShowAdmission(false); setEditingStudent(null); setForm(emptyForm); }}><X size={18} /></button></div>
         <form onSubmit={addStudent}>
-          <label>Admission number<input value={form.admissionNumber} onChange={e => setForm(v => ({ ...v, admissionNumber: e.target.value }))} maxLength={32} required placeholder="e.g. JX-2026-001" /></label>
+          {!editingStudent && <label>Admission number<input value={form.admissionNumber} onChange={e => setForm(v => ({ ...v, admissionNumber: e.target.value }))} maxLength={32} required placeholder="e.g. JX-2026-001" /></label>}
           <label>First name<input value={form.firstName} onChange={e => setForm(v => ({ ...v, firstName: e.target.value }))} maxLength={80} required /></label>
           <label>Last name<input value={form.lastName} onChange={e => setForm(v => ({ ...v, lastName: e.target.value }))} maxLength={80} required /></label>
           <label>Date of birth<input type="date" value={form.dateOfBirth} onChange={e => setForm(v => ({ ...v, dateOfBirth: e.target.value }))} max={new Date().toISOString().slice(0, 10)} required /></label>
           <label>Guardian name (optional)<input value={form.guardianName} onChange={e => setForm(v => ({ ...v, guardianName: e.target.value }))} maxLength={120} /></label>
           <label>Guardian phone (optional)<input value={form.guardianPhone} onChange={e => setForm(v => ({ ...v, guardianPhone: e.target.value }))} maxLength={32} /></label>
           <div className="modal-disclaimer"><ShieldCheck size={16} /> Requires a signed-in user, active school membership and enabled Students module.</div>
-          <button className="primary-button modal-submit" type="submit" disabled={saving}>{saving ? "Saving…" : <><Check size={17} /> Create student</>}</button>
+          <button className="primary-button modal-submit" type="submit" disabled={saving}>{saving ? "Saving…" : <><Check size={17} /> {editingStudent ? "Save changes" : "Create student"}</>}</button>
         </form></section></div>}
     </div>
   );
