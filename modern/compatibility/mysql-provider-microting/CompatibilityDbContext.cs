@@ -6,6 +6,7 @@ public sealed class CompatibilityDbContext(DbContextOptions<CompatibilityDbConte
     : DbContext(options)
 {
     public DbSet<CompatibilityProbe> Probes => Set<CompatibilityProbe>();
+    public DbSet<StudentRecord> Students => Set<StudentRecord>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -19,6 +20,24 @@ public sealed class CompatibilityDbContext(DbContextOptions<CompatibilityDbConte
             entity.Property(probe => probe.Status).HasConversion<string>().HasMaxLength(24);
             entity.Property(probe => probe.Notes).HasMaxLength(256);
             entity.HasIndex(probe => probe.Name).IsUnique();
+        });
+
+        modelBuilder.Entity<StudentRecord>(entity =>
+        {
+            entity.ToTable("Students");
+            entity.HasKey(student => student.Id);
+            entity.Property(student => student.AdmissionNumber).HasMaxLength(32).IsRequired();
+            entity.Property(student => student.NormalizedAdmissionNumber).HasMaxLength(32).IsRequired();
+            entity.Property(student => student.FirstName).HasMaxLength(80).IsRequired();
+            entity.Property(student => student.LastName).HasMaxLength(80).IsRequired();
+            entity.Property(student => student.DateOfBirth).HasColumnType("date");
+            entity.Property(student => student.GuardianName).HasMaxLength(120);
+            entity.Property(student => student.GuardianPhone).HasMaxLength(32);
+            entity.Property(student => student.Status).HasConversion<int>();
+            entity.Property(student => student.CreatedAtUtc).HasColumnType("datetime(6)");
+            entity.Property(student => student.Revision).IsConcurrencyToken();
+            entity.HasIndex(student => new { student.TenantId, student.NormalizedAdmissionNumber }).IsUnique();
+            entity.HasIndex(student => new { student.TenantId, student.LastName, student.FirstName });
         });
     }
 }
