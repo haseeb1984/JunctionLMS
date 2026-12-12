@@ -8,5 +8,6 @@
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="Microting.EntityFrameworkCore.MySql" Version="10.0.14" />
+    <ProjectReference Include="../../api/JunctionLms.Api/JunctionLms.Api.csproj" />
   </ItemGroup>
 </Project>
