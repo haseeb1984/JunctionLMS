@@ -1,0 +1,105 @@
+using JunctionLms.Api.Students;
+using Microsoft.EntityFrameworkCore;
+using MySqlConnector;
+
+namespace JunctionLms.MySqlMicrotingCompatibility;
+
+/// <summary>
+/// Concrete EF Core store exercised only by the isolated Microting compatibility
+/// harness. Production DI deliberately does not reference this project/provider.
+/// </summary>
+public sealed class MySqlStudentStore(CompatibilityDbContext db) : IStudentStore
+{
+    public async ValueTask<Student?> FindByIdAsync(
+        Guid tenantId,
+        Guid studentId,
+        CancellationToken cancellationToken)
+    {
+        var record = await db.Students.AsNoTracking()
+            .SingleOrDefaultAsync(
+                item => item.TenantId == tenantId && item.Id == studentId,
+                cancellationToken);
+
+        return record?.ToDomain();
+    }
+
+    public async ValueTask<IReadOnlyList<Student>> ListAsync(
+        Guid tenantId,
+        string? search,
+        int offset,
+        int limit,
+        CancellationToken cancellationToken)
+    {
+        if (tenantId == Guid.Empty)
+            throw new ArgumentException("A tenant is required.", nameof(tenantId));
+        if (offset < 0 || limit is < 1 or > 100)
+            throw new ArgumentOutOfRangeException(nameof(limit));
+
+        var query = db.Students.AsNoTracking().Where(item => item.TenantId == tenantId);
+        if (!string.IsNullOrWhiteSpace(search))
+        {
+            var term = search.Trim();
+            query = query.Where(item =>
+                item.AdmissionNumber.Contains(term) ||
+                item.FirstName.Contains(term) ||
+                item.LastName.Contains(term));
+        }
+
+        var rows = await query
+            .OrderBy(item => item.NormalizedAdmissionNumber)
+            .ThenBy(item => item.Id)
+            .Skip(offset)
+            .Take(limit)
+            .ToListAsync(cancellationToken);
+
+        return rows.Select(item => item.ToDomain()).ToArray();
+    }
+
+    public async ValueTask<bool> TryAddAsync(Student student, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(student);
+        var record = StudentRecord.From(student);
+        db.Students.Add(record);
+
+        try
+        {
+            await db.SaveChangesAsync(cancellationToken);
+            return true;
+        }
+        catch (DbUpdateException exception) when (IsDuplicateKey(exception))
+        {
+            db.Entry(record).State = EntityState.Detached;
+            return false;
+        }
+    }
+
+    public async ValueTask<bool> UpdateAsync(
+        Guid tenantId,
+        Student student,
+        CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(student);
+        if (tenantId == Guid.Empty || student.TenantId != tenantId)
+            return false;
+
+        var record = await db.Students.SingleOrDefaultAsync(
+            item => item.TenantId == tenantId && item.Id == student.Id,
+            cancellationToken);
+        if (record is null)
+            return false;
+
+        record.FirstName = student.FirstName;
+        record.LastName = student.LastName;
+        record.DateOfBirth = student.DateOfBirth;
+        record.GuardianName = student.GuardianName;
+        record.GuardianPhone = student.GuardianPhone;
+        record.Status = student.Status;
+        record.Revision++;
+
+        await db.SaveChangesAsync(cancellationToken);
+        return true;
+    }
+
+    private static bool IsDuplicateKey(DbUpdateException exception)
+        => exception.InnerException is MySqlException { Number: 1062 };
+}
