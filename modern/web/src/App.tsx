@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import {
-  Activity, ArrowUpRight, Bell, BookOpen, Bus, CalendarDays, Check,
+  ArrowUpRight, Bell, BookOpen, Bus, CalendarDays, Check,
   ChevronDown, CircleDollarSign, ClipboardCheck, GraduationCap,
   LayoutDashboard, LibraryBig, Menu, Search, Settings2, ShieldCheck,
   Sparkles, Users, Wallet, X
