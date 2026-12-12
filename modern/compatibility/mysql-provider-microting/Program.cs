@@ -1,4 +1,5 @@
 using JunctionLms.MySqlMicrotingCompatibility;
+using JunctionLms.Api.Students;
 using Microsoft.EntityFrameworkCore;
 using MySqlConnector;
 
@@ -31,7 +32,8 @@ try
         var expectedMigrations = new[]
         {
             "202612040001_InitialCompatibilityProbe",
-            "202612050002_AddProviderTranslationProbeFields"
+            "202612050002_AddProviderTranslationProbeFields",
+            "202612130003_AddTenantScopedStudents"
         };
         var appliedMigrations = await db.Database.GetAppliedMigrationsAsync();
         foreach (var expectedMigration in expectedMigrations)
@@ -44,6 +46,56 @@ try
 
         await db.Database.MigrateAsync();
         Console.WriteLine("PASS: Microting provider connected, migration recorded, and repeated migrate is idempotent.");
+
+        var tenantA = Guid.NewGuid();
+        var tenantB = Guid.NewGuid();
+        var today = DateOnly.FromDateTime(DateTime.UtcNow);
+        var student = Student.Create(
+            tenantA, " adm-001 ", "Amina", "Khan", today.AddYears(-10),
+            "Parent A", "+92-300-0000000", today);
+        var duplicateAdmission = Student.Create(
+            tenantA, "ADM-001", "Another", "Student", today.AddYears(-9),
+            null, null, today);
+        var otherTenantStudent = Student.Create(
+            tenantB, "ADM-001", "Bilal", "Ahmed", today.AddYears(-11),
+            null, null, today);
+
+        await using (var studentContext = new CompatibilityDbContext(options))
+        {
+            var studentStore = new MySqlStudentStore(studentContext);
+            if (!await studentStore.TryAddAsync(student, CancellationToken.None))
+                throw new InvalidOperationException("Initial student insert was rejected.");
+            if (await studentStore.TryAddAsync(duplicateAdmission, CancellationToken.None))
+                throw new InvalidOperationException("Duplicate normalized admission number was accepted in one tenant.");
+            if (!await studentStore.TryAddAsync(otherTenantStudent, CancellationToken.None))
+                throw new InvalidOperationException("Admission number should be unique per tenant, not globally.");
+
+            var tenantAList = await studentStore.ListAsync(tenantA, null, 0, 25, CancellationToken.None);
+            if (tenantAList.Count != 1 || tenantAList[0].Id != student.Id)
+                throw new InvalidOperationException("Student list leaked or omitted tenant A records.");
+
+            var crossTenantLookup = await studentStore.FindByIdAsync(tenantB, student.Id, CancellationToken.None);
+            if (crossTenantLookup is not null)
+                throw new InvalidOperationException("Cross-tenant student lookup returned a record.");
+
+            student.UpdatePersonalDetails(
+                "Amina", "Khan", today.AddYears(-10), "Updated Guardian", "+92-300-1111111", today);
+            student.ChangeStatus(StudentStatus.Active);
+            if (!await studentStore.UpdateAsync(tenantA, student, CancellationToken.None))
+                throw new InvalidOperationException("Tenant-scoped student update failed.");
+
+            var reloaded = await studentStore.FindByIdAsync(tenantA, student.Id, CancellationToken.None);
+            if (reloaded is null ||
+                reloaded.Status != StudentStatus.Active ||
+                reloaded.GuardianName != "Updated Guardian")
+                throw new InvalidOperationException("Student update did not persist.");
+
+            Console.WriteLine("PASS: tenant-scoped student insert, case-insensitive per-tenant admission uniqueness, list isolation, cross-tenant read denial, update and rehydration.");
+
+            studentContext.Students.RemoveRange(
+                studentContext.Students.Where(item => item.TenantId == tenantA || item.TenantId == tenantB));
+            await studentContext.SaveChangesAsync();
+        }
 
         var name = $"probe-{Guid.NewGuid():N}";
         var occurredAt = new DateTime(2026, 12, 5, 8, 30, 0, DateTimeKind.Unspecified);
