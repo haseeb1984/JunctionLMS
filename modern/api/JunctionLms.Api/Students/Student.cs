@@ -44,6 +44,39 @@ public sealed class Student
 
     public string FullName => string.Concat(FirstName, " ", LastName);
 
+    /// <summary>Rehydrates a previously validated aggregate from its durable record.</summary>
+    public static Student Rehydrate(
+        Guid id,
+        Guid tenantId,
+        string admissionNumber,
+        string firstName,
+        string lastName,
+        DateOnly dateOfBirth,
+        string? guardianName,
+        string? guardianPhone,
+        StudentStatus status,
+        DateTimeOffset createdAtUtc)
+    {
+        if (id == Guid.Empty || tenantId == Guid.Empty)
+            throw new ArgumentException("Persisted student and tenant identifiers must be non-empty.");
+        if (!Enum.IsDefined(status))
+            throw new ArgumentOutOfRangeException(nameof(status));
+        if (createdAtUtc == default)
+            throw new ArgumentOutOfRangeException(nameof(createdAtUtc));
+
+        return new Student(
+            id,
+            tenantId,
+            Required(admissionNumber, 32, nameof(admissionNumber)),
+            Required(firstName, 80, nameof(firstName)),
+            Required(lastName, 80, nameof(lastName)),
+            dateOfBirth,
+            Optional(guardianName, 120, nameof(guardianName)),
+            Optional(guardianPhone, 32, nameof(guardianPhone)),
+            status,
+            createdAtUtc.ToUniversalTime());
+    }
+
     public static Student Create(
         Guid tenantId,
         string admissionNumber,
