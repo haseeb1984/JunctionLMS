@@ -19,6 +19,9 @@ public sealed record StudentPage(
 public sealed class StudentNotFoundException(Guid studentId)
     : KeyNotFoundException($"Student '{studentId}' was not found.");
 
+public sealed class StudentConcurrencyConflictException()
+    : InvalidOperationException("The student record changed during this update. Reload it and try again.");
+
 public sealed class StudentDirectoryService(
     ITenantContext tenantContext,
     IStudentStore studentStore)
