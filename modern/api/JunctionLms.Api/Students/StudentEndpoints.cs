@@ -162,6 +162,10 @@ public static class StudentEndpoints
         {
             return Results.Conflict(new { error = "admission_number_in_use" });
         }
+        catch (StudentConcurrencyConflictException)
+        {
+            return Results.Conflict(new { error = "student_changed_reload_and_retry" });
+        }
         catch (StudentNotFoundException)
         {
             return Results.NotFound(new { error = "student_not_found" });
