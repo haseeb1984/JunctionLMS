@@ -96,8 +96,15 @@ public sealed class MySqlStudentStore(CompatibilityDbContext db) : IStudentStore
         record.Status = student.Status;
         record.Revision++;
 
-        await db.SaveChangesAsync(cancellationToken);
-        return true;
+        try
+        {
+            await db.SaveChangesAsync(cancellationToken);
+            return true;
+        }
+        catch (DbUpdateConcurrencyException)
+        {
+            throw new StudentConcurrencyConflictException();
+        }
     }
 
     private static bool IsDuplicateKey(DbUpdateException exception)
