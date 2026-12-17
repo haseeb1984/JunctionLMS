@@ -17,6 +17,9 @@ internal sealed class UnconfiguredStudentStore : IStudentStore
         Guid tenantId, string? search, int offset, int limit, CancellationToken cancellationToken)
         => throw new StudentPersistenceUnavailableException();
 
+    public ValueTask<int> CountAsync(Guid tenantId, string? search, CancellationToken cancellationToken)
+        => throw new StudentPersistenceUnavailableException();
+
     public ValueTask<bool> TryAddAsync(Student student, CancellationToken cancellationToken)
         => throw new StudentPersistenceUnavailableException();
 
