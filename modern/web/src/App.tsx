@@ -194,6 +194,11 @@ export default function App() {
         headers: { "Content-Type": "application/json", "X-CSRF-TOKEN": token, Accept: "application/json" },
         body: JSON.stringify({ status: nextStatus, expectedRevision: student.revision })
       });
+      if (response.status === 409) {
+        await loadStudents();
+        setError("This student changed elsewhere. The directory has been refreshed; review the current status before trying again.");
+        return;
+      }
       if (!response.ok) throw new Error(await readError(response));
       setNotice(`Student status changed to ${statusLabels[nextStatus]}.`);
       await loadStudents();
