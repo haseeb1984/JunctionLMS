@@ -31,7 +31,7 @@ public sealed class StudentRecord
         GuardianPhone = student.GuardianPhone,
         Status = student.Status,
         CreatedAtUtc = student.CreatedAtUtc.UtcDateTime,
-        Revision = 1
+        Revision = student.PersistenceRevision
     };
 
     public Student ToDomain() => Student.Rehydrate(
