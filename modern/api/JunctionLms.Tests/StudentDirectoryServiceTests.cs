@@ -32,6 +32,23 @@ public sealed class StudentDirectoryServiceTests
             await service.UpdatePersonalDetailsAsync(
                 student.Id,
                 new UpdateStudentPersonalDetailsCommand(
+                    "Updated", "Name", new DateOnly(2011, 1, 1), null, null, student.PersistenceRevision + 1),
+                CancellationToken.None));
+
+        Assert.Equal(0, store.UpdateCalls);
+    }
+
+    [Fact]
+    public async Task UpdatePersonalDetailsAsync_RejectsNonPositiveRevisionAsInvalidInput()
+    {
+        var student = CreateStudent(TenantId);
+        var store = new FakeStudentStore(student);
+        var service = new StudentDirectoryService(new TestTenantContext(TenantId), store);
+
+        await Assert.ThrowsAsync<ArgumentOutOfRangeException>(async () =>
+            await service.UpdatePersonalDetailsAsync(
+                student.Id,
+                new UpdateStudentPersonalDetailsCommand(
                     "Updated", "Name", new DateOnly(2011, 1, 1), null, null, 0),
                 CancellationToken.None));
 
