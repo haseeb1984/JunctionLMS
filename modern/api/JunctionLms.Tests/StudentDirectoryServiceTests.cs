@@ -56,6 +56,40 @@ public sealed class StudentDirectoryServiceTests
     }
 
     [Fact]
+    public async Task UpdatePersonalDetailsAsync_ReturnsIncrementedPersistedRevision()
+    {
+        var student = CreateStudent(TenantId);
+        var store = new FakeStudentStore(student);
+        var service = new StudentDirectoryService(new TestTenantContext(TenantId), store);
+
+        var updated = await service.UpdatePersonalDetailsAsync(
+            student.Id,
+            new UpdateStudentPersonalDetailsCommand(
+                "Updated", "Name", new DateOnly(2011, 1, 1), null, null, student.PersistenceRevision),
+            CancellationToken.None);
+
+        Assert.Equal("Updated", updated.FirstName);
+        Assert.Equal(student.PersistenceRevision + 1, updated.PersistenceRevision);
+    }
+
+    [Fact]
+    public async Task ChangeStatusAsync_ReturnsIncrementedPersistedRevision()
+    {
+        var student = CreateStudent(TenantId);
+        var store = new FakeStudentStore(student);
+        var service = new StudentDirectoryService(new TestTenantContext(TenantId), store);
+
+        var updated = await service.ChangeStatusAsync(
+            student.Id,
+            StudentStatus.Active,
+            student.PersistenceRevision,
+            CancellationToken.None);
+
+        Assert.Equal(StudentStatus.Active, updated.Status);
+        Assert.Equal(student.PersistenceRevision + 1, updated.PersistenceRevision);
+    }
+
+    [Fact]
     public async Task ListAsync_UsesTenantScopeAndReturnsCountAndRequestedPage()
     {
         var student = CreateStudent(TenantId);
