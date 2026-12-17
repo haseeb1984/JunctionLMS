@@ -93,7 +93,8 @@ public static class StudentEndpoints
             {
                 items = result.Items.Select(StudentResponse.From),
                 result.Page,
-                result.PageSize
+                result.PageSize,
+                result.TotalCount
             });
         })
         .WithName("ListStudents");
