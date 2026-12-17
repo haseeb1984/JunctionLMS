@@ -125,3 +125,15 @@ The Identity compatibility harness now verifies that an invalid email-confirmati
 Verification commit: `23ee6e3600f1d6b80df6ab3c70e38a92c96dc442`; workflow run #47922529384: https://github.com/haseeb1984/JunctionLMS/actions/runs/47922529384. All four modern workflow jobs passed: React/TypeScript build, ASP.NET Core API build, API authentication/tenancy tests, and isolated MySQL 8.4 / EF Core 10 / Microting / Identity compatibility.
 
 This is Identity API harness evidence only. No HTTP confirmation endpoint, email delivery/resend workflow, throttling, anti-enumeration behavior, audit workflow, or production persistence is implemented or verified. No production integration, production migration, merge, deployment, or Phase 4 work is authorized by this evidence. Provider legal/operational gates remain open; Phase 3 remains IN PROGRESS.
+
+## 8. Tenant/module route composition enforcement
+
+A reusable `RequireTenantModule(moduleKey)` route-group convention now applies both `RequireTenantAttribute` and `RequireModuleAttribute` together. The Students route group uses this convention instead of manually listing the two metadata attributes.
+
+The API test suite now inspects the actual mapped route endpoint metadata and verifies:
+- Every endpoint carrying module entitlement metadata also carries tenant-resolution metadata.
+- Every mapped Students endpoint carries both the tenant requirement and the exact `students` module key.
+
+This is a route-registration regression guard. The runtime middleware remains the independent fail-closed enforcement layer; this convention and test do not replace tenant membership or module-entitlement persistence.
+
+Implementation status: committed together as one feature-slice change. Build and CI status must be taken from the workflow run for the resulting exact commit; no pass is claimed before that run completes.

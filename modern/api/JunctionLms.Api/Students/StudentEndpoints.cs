@@ -59,7 +59,7 @@ public static class StudentEndpoints
     {
         var group = endpoints.MapGroup("/api/students")
             .WithTags("Students")
-            .WithMetadata(new RequireTenantAttribute(), new RequireModuleAttribute("students"))
+            .RequireTenantModule("students")
             .AddEndpointFilter(TranslateStudentExceptions);
 
         group.MapPost("/", async (
