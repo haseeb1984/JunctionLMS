@@ -16,6 +16,8 @@ public interface IStudentStore
         int limit,
         CancellationToken cancellationToken);
 
+    ValueTask<int> CountAsync(Guid tenantId, string? search, CancellationToken cancellationToken);
+
     ValueTask<bool> TryAddAsync(Student student, CancellationToken cancellationToken);
 
     /// <summary>Persists changes only when the stored record belongs to tenantId.</summary>
