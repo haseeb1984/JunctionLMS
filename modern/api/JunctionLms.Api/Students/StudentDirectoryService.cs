@@ -7,7 +7,8 @@ public sealed record UpdateStudentPersonalDetailsCommand(
     string LastName,
     DateOnly DateOfBirth,
     string? GuardianName,
-    string? GuardianPhone);
+    string? GuardianPhone,
+    int ExpectedRevision);
 
 public sealed record StudentListQuery(string? Search, int Page = 1, int PageSize = 25);
 
@@ -85,6 +86,8 @@ public sealed class StudentDirectoryService(
         var tenantId = TenantId;
         var student = await studentStore.FindByIdAsync(tenantId, studentId, cancellationToken)
             ?? throw new StudentNotFoundException(studentId);
+        if (command.ExpectedRevision < 1 || student.PersistenceRevision != command.ExpectedRevision)
+            throw new StudentConcurrencyConflictException();
 
         student.UpdatePersonalDetails(
             command.FirstName,
@@ -103,11 +106,14 @@ public sealed class StudentDirectoryService(
     public async ValueTask<Student> ChangeStatusAsync(
         Guid studentId,
         StudentStatus status,
+        int expectedRevision,
         CancellationToken cancellationToken)
     {
         var tenantId = TenantId;
         var student = await studentStore.FindByIdAsync(tenantId, studentId, cancellationToken)
             ?? throw new StudentNotFoundException(studentId);
+        if (expectedRevision < 1 || student.PersistenceRevision != expectedRevision)
+            throw new StudentConcurrencyConflictException();
 
         student.ChangeStatus(status);
 
