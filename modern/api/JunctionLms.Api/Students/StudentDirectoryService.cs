@@ -100,7 +100,9 @@ public sealed class StudentDirectoryService(
         if (!await studentStore.UpdateAsync(tenantId, student, cancellationToken))
             throw new StudentNotFoundException(studentId);
 
-        return student;
+        // Return the persisted aggregate so clients receive the incremented revision.
+        return await studentStore.FindByIdAsync(tenantId, studentId, cancellationToken)
+            ?? throw new StudentNotFoundException(studentId);
     }
 
     public async ValueTask<Student> ChangeStatusAsync(
@@ -120,6 +122,8 @@ public sealed class StudentDirectoryService(
         if (!await studentStore.UpdateAsync(tenantId, student, cancellationToken))
             throw new StudentNotFoundException(studentId);
 
-        return student;
+        // Return the persisted aggregate so clients receive the incremented revision.
+        return await studentStore.FindByIdAsync(tenantId, studentId, cancellationToken)
+            ?? throw new StudentNotFoundException(studentId);
     }
 }
