@@ -74,8 +74,7 @@ public static class StudentEndpoints
                     request.LastName,
                     request.DateOfBirth,
                     request.GuardianName,
-                    request.GuardianPhone,
-                    request.ExpectedRevision),
+                    request.GuardianPhone),
                 cancellationToken);
 
             return Results.Created($"/api/students/{student.Id}", StudentResponse.From(student));
@@ -126,7 +125,8 @@ public static class StudentEndpoints
                     request.LastName,
                     request.DateOfBirth,
                     request.GuardianName,
-                    request.GuardianPhone),
+                    request.GuardianPhone,
+                    request.ExpectedRevision),
                 cancellationToken);
 
             return Results.Ok(StudentResponse.From(student));
