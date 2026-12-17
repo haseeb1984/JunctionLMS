@@ -1,4 +1,5 @@
 using JunctionLms.Api.Modules;
+using JunctionLms.Api.Security;
 using JunctionLms.Api.Tenancy;
 
 namespace JunctionLms.Api.Students;
