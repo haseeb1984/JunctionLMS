@@ -148,6 +148,26 @@ export default function App() {
           ...(editingStudent ? { expectedRevision: editingStudent.revision } : {})
         })
       });
+      if (response.status === 409 && editingStudent) {
+        const latestResponse = await fetch(`/api/students/${editingStudent.id}`, {
+          credentials: "same-origin", headers: { Accept: "application/json" }
+        });
+        if (latestResponse.ok) {
+          const latest = await latestResponse.json() as Student;
+          setEditingStudent(latest);
+          setForm({
+            admissionNumber: latest.admissionNumber,
+            firstName: latest.firstName,
+            lastName: latest.lastName,
+            dateOfBirth: latest.dateOfBirth.slice(0, 10),
+            guardianName: latest.guardianName ?? "",
+            guardianPhone: latest.guardianPhone ?? ""
+          });
+          setError("This record changed elsewhere. The latest saved version has been loaded; review it and reapply your edits if needed.");
+          return;
+        }
+        throw new Error("This record changed elsewhere and the latest version could not be loaded. Close the editor and refresh the directory.");
+      }
       if (!response.ok) throw new Error(await readError(response));
       setForm(emptyForm);
       setShowAdmission(false);
