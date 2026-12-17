@@ -148,6 +148,8 @@ public sealed class StudentDirectoryServiceTests
         public Guid? LastListTenantId { get; private set; }
         public Guid? LastCountTenantId { get; private set; }
         public int UpdateCalls { get; private set; }
+        public StudentStatus? LastListStatus { get; private set; }
+        public StudentStatus? LastCountStatus { get; private set; }
 
         public ValueTask<Student?> FindByIdAsync(Guid tenantId, Guid studentId, CancellationToken cancellationToken)
         {
@@ -156,11 +158,12 @@ public sealed class StudentDirectoryServiceTests
             return ValueTask.FromResult(student?.TenantId == tenantId ? student : null);
         }
 
-        public ValueTask<IReadOnlyList<Student>> ListAsync(Guid tenantId, string? search, int offset, int limit, CancellationToken cancellationToken)
+        public ValueTask<IReadOnlyList<Student>> ListAsync(Guid tenantId, string? search, StudentStatus? status, int offset, int limit, CancellationToken cancellationToken)
         {
             LastListTenantId = tenantId;
+            LastListStatus = status;
             IReadOnlyList<Student> result = _students.Values
-                .Where(x => x.TenantId == tenantId)
+                .Where(x => x.TenantId == tenantId && (status is null || x.Status == status))
                 .OrderBy(x => x.AdmissionNumber)
                 .Skip(offset)
                 .Take(limit)
@@ -168,10 +171,11 @@ public sealed class StudentDirectoryServiceTests
             return ValueTask.FromResult(result);
         }
 
-        public ValueTask<int> CountAsync(Guid tenantId, string? search, CancellationToken cancellationToken)
+        public ValueTask<int> CountAsync(Guid tenantId, string? search, StudentStatus? status, CancellationToken cancellationToken)
         {
             LastCountTenantId = tenantId;
-            return ValueTask.FromResult(_students.Values.Count(x => x.TenantId == tenantId));
+            LastCountStatus = status;
+            return ValueTask.FromResult(_students.Values.Count(x => x.TenantId == tenantId && (status is null || x.Status == status)));
         }
 
         public ValueTask<bool> TryAddAsync(Student student, CancellationToken cancellationToken)
