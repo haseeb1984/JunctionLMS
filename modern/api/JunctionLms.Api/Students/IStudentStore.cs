@@ -12,11 +12,12 @@ public interface IStudentStore
     ValueTask<IReadOnlyList<Student>> ListAsync(
         Guid tenantId,
         string? search,
+        StudentStatus? status,
         int offset,
         int limit,
         CancellationToken cancellationToken);
 
-    ValueTask<int> CountAsync(Guid tenantId, string? search, CancellationToken cancellationToken);
+    ValueTask<int> CountAsync(Guid tenantId, string? search, StudentStatus? status, CancellationToken cancellationToken);
 
     ValueTask<bool> TryAddAsync(Student student, CancellationToken cancellationToken);
 
