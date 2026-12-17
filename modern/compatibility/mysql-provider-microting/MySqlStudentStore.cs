@@ -90,7 +90,21 @@ public sealed class MySqlStudentStore(CompatibilityDbContext db) : IStudentStore
         catch (DbUpdateException exception) when (IsDuplicateKey(exception))
         {
             db.Entry(record).State = EntityState.Detached;
-            return false;
+
+            // A MySQL duplicate-key error can come from either the tenant-scoped
+            // admission-number index or the primary key. Only translate it to a
+            // registration conflict when the requested admission number exists.
+            var admissionNumberExists = await db.Students
+                .AsNoTracking()
+                .AnyAsync(
+                    item => item.TenantId == student.TenantId &&
+                            item.NormalizedAdmissionNumber == record.NormalizedAdmissionNumber,
+                    cancellationToken);
+
+            if (admissionNumberExists)
+                return false;
+
+            throw;
         }
     }
 
