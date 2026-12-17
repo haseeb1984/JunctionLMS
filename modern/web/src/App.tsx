@@ -83,6 +83,7 @@ export default function App() {
   const [editingStudent, setEditingStudent] = useState<Student | null>(null);
   const [students, setStudents] = useState<Student[]>([]);
   const [studentPage, setStudentPage] = useState(1);
+  const [statusFilter, setStatusFilter] = useState("all");
   const [studentTotal, setStudentTotal] = useState(0);
   const [form, setForm] = useState<StudentForm>(emptyForm);
   const [notice, setNotice] = useState("");
@@ -102,6 +103,7 @@ export default function App() {
     try {
       const query = new URLSearchParams({ page: String(studentPage), pageSize: "25" });
       if (search.trim()) query.set("search", search.trim());
+      if (statusFilter !== "all") query.set("status", statusFilter);
       const response = await fetch(`/api/students?${query.toString()}`, {
         credentials: "same-origin", headers: { Accept: "application/json" }, signal: controller.signal
       });
@@ -124,7 +126,7 @@ export default function App() {
     } finally {
       if (requestSequence === studentLoadSequence.current) setLoading(false);
     }
-  }, [search, studentPage]);
+  }, [search, studentPage, statusFilter]);
 
   useEffect(() => {
     if (active !== "Students") return;
@@ -257,7 +259,7 @@ export default function App() {
           {active === "Students" ? (
             <section className="students-page">
               <div className="page-heading"><div><div className="eyebrow">SCHOOL DIRECTORY</div><h1>Students</h1><p>Student records from the protected school API.</p></div><button className="primary-button" onClick={() => { setEditingStudent(null); setForm(emptyForm); setError(""); setShowAdmission(true); }}><Users size={17} /> Add student</button></div>
-              <div className="table-card"><div className="table-toolbar"><div><strong>All students</strong><span>{loading ? "Loading records…" : `${studentTotal} matching records`}</span></div><label className="table-search"><Search size={16} /><input placeholder="Find by name or admission number…" value={search} onChange={e => { setSearch(e.target.value); setStudentPage(1); }} /></label></div>
+              <div className="table-card"><div className="table-toolbar"><div><strong>All students</strong><span>{loading ? "Loading records…" : `${studentTotal} matching records`}</span></div><div className="table-actions"><label className="table-search"><Search size={16} /><input placeholder="Find by name or admission number…" value={search} onChange={e => { setSearch(e.target.value); setStudentPage(1); }} /></label><label className="status-filter-label">Status <select aria-label="Filter students by status" value={statusFilter} onChange={e => { setStatusFilter(e.target.value); setStudentPage(1); }}><option value="all">All statuses</option><option value="1">Applicants</option><option value="2">Active</option><option value="3">Withdrawn</option><option value="4">Graduated</option></select></label></div></div>
                 <div className="table-scroll"><table><thead><tr><th>STUDENT</th><th>ADMISSION NO.</th><th>DATE OF BIRTH</th><th>STATUS</th><th>ACTIONS</th></tr></thead><tbody>{students.map(student => <tr key={student.id}><td><div className="student-cell"><span className="student-avatar lavender">{student.firstName.slice(0, 1)}{student.lastName.slice(0, 1)}</span><strong>{student.fullName}</strong></div></td><td className="id-cell">{student.admissionNumber}</td><td>{student.dateOfBirth}</td><td><span className={`status-badge ${student.status === 2 ? "active" : "pending"}`}>{statusLabels[student.status] ?? "Unknown"}</span></td><td><div className="student-actions"><button type="button" className="secondary-button" onClick={() => openStudentEditor(student)}>Edit</button>{(student.status === 1 || student.status === 2) && <button type="button" className="secondary-button" onClick={() => void changeStudentStatus(student)}>{student.status === 1 ? "Activate" : "Withdraw"}</button>}</div></td></tr>)}</tbody></table>
                   {!loading && students.length === 0 && <div className="empty-state">{error ? "Student records are unavailable." : "No student records found. Add the first student when your school session is ready."}</div>}
                   {loading && <div className="empty-state">Loading student records…</div>}
