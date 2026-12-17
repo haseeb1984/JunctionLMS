@@ -2,8 +2,12 @@ namespace JunctionLms.Api.Security;
 
 internal sealed class SecurityHeadersMiddleware(RequestDelegate next)
 {
-    public async Task InvokeAsync(HttpContext context)
+    public async Task InvokeAsync(HttpContext context, ILogger<SecurityHeadersMiddleware> logger)
     {
+        using var requestScope = logger.BeginScope(new Dictionary<string, object?>
+        {
+            ["RequestId"] = context.TraceIdentifier
+        });
         context.Response.OnStarting(static state =>
         {
             var headers = ((HttpContext)state).Response.Headers;

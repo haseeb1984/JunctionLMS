@@ -81,3 +81,5 @@ An integration test exercises the real /health/live endpoint through the product
 - Problem Details responses include the ASP.NET Core request trace identifier as `traceId` for operator correlation.
 - Every response includes `X-Request-ID` with the same request trace identifier, including health endpoints and error responses.
 - This is correlation plumbing, not a substitute for centralized log collection, alerting, or a retention policy; those operational controls remain open Phase 3 gates.
+
+- The request-correlation middleware also opens a structured logging scope containing `RequestId` for the full request pipeline. Log providers can include this property in records without parsing message text. A centralized sink, retention, alert routing and operational response targets are still not configured or approved.
