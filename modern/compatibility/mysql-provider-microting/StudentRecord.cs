@@ -44,7 +44,8 @@ public sealed class StudentRecord
         GuardianName,
         GuardianPhone,
         Status,
-        new DateTimeOffset(DateTime.SpecifyKind(CreatedAtUtc, DateTimeKind.Utc)));
+        new DateTimeOffset(DateTime.SpecifyKind(CreatedAtUtc, DateTimeKind.Utc)),
+        Revision);
 
     public static string NormalizeAdmissionNumber(string admissionNumber)
         => admissionNumber.Trim().ToUpperInvariant();
