@@ -1,3 +1,5 @@
+using JunctionLms.Api.Diagnostics;
+
 namespace JunctionLms.Api.Tenancy;
 
 /// <summary>
@@ -16,7 +18,7 @@ public interface ITenantMembershipStore
 /// Secure bootstrap implementation. Tenant access remains disabled until an authoritative
 /// persistent membership store is configured and verified.
 /// </summary>
-internal sealed class DenyAllTenantMembershipStore : ITenantMembershipStore
+internal sealed class DenyAllTenantMembershipStore : ITenantMembershipStore, IUnconfiguredPlatformDependency
 {
     public ValueTask<bool> IsActiveMemberAsync(
         string userId,

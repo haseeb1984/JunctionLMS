@@ -1,3 +1,5 @@
+using JunctionLms.Api.Diagnostics;
+
 namespace JunctionLms.Api.Students;
 
 public sealed class StudentPersistenceUnavailableException()
@@ -8,7 +10,7 @@ public sealed class StudentPersistenceUnavailableException()
 /// routes, but every student operation returns an explicit service-unavailable
 /// response until a durable tenant-scoped store is registered.
 /// </summary>
-internal sealed class UnconfiguredStudentStore : IStudentStore
+internal sealed class UnconfiguredStudentStore : IStudentStore, IUnconfiguredPlatformDependency
 {
     public ValueTask<Student?> FindByIdAsync(Guid tenantId, Guid studentId, CancellationToken cancellationToken)
         => throw new StudentPersistenceUnavailableException();

@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.RateLimiting;
 using System.Globalization;
 using System.Threading.RateLimiting;
 using System.Net;
+using JunctionLms.Api.Diagnostics;
 using JunctionLms.Api.Modules;
 using JunctionLms.Api.Security;
 using JunctionLms.Api.Students;
@@ -132,6 +133,41 @@ app.UseAuthorization();
 app.UseTenantModuleEntitlements();
 
 app.MapStudentEndpoints();
+
+app.MapGet("/health/live", () => Results.Ok(new
+{
+    status = "alive",
+    service = "junction-lms-api"
+}))
+.AllowAnonymous()
+.WithName("LivenessCheck")
+.WithTags("Operations");
+
+app.MapGet("/health/ready", (
+    IStudentStore studentStore,
+    ITenantMembershipStore membershipStore,
+    ITenantModuleEntitlementStore entitlementStore) =>
+{
+    // This is a configuration/wiring gate only. It does not prove that a
+    // configured adapter can reach its database or that the host is deployable.
+    var checks = new
+    {
+        studentPersistence = studentStore is not IUnconfiguredPlatformDependency,
+        tenantMembership = membershipStore is not IUnconfiguredPlatformDependency,
+        moduleEntitlements = entitlementStore is not IUnconfiguredPlatformDependency
+    };
+    var ready = checks.studentPersistence && checks.tenantMembership && checks.moduleEntitlements;
+
+    return Results.Json(new
+    {
+        status = ready ? "ready" : "not-ready",
+        service = "junction-lms-api",
+        checks
+    }, statusCode: ready ? StatusCodes.Status200OK : StatusCodes.Status503ServiceUnavailable);
+})
+.AllowAnonymous()
+.WithName("ReadinessCheck")
+.WithTags("Operations");
 
 app.MapGet("/health", () => Results.Ok(new
 {
