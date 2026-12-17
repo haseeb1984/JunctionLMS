@@ -19,7 +19,7 @@ type Student = {
   status: StudentStatus;
   createdAtUtc: string;
 };
-type StudentPage = { items: Student[]; page: number; pageSize: number };
+type StudentPage = { items: Student[]; page: number; pageSize: number; totalCount: number };
 type StudentForm = {
   admissionNumber: string;
   firstName: string;
@@ -76,6 +76,8 @@ export default function App() {
   const [showAdmission, setShowAdmission] = useState(false);
   const [editingStudent, setEditingStudent] = useState<Student | null>(null);
   const [students, setStudents] = useState<Student[]>([]);
+  const [studentPage, setStudentPage] = useState(1);
+  const [studentTotal, setStudentTotal] = useState(0);
   const [form, setForm] = useState<StudentForm>(emptyForm);
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
@@ -86,7 +88,7 @@ export default function App() {
     setLoading(true);
     setError("");
     try {
-      const query = new URLSearchParams({ page: "1", pageSize: "100" });
+      const query = new URLSearchParams({ page: String(studentPage), pageSize: "25" });
       if (search.trim()) query.set("search", search.trim());
       const response = await fetch(`/api/students?${query.toString()}`, {
         credentials: "same-origin", headers: { Accept: "application/json" }
@@ -94,13 +96,15 @@ export default function App() {
       if (!response.ok) throw new Error(await readError(response));
       const result = await response.json() as StudentPage;
       setStudents(result.items ?? []);
+      setStudentTotal(result.totalCount ?? 0);
     } catch (cause) {
       setStudents([]);
+      setStudentTotal(0);
       setError(cause instanceof Error ? cause.message : "Could not load student records.");
     } finally {
       setLoading(false);
     }
-  }, [search]);
+  }, [search, studentPage]);
 
   useEffect(() => {
     if (active === "Students") void loadStudents();
@@ -196,7 +200,7 @@ export default function App() {
       <main className="main-panel">
         <header className="topbar">
           <div className="topbar-left"><button className="mobile-menu" aria-label="Open menu" onClick={() => setMobileNav(true)}><Menu size={20} /></button><div className="breadcrumbs">Workspace <span>/</span> <strong>{active}</strong></div></div>
-          <div className="top-actions"><label className="global-search"><Search size={16} /><input aria-label="Search students" placeholder="Search students..." value={search} onChange={e => { setSearch(e.target.value); if (e.target.value) setActive("Students"); }} /><kbd>⌘ K</kbd></label><button className="icon-button notification-button" aria-label="Notifications" onClick={() => setNotice("Notifications will be connected to live school events.")}><Bell size={18} /></button><div className="top-avatar">?</div></div>
+          <div className="top-actions"><label className="global-search"><Search size={16} /><input aria-label="Search students" placeholder="Search students..." value={search} onChange={e => { setSearch(e.target.value); setStudentPage(1); if (e.target.value) setActive("Students"); }} /><kbd>⌘ K</kbd></label><button className="icon-button notification-button" aria-label="Notifications" onClick={() => setNotice("Notifications will be connected to live school events.")}><Bell size={18} /></button><div className="top-avatar">?</div></div>
         </header>
         <div className="page-content">
           {notice && <div className="notice-banner"><Check size={17} /><span>{notice}</span><button aria-label="Dismiss message" onClick={() => setNotice("")}><X size={16} /></button></div>}
@@ -205,11 +209,11 @@ export default function App() {
           {active === "Students" ? (
             <section className="students-page">
               <div className="page-heading"><div><div className="eyebrow">SCHOOL DIRECTORY</div><h1>Students</h1><p>Student records from the protected school API.</p></div><button className="primary-button" onClick={() => { setError(""); setShowAdmission(true); }}><Users size={17} /> Add student</button></div>
-              <div className="table-card"><div className="table-toolbar"><div><strong>All students</strong><span>{loading ? "Loading records…" : `${students.length} records on this page`}</span></div><label className="table-search"><Search size={16} /><input placeholder="Find by name or admission number…" value={search} onChange={e => setSearch(e.target.value)} /></label></div>
+              <div className="table-card"><div className="table-toolbar"><div><strong>All students</strong><span>{loading ? "Loading records…" : `${studentTotal} matching records`}</span></div><label className="table-search"><Search size={16} /><input placeholder="Find by name or admission number…" value={search} onChange={e => { setSearch(e.target.value); setStudentPage(1); }} /></label></div>
                 <div className="table-scroll"><table><thead><tr><th>STUDENT</th><th>ADMISSION NO.</th><th>DATE OF BIRTH</th><th>STATUS</th><th>ACTIONS</th></tr></thead><tbody>{students.map(student => <tr key={student.id}><td><div className="student-cell"><span className="student-avatar lavender">{student.firstName.slice(0, 1)}{student.lastName.slice(0, 1)}</span><strong>{student.fullName}</strong></div></td><td className="id-cell">{student.admissionNumber}</td><td>{student.dateOfBirth}</td><td><span className={`status-badge ${student.status === 2 ? "active" : "pending"}`}>{statusLabels[student.status] ?? "Unknown"}</span></td><td><div className="student-actions"><button type="button" className="secondary-button" onClick={() => openStudentEditor(student)}>Edit</button>{(student.status === 1 || student.status === 2) && <button type="button" className="secondary-button" onClick={() => void changeStudentStatus(student)}>{student.status === 1 ? "Activate" : "Withdraw"}</button>}</div></td></tr>)}</tbody></table>
                   {!loading && students.length === 0 && <div className="empty-state">{error ? "Student records are unavailable." : "No student records found. Add the first student when your school session is ready."}</div>}
                   {loading && <div className="empty-state">Loading student records…</div>}
-                </div><div className="table-foot">Live API integration · Tenant and module access are enforced by the server.</div></div>
+                </div><div className="table-foot"><span>Showing {studentTotal === 0 ? 0 : (studentPage - 1) * 25 + 1}–{Math.min(studentPage * 25, studentTotal)} of {studentTotal} · Tenant and module access are enforced by the server.</span><div className="student-actions"><button type="button" className="secondary-button" disabled={loading || studentPage <= 1} onClick={() => setStudentPage(value => Math.max(1, value - 1))}>Previous</button><span>Page {studentPage} of {Math.max(1, Math.ceil(studentTotal / 25))}</span><button type="button" className="secondary-button" disabled={loading || studentPage >= Math.ceil(studentTotal / 25)} onClick={() => setStudentPage(value => value + 1)}>Next</button></div></div></div>
             </section>
           ) : active === "Dashboard" ? (
             <>
