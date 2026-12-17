@@ -83,13 +83,14 @@ public static class StudentEndpoints
 
         group.MapGet("/", async (
             string? search,
+            StudentStatus? status,
             int? page,
             int? pageSize,
             StudentDirectoryService service,
             CancellationToken cancellationToken) =>
         {
             var result = await service.ListAsync(
-                new StudentListQuery(search, page ?? 1, pageSize ?? 25),
+                new StudentListQuery(search, status, page ?? 1, pageSize ?? 25),
                 cancellationToken);
 
             return Results.Ok(new
