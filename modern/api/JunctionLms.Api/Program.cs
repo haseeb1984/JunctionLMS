@@ -41,6 +41,15 @@ builder.Services.Configure<ForwardedHeadersOptions>(options =>
 });
 
 builder.Services.AddOpenApi();
+// Return safe RFC 7807-style error documents without exposing exception details.
+// The trace identifier is included so operators can correlate a client report with logs.
+builder.Services.AddProblemDetails(options =>
+{
+    options.CustomizeProblemDetails = context =>
+    {
+        context.ProblemDetails.Extensions["traceId"] = context.HttpContext.TraceIdentifier;
+    };
+});
 builder.Services.AddStudentApplication();
 
 // Login endpoints must opt into this named policy with RequireRateLimiting("login").
@@ -111,6 +120,7 @@ var app = builder.Build();
 // Process proxy metadata before HTTPS decisions. Untrusted forwarded headers are
 // ignored because ForwardedHeadersOptions has no implicit trusted proxy list.
 app.UseForwardedHeaders();
+app.UseExceptionHandler();
 app.UseMiddleware<SecurityHeadersMiddleware>();
 
 if (!app.Environment.IsDevelopment())

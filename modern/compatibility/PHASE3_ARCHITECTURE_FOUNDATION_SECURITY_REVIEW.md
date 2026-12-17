@@ -73,3 +73,11 @@ The CI container job builds the image, starts it with Production environment set
 The API now applies a centralized response-header middleware after trusted forwarded-header processing. It sets X-Content-Type-Options: nosniff, frame denial, a no-referrer policy, restrictive camera/geolocation/microphone permissions, a deny-by-default API Content Security Policy, and same-origin opener/resource policies. Headers are applied at response start so endpoint handlers cannot accidentally omit the baseline.
 
 An integration test exercises the real /health/live endpoint through the production test host and asserts every configured header. These headers are defense-in-depth; they do not replace authentication, authorization, CSRF validation, tenant isolation, TLS, or a separately reviewed browser application CSP.
+
+
+## API error boundary and request correlation
+
+- The API registers ASP.NET Core Problem Details and a global exception handler. Unhandled exceptions produce a safe server error response rather than leaking exception messages or stack traces.
+- Problem Details responses include the ASP.NET Core request trace identifier as `traceId` for operator correlation.
+- Every response includes `X-Request-ID` with the same request trace identifier, including health endpoints and error responses.
+- This is correlation plumbing, not a substitute for centralized log collection, alerting, or a retention policy; those operational controls remain open Phase 3 gates.
