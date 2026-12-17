@@ -67,6 +67,7 @@ public sealed class Student
             throw new ArgumentOutOfRangeException(nameof(status));
         if (createdAtUtc == default)
             throw new ArgumentOutOfRangeException(nameof(createdAtUtc));
+        ValidateDateOfBirth(dateOfBirth, DateOnly.FromDateTime(DateTime.UtcNow));
         if (persistenceRevision < 1)
             throw new ArgumentOutOfRangeException(nameof(persistenceRevision));
 
@@ -101,8 +102,7 @@ public sealed class Student
         var normalizedFirstName = Required(firstName, 80, nameof(firstName));
         var normalizedLastName = Required(lastName, 80, nameof(lastName));
 
-        if (dateOfBirth >= today)
-            throw new ArgumentOutOfRangeException(nameof(dateOfBirth), "Date of birth must be in the past.");
+        ValidateDateOfBirth(dateOfBirth, today);
 
         var normalizedGuardianName = Optional(guardianName, 120, nameof(guardianName));
         var normalizedGuardianPhone = Optional(guardianPhone, 32, nameof(guardianPhone));
@@ -162,6 +162,12 @@ public sealed class Student
             throw new StudentStatusTransitionException(Status, status);
 
         Status = status;
+    }
+
+    private static void ValidateDateOfBirth(DateOnly dateOfBirth, DateOnly today)
+    {
+        if (dateOfBirth == DateOnly.MinValue || dateOfBirth >= today)
+            throw new ArgumentOutOfRangeException(nameof(dateOfBirth), "Date of birth must be a valid date in the past.");
     }
 
     private static string Required(string? value, int maxLength, string parameterName)
