@@ -13,7 +13,8 @@ public sealed record StudentResponse(
     string? GuardianName,
     string? GuardianPhone,
     StudentStatus Status,
-    DateTimeOffset CreatedAtUtc)
+    DateTimeOffset CreatedAtUtc,
+    int Revision)
 {
     public static StudentResponse From(Student student) => new(
         student.Id,
@@ -25,7 +26,8 @@ public sealed record StudentResponse(
         student.GuardianName,
         student.GuardianPhone,
         student.Status,
-        student.CreatedAtUtc);
+        student.CreatedAtUtc,
+        student.PersistenceRevision);
 }
 
 public sealed record RegisterStudentRequest(
@@ -41,9 +43,10 @@ public sealed record UpdateStudentRequest(
     string LastName,
     DateOnly DateOfBirth,
     string? GuardianName,
-    string? GuardianPhone);
+    string? GuardianPhone,
+    int ExpectedRevision);
 
-public sealed record ChangeStudentStatusRequest(StudentStatus Status);
+public sealed record ChangeStudentStatusRequest(StudentStatus Status, int ExpectedRevision);
 
 /// <summary>
 /// Tenant- and entitlement-protected HTTP surface for the Students module.
@@ -71,7 +74,8 @@ public static class StudentEndpoints
                     request.LastName,
                     request.DateOfBirth,
                     request.GuardianName,
-                    request.GuardianPhone),
+                    request.GuardianPhone,
+                    request.ExpectedRevision),
                 cancellationToken);
 
             return Results.Created($"/api/students/{student.Id}", StudentResponse.From(student));
@@ -138,6 +142,7 @@ public static class StudentEndpoints
             var student = await service.ChangeStatusAsync(
                 studentId,
                 request.Status,
+                request.ExpectedRevision,
                 cancellationToken);
 
             return Results.Ok(StudentResponse.From(student));
