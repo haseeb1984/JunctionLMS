@@ -1,5 +1,6 @@
 using JunctionLms.Api.Students;
 using JunctionLms.Api.Tenancy;
+using Microsoft.Extensions.Logging;
 
 namespace JunctionLms.Tests;
 
