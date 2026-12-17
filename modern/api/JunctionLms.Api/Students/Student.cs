@@ -129,8 +129,7 @@ public sealed class Student
         string? guardianPhone,
         DateOnly today)
     {
-        if (dateOfBirth >= today)
-            throw new ArgumentOutOfRangeException(nameof(dateOfBirth), "Date of birth must be in the past.");
+        ValidateDateOfBirth(dateOfBirth, today);
 
         // Validate the complete change before mutating the aggregate. If any
         // optional field is invalid, the existing in-memory entity stays unchanged.
