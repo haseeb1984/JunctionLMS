@@ -41,8 +41,7 @@ public sealed class StudentDirectoryService(
 
     public async ValueTask<Student> GetAsync(Guid studentId, CancellationToken cancellationToken)
     {
-        if (studentId == Guid.Empty)
-            throw new ArgumentException("A student identifier is required.", nameof(studentId));
+        ValidateStudentId(studentId);
 
         return await studentStore.FindByIdAsync(TenantId, studentId, cancellationToken)
             ?? throw new StudentNotFoundException(studentId);
@@ -63,7 +62,10 @@ public sealed class StudentDirectoryService(
         if (search?.Length > 120)
             throw new ArgumentOutOfRangeException(nameof(query), "Search cannot exceed 120 characters.");
 
-        var offset = checked((query.Page - 1) * query.PageSize);
+        if (query.Page - 1 > int.MaxValue / query.PageSize)
+            throw new ArgumentOutOfRangeException(nameof(query), "The requested page is outside the supported range.");
+
+        var offset = (query.Page - 1) * query.PageSize;
         var tenantId = TenantId;
         var totalCount = await studentStore.CountAsync(tenantId, search, cancellationToken);
         var items = await studentStore.ListAsync(
@@ -82,6 +84,7 @@ public sealed class StudentDirectoryService(
         CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(command);
+        ValidateStudentId(studentId);
 
         var tenantId = TenantId;
         var student = await studentStore.FindByIdAsync(tenantId, studentId, cancellationToken)
@@ -113,6 +116,8 @@ public sealed class StudentDirectoryService(
         int expectedRevision,
         CancellationToken cancellationToken)
     {
+        ValidateStudentId(studentId);
+
         var tenantId = TenantId;
         var student = await studentStore.FindByIdAsync(tenantId, studentId, cancellationToken)
             ?? throw new StudentNotFoundException(studentId);
@@ -129,5 +134,11 @@ public sealed class StudentDirectoryService(
         // Return the persisted aggregate so clients receive the incremented revision.
         return await studentStore.FindByIdAsync(tenantId, studentId, cancellationToken)
             ?? throw new StudentNotFoundException(studentId);
+    }
+
+    private static void ValidateStudentId(Guid studentId)
+    {
+        if (studentId == Guid.Empty)
+            throw new ArgumentException("A student identifier is required.", nameof(studentId));
     }
 }
