@@ -26,6 +26,7 @@ public sealed class MySqlStudentStore(CompatibilityDbContext db) : IStudentStore
     public async ValueTask<IReadOnlyList<Student>> ListAsync(
         Guid tenantId,
         string? search,
+        StudentStatus? status,
         int offset,
         int limit,
         CancellationToken cancellationToken)
@@ -45,6 +46,9 @@ public sealed class MySqlStudentStore(CompatibilityDbContext db) : IStudentStore
                 item.LastName.Contains(term));
         }
 
+        if (status is { } selectedStatus)
+            query = query.Where(item => item.Status == selectedStatus);
+
         var rows = await query
             .OrderBy(item => item.NormalizedAdmissionNumber)
             .ThenBy(item => item.Id)
@@ -58,6 +62,7 @@ public sealed class MySqlStudentStore(CompatibilityDbContext db) : IStudentStore
     public async ValueTask<int> CountAsync(
         Guid tenantId,
         string? search,
+        StudentStatus? status,
         CancellationToken cancellationToken)
     {
         if (tenantId == Guid.Empty)
@@ -72,6 +77,9 @@ public sealed class MySqlStudentStore(CompatibilityDbContext db) : IStudentStore
                 item.FirstName.Contains(term) ||
                 item.LastName.Contains(term));
         }
+
+        if (status is { } selectedStatus)
+            query = query.Where(item => item.Status == selectedStatus);
 
         return await query.CountAsync(cancellationToken);
     }
