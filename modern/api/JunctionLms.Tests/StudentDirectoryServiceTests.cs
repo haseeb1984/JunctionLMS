@@ -125,6 +125,41 @@ public sealed class StudentDirectoryServiceTests
         Assert.Equal(10, page.PageSize);
     }
 
+    [Fact]
+    public async Task ListAsync_FiltersRowsAndCountByRequestedStatusWithinTenant()
+    {
+        var applicant = CreateStudent(TenantId);
+        var active = CreateStudent(TenantId);
+        active.ChangeStatus(StudentStatus.Active);
+        var otherTenantApplicant = CreateStudent(Guid.NewGuid());
+        var store = new FakeStudentStore(applicant, active, otherTenantApplicant);
+        var service = new StudentDirectoryService(new TestTenantContext(TenantId), store);
+
+        var page = await service.ListAsync(
+            new StudentListQuery(null, Status: StudentStatus.Active, Page: 1, PageSize: 10),
+            CancellationToken.None);
+
+        var onlyStudent = Assert.Single(page.Items);
+        Assert.Equal(active.Id, onlyStudent.Id);
+        Assert.Equal(1, page.TotalCount);
+        Assert.Equal(StudentStatus.Active, store.LastListStatus);
+        Assert.Equal(StudentStatus.Active, store.LastCountStatus);
+        Assert.Equal(TenantId, store.LastListTenantId);
+        Assert.Equal(TenantId, store.LastCountTenantId);
+    }
+
+    [Fact]
+    public async Task ListAsync_RejectsUndefinedStatus()
+    {
+        var store = new FakeStudentStore();
+        var service = new StudentDirectoryService(new TestTenantContext(TenantId), store);
+
+        await Assert.ThrowsAsync<ArgumentOutOfRangeException>(async () =>
+            await service.ListAsync(
+                new StudentListQuery(null, Status: (StudentStatus)99),
+                CancellationToken.None));
+    }
+
     private static Student CreateStudent(Guid tenantId) => Student.Create(
         tenantId,
         Guid.NewGuid().ToString("N")[..12],
