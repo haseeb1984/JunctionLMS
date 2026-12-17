@@ -48,16 +48,21 @@ const navGroups = [
 ];
 
 async function readError(response: Response): Promise<string> {
+  let body: { detail?: string; title?: string; error?: string } = {};
+  try {
+    body = await response.json() as { detail?: string; title?: string; error?: string };
+  } catch {
+    // Use the status-specific fallback when the response has no JSON body.
+  }
   if (response.status === 401) return "Session required. Sign in will be available when the authentication screens are implemented.";
   if (response.status === 403) return "Access denied. Confirm your school membership and Students module entitlement.";
-  if (response.status === 409) return "This student record changed in another request. Reload the student list and retry your update.";
-  if (response.status === 503) return "Student storage is not configured yet. Records cannot be saved until the approved database adapter is connected.";
-  try {
-    const body = await response.json() as { detail?: string; title?: string; error?: string };
-    return body.detail || body.title || body.error || `Request failed (${response.status}).`;
-  } catch {
-    return `Request failed (${response.status}).`;
+  if (response.status === 409) {
+    if (body.error === "admission_number_in_use") return "That admission number is already assigned to another student.";
+    if (body.error === "student_changed_reload_and_retry") return "This student record changed in another request. Reload the latest record before retrying.";
+    return body.detail || body.title || "The request conflicts with the current student data. Refresh and try again.";
   }
+  if (response.status === 503) return "Student storage is not configured yet. Records cannot be saved until the approved database adapter is connected.";
+  return body.detail || body.title || body.error || `Request failed (${response.status}).`;
 }
 
 async function getAntiforgeryToken(): Promise<string> {
