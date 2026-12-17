@@ -111,6 +111,7 @@ var app = builder.Build();
 // Process proxy metadata before HTTPS decisions. Untrusted forwarded headers are
 // ignored because ForwardedHeadersOptions has no implicit trusted proxy list.
 app.UseForwardedHeaders();
+app.UseMiddleware<SecurityHeadersMiddleware>();
 
 if (!app.Environment.IsDevelopment())
 {

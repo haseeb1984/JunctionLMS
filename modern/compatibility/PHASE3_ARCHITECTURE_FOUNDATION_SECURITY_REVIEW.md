@@ -66,3 +66,10 @@ The readiness check is deliberately limited to dependency registration/wiring. I
 A multi-stage .NET 10 API Dockerfile now publishes the API into the ASP.NET runtime image, listens on container port 8080, and runs under the image's non-root application UID. Build context is `modern/api`; `.dockerignore` excludes local build output and IDE files.
 
 The CI container job builds the image, starts it with Production environment settings, verifies the process runs as a numeric non-root UID, checks `/health/live` returns 200, and verifies `/health/ready` returns 503 with all three fail-closed platform dependencies identified. This is a repeatable container runtime smoke test, not proof of MySQL-backed production readiness, TLS termination, persistent storage, or a supported client hosting plan.
+
+
+## 8. Browser-facing response security headers — 2026-12-18
+
+The API now applies a centralized response-header middleware after trusted forwarded-header processing. It sets X-Content-Type-Options: nosniff, frame denial, a no-referrer policy, restrictive camera/geolocation/microphone permissions, a deny-by-default API Content Security Policy, and same-origin opener/resource policies. Headers are applied at response start so endpoint handlers cannot accidentally omit the baseline.
+
+An integration test exercises the real /health/live endpoint through the production test host and asserts every configured header. These headers are defense-in-depth; they do not replace authentication, authorization, CSRF validation, tenant isolation, TLS, or a separately reviewed browser application CSP.
