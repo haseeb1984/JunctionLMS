@@ -86,7 +86,9 @@ public sealed class StudentDirectoryService(
         var tenantId = TenantId;
         var student = await studentStore.FindByIdAsync(tenantId, studentId, cancellationToken)
             ?? throw new StudentNotFoundException(studentId);
-        if (command.ExpectedRevision < 1 || student.PersistenceRevision != command.ExpectedRevision)
+        if (command.ExpectedRevision < 1)
+            throw new ArgumentOutOfRangeException(nameof(command), "Expected revision must be a positive integer.");
+        if (student.PersistenceRevision != command.ExpectedRevision)
             throw new StudentConcurrencyConflictException();
 
         student.UpdatePersonalDetails(
@@ -114,7 +116,9 @@ public sealed class StudentDirectoryService(
         var tenantId = TenantId;
         var student = await studentStore.FindByIdAsync(tenantId, studentId, cancellationToken)
             ?? throw new StudentNotFoundException(studentId);
-        if (expectedRevision < 1 || student.PersistenceRevision != expectedRevision)
+        if (expectedRevision < 1)
+            throw new ArgumentOutOfRangeException(nameof(expectedRevision), "Expected revision must be a positive integer.");
+        if (student.PersistenceRevision != expectedRevision)
             throw new StudentConcurrencyConflictException();
 
         student.ChangeStatus(status);
