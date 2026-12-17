@@ -14,10 +14,10 @@ internal sealed class UnconfiguredStudentStore : IStudentStore
         => throw new StudentPersistenceUnavailableException();
 
     public ValueTask<IReadOnlyList<Student>> ListAsync(
-        Guid tenantId, string? search, int offset, int limit, CancellationToken cancellationToken)
+        Guid tenantId, string? search, StudentStatus? status, int offset, int limit, CancellationToken cancellationToken)
         => throw new StudentPersistenceUnavailableException();
 
-    public ValueTask<int> CountAsync(Guid tenantId, string? search, CancellationToken cancellationToken)
+    public ValueTask<int> CountAsync(Guid tenantId, string? search, StudentStatus? status, CancellationToken cancellationToken)
         => throw new StudentPersistenceUnavailableException();
 
     public ValueTask<bool> TryAddAsync(Student student, CancellationToken cancellationToken)
