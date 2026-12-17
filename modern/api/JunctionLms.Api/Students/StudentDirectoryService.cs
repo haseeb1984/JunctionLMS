@@ -14,7 +14,8 @@ public sealed record StudentListQuery(string? Search, int Page = 1, int PageSize
 public sealed record StudentPage(
     IReadOnlyList<Student> Items,
     int Page,
-    int PageSize);
+    int PageSize,
+    int TotalCount);
 
 public sealed class StudentNotFoundException(Guid studentId)
     : KeyNotFoundException($"Student '{studentId}' was not found.");
@@ -62,14 +63,16 @@ public sealed class StudentDirectoryService(
             throw new ArgumentOutOfRangeException(nameof(query), "Search cannot exceed 120 characters.");
 
         var offset = checked((query.Page - 1) * query.PageSize);
+        var tenantId = TenantId;
+        var totalCount = await studentStore.CountAsync(tenantId, search, cancellationToken);
         var items = await studentStore.ListAsync(
-            TenantId,
+            tenantId,
             search,
             offset,
             query.PageSize,
             cancellationToken);
 
-        return new StudentPage(items, query.Page, query.PageSize);
+        return new StudentPage(items, query.Page, query.PageSize, totalCount);
     }
 
     public async ValueTask<Student> UpdatePersonalDetailsAsync(
