@@ -88,13 +88,16 @@ public sealed class MySqlStudentStore(CompatibilityDbContext db) : IStudentStore
         if (record is null)
             return false;
 
+        // Preserve the revision observed by the application service's earlier read.
+        // Re-querying the row above must not silently turn a stale update into last-write-wins.
+        db.Entry(record).Property(item => item.Revision).OriginalValue = student.PersistenceRevision;
         record.FirstName = student.FirstName;
         record.LastName = student.LastName;
         record.DateOfBirth = student.DateOfBirth;
         record.GuardianName = student.GuardianName;
         record.GuardianPhone = student.GuardianPhone;
         record.Status = student.Status;
-        record.Revision++;
+        record.Revision = checked(student.PersistenceRevision + 1);
 
         try
         {
