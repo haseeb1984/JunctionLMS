@@ -70,7 +70,7 @@ try
             if (!await studentStore.TryAddAsync(otherTenantStudent, CancellationToken.None))
                 throw new InvalidOperationException("Admission number should be unique per tenant, not globally.");
 
-            var tenantAList = await studentStore.ListAsync(tenantA, null, 0, 25, CancellationToken.None);
+            var tenantAList = await studentStore.ListAsync(tenantA, null, null, 0, 25, CancellationToken.None);
             if (tenantAList.Count != 1 || tenantAList[0].Id != student.Id)
                 throw new InvalidOperationException("Student list leaked or omitted tenant A records.");
 
