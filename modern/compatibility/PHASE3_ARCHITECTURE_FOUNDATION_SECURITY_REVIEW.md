@@ -1,10 +1,10 @@
 # Phase 3 — Architecture foundation security review
 
-- Date: 2026-12-07
+- Date: 2026-12-18
 - Branch: `work/legacy-mysql-local-setup`
 - Review scope: API authentication/antiforgery/tenant/module middleware foundation only
 - Evidence commits: `962a584a7421f8b55af2e2c616e6203d2f105365` (pre-auth CSRF), `f58db1c6934c4f71c86b83749bfaf5a02753ae` (structured telemetry), and `d17cba727693f3b31cf4487e812ac14e47683ef1` (rate-limit test API correction)
-- Latest CI verification: modern workflow run #47906355066, commit `d17cba727693f3b31cf4487e812ac14e47683ef1` (all four jobs PASS; 45 API tests PASS; isolated Identity/Microting prototype PASS)
+- Latest CI verification before current container slice: modern workflow run #50160579062, commit `4e2ad60e164f4b5e222aa4e76030da2bbaf2cb56` (all four jobs PASS; container runtime smoke test not yet included)
 - Status: PARTIAL REVIEW — no production authentication or tenant persistence is approved
 
 ## 1. Files inspected
@@ -49,14 +49,20 @@ A reusable `RequireTenantModule(moduleKey)` route-group convention applies both 
 
 The API tests inspect the actual mapped endpoint metadata and verify that every module-protected endpoint also declares tenant resolution, and that every Students endpoint carries the exact `students` module key.
 
-This is a route-registration regression guard. Runtime middleware remains the independent enforcement layer. The latest implementation commit is `5ad8ed7c35d3bb678ffcc50c7dab1e24e3cb7e17`; its modern CI run #50150604344 passed all four jobs (61 API tests passed) and the legacy build run #50150612428 passed.
+This is a route-registration regression guard. Runtime middleware remains the independent enforcement layer. The implementation commit is `5ad8ed7c35d3bb678ffcc50c7dab1e24e3cb7e17`; its modern CI run #50150604344 passed all four jobs (61 API tests passed) and the legacy build run #50150612428 passed.
 
 ## 6. Operational health endpoint separation — 2026-12-18
 
-The API now exposes separate liveness and readiness signals:
+The API exposes separate liveness and readiness signals:
 
 - `/health/live` confirms only that the API process can answer a request.
 - `/health/ready` reports whether student persistence, authoritative tenant membership and platform-managed module entitlement adapters have replaced their fail-closed bootstrap implementations. It returns HTTP 503 and names the unconfigured capabilities while those defaults remain active.
 - `/health` remains a backwards-compatible process liveness endpoint.
 
 The readiness check is deliberately limited to dependency registration/wiring. It does not perform a database connectivity query, migration check, storage check, or hosting-profile smoke test. A 200 readiness response after future adapters are registered must not be treated as proof of those separate operational gates.
+
+## 7. Containerized API hosting smoke — 2026-12-18
+
+A multi-stage .NET 10 API Dockerfile now publishes the API into the ASP.NET runtime image, listens on container port 8080, and runs under the image's non-root application UID. Build context is `modern/api`; `.dockerignore` excludes local build output and IDE files.
+
+The CI container job builds the image, starts it with Production environment settings, verifies the process runs as a numeric non-root UID, checks `/health/live` returns 200, and verifies `/health/ready` returns 503 with all three fail-closed platform dependencies identified. This is a repeatable container runtime smoke test, not proof of MySQL-backed production readiness, TLS termination, persistent storage, or a supported client hosting plan.
