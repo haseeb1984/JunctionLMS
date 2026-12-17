@@ -95,8 +95,14 @@ export default function App() {
       });
       if (!response.ok) throw new Error(await readError(response));
       const result = await response.json() as StudentPage;
+      const totalCount = Math.max(0, result.totalCount ?? 0);
+      const lastPage = Math.max(1, Math.ceil(totalCount / 25));
+      if (studentPage > lastPage) {
+        setStudentPage(lastPage);
+        return;
+      }
       setStudents(result.items ?? []);
-      setStudentTotal(result.totalCount ?? 0);
+      setStudentTotal(totalCount);
     } catch (cause) {
       setStudents([]);
       setStudentTotal(0);
@@ -192,7 +198,7 @@ export default function App() {
           {navGroups.map(group => <div className="nav-group" key={group.title}><div className="nav-label">{group.title}</div>{group.items.map(item => <button key={item.label} className={`nav-item ${active === item.label ? "active" : ""}`} onClick={() => { setActive(item.label); setMobileNav(false); setNotice(""); setError(""); }}><item.icon size={18} strokeWidth={1.8} /><span>{item.label}</span>{item.label === "Students" && <span className="nav-count">{students.length}</span>}</button>)}</div>)}
         </nav>
         <div className="sidebar-spacer" />
-        <div className="sidebar-help"><span className="help-spark"><Sparkles size={17} /></span><strong>Product status</strong><p>Students API is connected. Other modules are being built.</p><button onClick={() => setNotice("Student records use the protected /api/students endpoints. Database persistence is still awaiting its approved adapter.")}>View integration status <ArrowUpRight size={14} /></button></div>
+        <div className="sidebar-help"><span className="help-spark"><Sparkles size={17} /></span><strong>Product status</strong><p>Students API endpoints are built; durable storage and sign-in are still pending.</p><button onClick={() => setNotice("Student records use protected /api/students endpoints. Durable database persistence and sign-in are not configured yet.")}>View integration status <ArrowUpRight size={14} /></button></div>
         <button className="nav-item settings-item" onClick={() => setNotice("Account settings will be enabled with the authentication and school configuration workflows.")}><Settings2 size={18} /><span>Settings</span></button>
         <div className="user-profile"><div className="user-avatar">?</div><div className="user-meta"><strong>Not signed in</strong><small>Authentication UI pending</small></div><ChevronDown size={15} /></div>
       </aside>
@@ -208,7 +214,7 @@ export default function App() {
 
           {active === "Students" ? (
             <section className="students-page">
-              <div className="page-heading"><div><div className="eyebrow">SCHOOL DIRECTORY</div><h1>Students</h1><p>Student records from the protected school API.</p></div><button className="primary-button" onClick={() => { setError(""); setShowAdmission(true); }}><Users size={17} /> Add student</button></div>
+              <div className="page-heading"><div><div className="eyebrow">SCHOOL DIRECTORY</div><h1>Students</h1><p>Student records from the protected school API.</p></div><button className="primary-button" onClick={() => { setEditingStudent(null); setForm(emptyForm); setError(""); setShowAdmission(true); }}><Users size={17} /> Add student</button></div>
               <div className="table-card"><div className="table-toolbar"><div><strong>All students</strong><span>{loading ? "Loading records…" : `${studentTotal} matching records`}</span></div><label className="table-search"><Search size={16} /><input placeholder="Find by name or admission number…" value={search} onChange={e => { setSearch(e.target.value); setStudentPage(1); }} /></label></div>
                 <div className="table-scroll"><table><thead><tr><th>STUDENT</th><th>ADMISSION NO.</th><th>DATE OF BIRTH</th><th>STATUS</th><th>ACTIONS</th></tr></thead><tbody>{students.map(student => <tr key={student.id}><td><div className="student-cell"><span className="student-avatar lavender">{student.firstName.slice(0, 1)}{student.lastName.slice(0, 1)}</span><strong>{student.fullName}</strong></div></td><td className="id-cell">{student.admissionNumber}</td><td>{student.dateOfBirth}</td><td><span className={`status-badge ${student.status === 2 ? "active" : "pending"}`}>{statusLabels[student.status] ?? "Unknown"}</span></td><td><div className="student-actions"><button type="button" className="secondary-button" onClick={() => openStudentEditor(student)}>Edit</button>{(student.status === 1 || student.status === 2) && <button type="button" className="secondary-button" onClick={() => void changeStudentStatus(student)}>{student.status === 1 ? "Activate" : "Withdraw"}</button>}</div></td></tr>)}</tbody></table>
                   {!loading && students.length === 0 && <div className="empty-state">{error ? "Student records are unavailable." : "No student records found. Add the first student when your school session is ready."}</div>}
@@ -217,7 +223,7 @@ export default function App() {
             </section>
           ) : active === "Dashboard" ? (
             <>
-              <div className="page-heading"><div><div className="eyebrow">JUNCTION LMS WORKSPACE</div><h1>Welcome to Junction LMS <span className="wave">✦</span></h1><p>Your school management workspace is being built module by module.</p></div><button className="primary-button" onClick={() => { setActive("Students"); setShowAdmission(true); }}><Users size={17} /> Add student</button></div>
+              <div className="page-heading"><div><div className="eyebrow">JUNCTION LMS WORKSPACE</div><h1>Welcome to Junction LMS <span className="wave">✦</span></h1><p>Your school management workspace is being built module by module.</p></div><button className="primary-button" onClick={() => { setActive("Students"); setEditingStudent(null); setForm(emptyForm); setShowAdmission(true); }}><Users size={17} /> Add student</button></div>
               <section className="stats-grid">
                 <article className="stat-card"><div className="stat-top"><span>Student records</span><span className="stat-icon violet"><Users size={18} /></span></div><div className="stat-value">—</div><div className="stat-foot neutral"><span>Open Students to load live records</span></div></article>
                 <article className="stat-card"><div className="stat-top"><span>Attendance</span><span className="stat-icon green"><ClipboardCheck size={18} /></span></div><div className="stat-value">—</div><div className="stat-foot neutral"><span>Module not connected</span></div></article>
