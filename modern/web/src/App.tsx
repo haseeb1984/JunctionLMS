@@ -84,16 +84,20 @@ export default function App() {
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
   const studentLoadSequence = useRef(0);
+  const studentLoadController = useRef<AbortController | null>(null);
 
   const loadStudents = useCallback(async () => {
     const requestSequence = ++studentLoadSequence.current;
+    studentLoadController.current?.abort();
+    const controller = new AbortController();
+    studentLoadController.current = controller;
     setLoading(true);
     setError("");
     try {
       const query = new URLSearchParams({ page: String(studentPage), pageSize: "25" });
       if (search.trim()) query.set("search", search.trim());
       const response = await fetch(`/api/students?${query.toString()}`, {
-        credentials: "same-origin", headers: { Accept: "application/json" }
+        credentials: "same-origin", headers: { Accept: "application/json" }, signal: controller.signal
       });
       if (!response.ok) throw new Error(await readError(response));
       const result = await response.json() as StudentPage;
@@ -107,7 +111,7 @@ export default function App() {
       setStudents(result.items ?? []);
       setStudentTotal(totalCount);
     } catch (cause) {
-      if (requestSequence !== studentLoadSequence.current) return;
+      if (controller.signal.aborted || requestSequence !== studentLoadSequence.current) return;
       setStudents([]);
       setStudentTotal(0);
       setError(cause instanceof Error ? cause.message : "Could not load student records.");
@@ -117,7 +121,9 @@ export default function App() {
   }, [search, studentPage]);
 
   useEffect(() => {
-    if (active === "Students") void loadStudents();
+    if (active !== "Students") return;
+    void loadStudents();
+    return () => studentLoadController.current?.abort();
   }, [active, loadStudents]);
 
   async function addStudent(event: FormEvent<HTMLFormElement>) {
