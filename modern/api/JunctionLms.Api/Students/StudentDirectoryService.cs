@@ -10,7 +10,7 @@ public sealed record UpdateStudentPersonalDetailsCommand(
     string? GuardianPhone,
     int ExpectedRevision);
 
-public sealed record StudentListQuery(string? Search, int Page = 1, int PageSize = 25);
+public sealed record StudentListQuery(string? Search, StudentStatus? Status = null, int Page = 1, int PageSize = 25);
 
 public sealed record StudentPage(
     IReadOnlyList<Student> Items,
@@ -53,6 +53,9 @@ public sealed class StudentDirectoryService(
     {
         ArgumentNullException.ThrowIfNull(query);
 
+        if (query.Status is { } status && !Enum.IsDefined(status))
+            throw new ArgumentOutOfRangeException(nameof(query), "Student status is invalid.");
+
         if (query.Page < 1)
             throw new ArgumentOutOfRangeException(nameof(query), "Page must be at least 1.");
         if (query.PageSize is < 1 or > 100)
@@ -67,10 +70,11 @@ public sealed class StudentDirectoryService(
 
         var offset = (query.Page - 1) * query.PageSize;
         var tenantId = TenantId;
-        var totalCount = await studentStore.CountAsync(tenantId, search, cancellationToken);
+        var totalCount = await studentStore.CountAsync(tenantId, search, query.Status, cancellationToken);
         var items = await studentStore.ListAsync(
             tenantId,
             search,
+            query.Status,
             offset,
             query.PageSize,
             cancellationToken);
