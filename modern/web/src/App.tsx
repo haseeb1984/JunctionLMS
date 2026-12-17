@@ -18,6 +18,7 @@ type Student = {
   guardianPhone: string | null;
   status: StudentStatus;
   createdAtUtc: string;
+  revision: number;
 };
 type StudentPage = { items: Student[]; page: number; pageSize: number; totalCount: number };
 type StudentForm = {
@@ -143,7 +144,8 @@ export default function App() {
           lastName: form.lastName.trim(),
           dateOfBirth: form.dateOfBirth,
           guardianName: form.guardianName.trim() || null,
-          guardianPhone: form.guardianPhone.trim() || null
+          guardianPhone: form.guardianPhone.trim() || null,
+          ...(editingStudent ? { expectedRevision: editingStudent.revision } : {})
         })
       });
       if (!response.ok) throw new Error(await readError(response));
@@ -170,7 +172,7 @@ export default function App() {
       const response = await fetch(`/api/students/${student.id}/status`, {
         method: "PATCH", credentials: "same-origin",
         headers: { "Content-Type": "application/json", "X-CSRF-TOKEN": token, Accept: "application/json" },
-        body: JSON.stringify({ status: nextStatus })
+        body: JSON.stringify({ status: nextStatus, expectedRevision: student.revision })
       });
       if (!response.ok) throw new Error(await readError(response));
       setNotice(`Student status changed to ${statusLabels[nextStatus]}.`);
