@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useState, useRef, type FormEvent } from "react";
 import {
   ArrowUpRight, Bell, BookOpen, Bus, CalendarDays, Check,
   ChevronDown, CircleDollarSign, ClipboardCheck, GraduationCap,
@@ -83,8 +83,10 @@ export default function App() {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
+  const studentLoadSequence = useRef(0);
 
   const loadStudents = useCallback(async () => {
+    const requestSequence = ++studentLoadSequence.current;
     setLoading(true);
     setError("");
     try {
@@ -95,6 +97,7 @@ export default function App() {
       });
       if (!response.ok) throw new Error(await readError(response));
       const result = await response.json() as StudentPage;
+      if (requestSequence !== studentLoadSequence.current) return;
       const totalCount = Math.max(0, result.totalCount ?? 0);
       const lastPage = Math.max(1, Math.ceil(totalCount / 25));
       if (studentPage > lastPage) {
@@ -104,11 +107,12 @@ export default function App() {
       setStudents(result.items ?? []);
       setStudentTotal(totalCount);
     } catch (cause) {
+      if (requestSequence !== studentLoadSequence.current) return;
       setStudents([]);
       setStudentTotal(0);
       setError(cause instanceof Error ? cause.message : "Could not load student records.");
     } finally {
-      setLoading(false);
+      if (requestSequence === studentLoadSequence.current) setLoading(false);
     }
   }, [search, studentPage]);
 
