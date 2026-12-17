@@ -17,7 +17,8 @@ public sealed class Student
         string? guardianName,
         string? guardianPhone,
         StudentStatus status,
-        DateTimeOffset createdAtUtc)
+        DateTimeOffset createdAtUtc,
+        int persistenceRevision)
     {
         Id = id;
         TenantId = tenantId;
@@ -29,6 +30,7 @@ public sealed class Student
         GuardianPhone = guardianPhone;
         Status = status;
         CreatedAtUtc = createdAtUtc;
+        PersistenceRevision = persistenceRevision;
     }
 
     public Guid Id { get; }
@@ -41,6 +43,7 @@ public sealed class Student
     public string? GuardianPhone { get; private set; }
     public StudentStatus Status { get; private set; }
     public DateTimeOffset CreatedAtUtc { get; }
+    public int PersistenceRevision { get; }
 
     public string FullName => string.Concat(FirstName, " ", LastName);
 
@@ -55,7 +58,8 @@ public sealed class Student
         string? guardianName,
         string? guardianPhone,
         StudentStatus status,
-        DateTimeOffset createdAtUtc)
+        DateTimeOffset createdAtUtc,
+        int persistenceRevision)
     {
         if (id == Guid.Empty || tenantId == Guid.Empty)
             throw new ArgumentException("Persisted student and tenant identifiers must be non-empty.");
@@ -63,6 +67,8 @@ public sealed class Student
             throw new ArgumentOutOfRangeException(nameof(status));
         if (createdAtUtc == default)
             throw new ArgumentOutOfRangeException(nameof(createdAtUtc));
+        if (persistenceRevision < 1)
+            throw new ArgumentOutOfRangeException(nameof(persistenceRevision));
 
         return new Student(
             id,
@@ -74,7 +80,8 @@ public sealed class Student
             Optional(guardianName, 120, nameof(guardianName)),
             Optional(guardianPhone, 32, nameof(guardianPhone)),
             status,
-            createdAtUtc.ToUniversalTime());
+            createdAtUtc.ToUniversalTime(),
+            persistenceRevision);
     }
 
     public static Student Create(
@@ -110,7 +117,8 @@ public sealed class Student
             normalizedGuardianName,
             normalizedGuardianPhone,
             StudentStatus.Applicant,
-            DateTimeOffset.UtcNow);
+            DateTimeOffset.UtcNow,
+            1);
     }
 
     public void UpdatePersonalDetails(
