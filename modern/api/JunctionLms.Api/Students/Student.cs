@@ -132,11 +132,18 @@ public sealed class Student
         if (dateOfBirth >= today)
             throw new ArgumentOutOfRangeException(nameof(dateOfBirth), "Date of birth must be in the past.");
 
-        FirstName = Required(firstName, 80, nameof(firstName));
-        LastName = Required(lastName, 80, nameof(lastName));
+        // Validate the complete change before mutating the aggregate. If any
+        // optional field is invalid, the existing in-memory entity stays unchanged.
+        var normalizedFirstName = Required(firstName, 80, nameof(firstName));
+        var normalizedLastName = Required(lastName, 80, nameof(lastName));
+        var normalizedGuardianName = Optional(guardianName, 120, nameof(guardianName));
+        var normalizedGuardianPhone = Optional(guardianPhone, 32, nameof(guardianPhone));
+
+        FirstName = normalizedFirstName;
+        LastName = normalizedLastName;
         DateOfBirth = dateOfBirth;
-        GuardianName = Optional(guardianName, 120, nameof(guardianName));
-        GuardianPhone = Optional(guardianPhone, 32, nameof(guardianPhone));
+        GuardianName = normalizedGuardianName;
+        GuardianPhone = normalizedGuardianPhone;
     }
 
     public void ChangeStatus(StudentStatus status)
