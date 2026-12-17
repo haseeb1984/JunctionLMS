@@ -55,6 +55,27 @@ public sealed class MySqlStudentStore(CompatibilityDbContext db) : IStudentStore
         return rows.Select(item => item.ToDomain()).ToArray();
     }
 
+    public async ValueTask<int> CountAsync(
+        Guid tenantId,
+        string? search,
+        CancellationToken cancellationToken)
+    {
+        if (tenantId == Guid.Empty)
+            throw new ArgumentException("A tenant is required.", nameof(tenantId));
+
+        var query = db.Students.AsNoTracking().Where(item => item.TenantId == tenantId);
+        if (!string.IsNullOrWhiteSpace(search))
+        {
+            var term = search.Trim();
+            query = query.Where(item =>
+                item.AdmissionNumber.Contains(term) ||
+                item.FirstName.Contains(term) ||
+                item.LastName.Contains(term));
+        }
+
+        return await query.CountAsync(cancellationToken);
+    }
+
     public async ValueTask<bool> TryAddAsync(Student student, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(student);
