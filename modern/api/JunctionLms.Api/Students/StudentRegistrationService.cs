@@ -15,7 +15,8 @@ public sealed class StudentAdmissionNumberConflictException()
 
 public sealed class StudentRegistrationService(
     ITenantContext tenantContext,
-    IStudentStore studentStore)
+    IStudentStore studentStore,
+    ILogger<StudentRegistrationService>? logger = null)
 {
     public async ValueTask<Student> RegisterAsync(
         RegisterStudentCommand command,
@@ -39,8 +40,16 @@ public sealed class StudentRegistrationService(
         // Uniqueness must be enforced by the storage operation itself, not by
         // a separate read-before-write check that races under concurrent requests.
         if (!await studentStore.TryAddAsync(student, cancellationToken))
+        {
+            logger?.LogWarning(new EventId(4102, "StudentAdmissionNumberConflict"),
+                "Student registration rejected because the admission number is already in use. TenantId={TenantId}",
+                student.TenantId);
             throw new StudentAdmissionNumberConflictException();
+        }
 
+        logger?.LogInformation(new EventId(4101, "StudentRegistered"),
+            "Student registered. TenantId={TenantId} StudentId={StudentId} Status={Status}",
+            student.TenantId, student.Id, student.Status);
         return student;
     }
 }

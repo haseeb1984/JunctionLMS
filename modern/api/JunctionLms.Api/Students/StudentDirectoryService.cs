@@ -26,7 +26,8 @@ public sealed class StudentConcurrencyConflictException()
 
 public sealed class StudentDirectoryService(
     ITenantContext tenantContext,
-    IStudentStore studentStore)
+    IStudentStore studentStore,
+    ILogger<StudentDirectoryService>? logger = null)
 {
     private Guid TenantId
     {
@@ -108,6 +109,14 @@ public sealed class StudentDirectoryService(
 
         if (!await studentStore.UpdateAsync(tenantId, student, cancellationToken))
             throw new StudentNotFoundException(studentId);
+
+        logger?.LogInformation(new EventId(4103, "StudentPersonalDetailsUpdated"),
+            "Student personal details updated. TenantId={TenantId} StudentId={StudentId} Revision={Revision}",
+            tenantId, studentId, checked(command.ExpectedRevision + 1));
+
+        logger?.LogInformation(new EventId(4104, "StudentStatusChanged"),
+            "Student status changed. TenantId={TenantId} StudentId={StudentId} Status={Status} Revision={Revision}",
+            tenantId, studentId, student.Status, checked(expectedRevision + 1));
 
         // Return the persisted aggregate so clients receive the incremented revision.
         return await studentStore.FindByIdAsync(tenantId, studentId, cancellationToken)
