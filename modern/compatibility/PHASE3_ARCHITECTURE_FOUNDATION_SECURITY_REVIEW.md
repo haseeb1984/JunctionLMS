@@ -83,3 +83,15 @@ An integration test exercises the real /health/live endpoint through the product
 - This is correlation plumbing, not a substitute for centralized log collection, alerting, or a retention policy; those operational controls remain open Phase 3 gates.
 
 - The request-correlation middleware also opens a structured logging scope containing `RequestId` for the full request pipeline. Log providers can include this property in records without parsing message text. A centralized sink, retention, alert routing and operational response targets are still not configured or approved.
+
+## 9. Consolidated API foundation CI evidence — 2026-12-18
+
+The request-correlation and structured logging-scope changes are covered by the exact-head workflow run #50174386189 for commit `89df7ed67d06a402443925f31587ab44f2c00c7e`. All five jobs completed successfully:
+
+- ASP.NET Core API (.NET 10) — PASS
+- API authentication and tenancy tests — PASS
+- React and TypeScript web build — PASS
+- MySQL 8.4 and EF Core 10 compatibility — PASS
+- API container build and non-root runtime smoke test — PASS
+
+The container job verified liveness (HTTP 200) and the expected fail-closed readiness response (HTTP 503). The MySQL job used isolated disposable databases; it is compatibility evidence only and does not authorize production database use. These results do not close the legal, operational ownership, provider-exit, or production-hosting gates listed in the Phase 3 risk decision.
