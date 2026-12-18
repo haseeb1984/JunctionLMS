@@ -7,6 +7,7 @@ on:
       - "modern/api/**"
       - "modern/web/**"
       - "modern/compatibility/**"
+      - "scripts/**"
       - ".github/workflows/modern-scaffold-build.yml"
       - ".github/dependabot.yml"
   push:
@@ -16,6 +17,7 @@ on:
       - "modern/api/**"
       - "modern/web/**"
       - "modern/compatibility/**"
+      - "scripts/**"
       - ".github/workflows/modern-scaffold-build.yml"
       - ".github/dependabot.yml"
 
@@ -23,6 +25,21 @@ permissions:
   contents: read
 
 jobs:
+  dependency-policy:
+    name: Dependency automation policy validation
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Ruby
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "3.3"
+
+      - name: Validate Dependabot targets and update policy
+        run: ruby scripts/validate-dependabot-config.rb
+
   api-build:
     name: ASP.NET Core API (.NET 10)
     runs-on: ubuntu-latest
