@@ -156,16 +156,14 @@ try
 
             Console.WriteLine("PASS: tenant-scoped student insert, case-insensitive per-tenant admission uniqueness, list isolation, cross-tenant read denial, update and rehydration.");
 
-            // The original context still tracks the pre-concurrency revision. Use a
-            // fresh context for cleanup so the test itself does not trigger a stale
-            // optimistic-concurrency delete after the independent writer contexts.
+            // This is an isolated disposable compatibility database. Bulk cleanup
+            // intentionally bypasses the revision token: cleanup is not a business
+            // update and must not make the concurrency test fail on stale tracked state.
             await using (var studentCleanupContext = new CompatibilityDbContext(options))
             {
-                var cleanupRecords = await studentCleanupContext.Students
+                await studentCleanupContext.Students
                     .Where(item => item.TenantId == tenantA || item.TenantId == tenantB)
-                    .ToListAsync();
-                studentCleanupContext.Students.RemoveRange(cleanupRecords);
-                await studentCleanupContext.SaveChangesAsync();
+                    .ExecuteDeleteAsync();
             }
         }
 
