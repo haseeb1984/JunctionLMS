@@ -91,6 +91,33 @@ try
                 throw new InvalidOperationException("Student update did not persist.");
 
 
+
+            var raceCandidateOne = Student.Create(
+                tenantA, " race-001 ", "Race", "One", today.AddYears(-8), null, null, today);
+            var raceCandidateTwo = Student.Create(
+                tenantA, "RACE-001", "Race", "Two", today.AddYears(-8), null, null, today);
+            async Task<bool> AttemptConcurrentRegistration(Student candidate)
+            {
+                await using var context = new CompatibilityDbContext(options);
+                return await new MySqlStudentStore(context).TryAddAsync(candidate, CancellationToken.None);
+            }
+
+            var registrationOutcomes = await Task.WhenAll(
+                AttemptConcurrentRegistration(raceCandidateOne),
+                AttemptConcurrentRegistration(raceCandidateTwo));
+            if (registrationOutcomes.Count(accepted => accepted) != 1)
+                throw new InvalidOperationException("Concurrent duplicate admission registrations did not produce exactly one winner.");
+
+            var raceWinner = raceCandidateOne;
+            if (!registrationOutcomes[0])
+                raceWinner = raceCandidateTwo;
+            var raceWinnerReloaded = await new MySqlStudentStore(
+                    new CompatibilityDbContext(options))
+                .FindByIdAsync(tenantA, raceWinner.Id, CancellationToken.None);
+            if (raceWinnerReloaded is null)
+                throw new InvalidOperationException("The winning concurrent registration was not persisted.");
+            Console.WriteLine("PASS: concurrent same-tenant admission registration has exactly one winner under the MySQL unique index.");
+
             await using (var firstWriterContext = new CompatibilityDbContext(options))
             await using (var secondWriterContext = new CompatibilityDbContext(options))
             {
