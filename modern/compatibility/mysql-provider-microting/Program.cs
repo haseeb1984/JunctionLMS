@@ -90,6 +90,42 @@ try
                 reloaded.GuardianName != "Updated Guardian")
                 throw new InvalidOperationException("Student update did not persist.");
 
+
+            await using (var firstWriterContext = new CompatibilityDbContext(options))
+            await using (var secondWriterContext = new CompatibilityDbContext(options))
+            {
+                var firstWriterStore = new MySqlStudentStore(firstWriterContext);
+                var secondWriterStore = new MySqlStudentStore(secondWriterContext);
+                var firstCopy = await firstWriterStore.FindByIdAsync(tenantA, student.Id, CancellationToken.None)
+                    ?? throw new InvalidOperationException("First concurrency read failed.");
+                var secondCopy = await secondWriterStore.FindByIdAsync(tenantA, student.Id, CancellationToken.None)
+                    ?? throw new InvalidOperationException("Second concurrency read failed.");
+
+                firstCopy.UpdatePersonalDetails(
+                    "Amina", "Khan", today.AddYears(-10), "Writer One", "+92-300-1111111", today);
+                if (!await firstWriterStore.UpdateAsync(tenantA, firstCopy, CancellationToken.None))
+                    throw new InvalidOperationException("First concurrent update failed.");
+
+                secondCopy.ChangeStatus(StudentStatus.Withdrawn);
+                try
+                {
+                    await secondWriterStore.UpdateAsync(tenantA, secondCopy, CancellationToken.None);
+                    throw new InvalidOperationException("A stale student update overwrote a newer revision.");
+                }
+                catch (StudentConcurrencyConflictException)
+                {
+                    Console.WriteLine("PASS: concurrent student writers detect stale revision and prevent lost updates.");
+                }
+            }
+
+            var afterConflict = await new MySqlStudentStore(new CompatibilityDbContext(options))
+                .FindByIdAsync(tenantA, student.Id, CancellationToken.None);
+            if (afterConflict is null ||
+                afterConflict.PersistenceRevision != 3 ||
+                afterConflict.Status != StudentStatus.Active ||
+                afterConflict.GuardianName != "Writer One")
+                throw new InvalidOperationException("Stale concurrent update changed the persisted student record.");
+
             Console.WriteLine("PASS: tenant-scoped student insert, case-insensitive per-tenant admission uniqueness, list isolation, cross-tenant read denial, update and rehydration.");
 
             studentContext.Students.RemoveRange(
