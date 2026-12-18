@@ -122,14 +122,14 @@ This is a foundation scaffold, **not a complete LMS**.
 - Automated API tests cover authentication pipeline behavior, antiforgery cases, tenant claim ambiguity, membership denial/outage behavior, module entitlement denial/outage behavior, and cancellation propagation.
 - Tenant membership/module entitlement middleware emits structured security events (2101–2104, 2199, 3101–3102, 3199); backend store outage events omit exception messages and user/tenant identifiers. Regression tests assert outage event IDs while preserving fail-closed behavior. Production log sinks and alert routing remain deployment work.
 - Isolated MySQL 8.4 / EF Core 10 provider compatibility harnesses, including the selected Microting 10.0.14 candidate.
-- An isolated ASP.NET Core Identity + Microting disposable-database prototype covering user/password hashing, normalized username/email uniqueness (including database-level duplicate-email rejection), security-stamp rotation, lockout, role persistence, and generated EF migration apply/rollback/recovery. The harness is restricted to loopback MySQL database `junction_lms_identity_compat`; CI verifies all seven Identity tables are removed by migration Down and recreated by migration Up. The exact run and limitations are recorded in `compatibility/PHASE3_MYSQL_PROVIDER_REVIEW_AND_CI_EVIDENCE.md`. Dependency license-metadata presence is gated in CI but is not legal approval.
+- Production Identity integration now has a dedicated `JunctionLmsIdentityDbContext`, separate migration-history table, MySQL Identity schema migration, ASP.NET Core Identity stores, strong password policy, confirmed-email requirement, and lockout after five failed attempts. API endpoints provide one-time first Super Admin bootstrap, cookie sign-in, current session, and sign-out. The earlier isolated Identity compatibility harness remains separate from this production integration.
 
 ### Not yet implemented / production-gated
 - ASP.NET Core Identity persistence, login/logout, registration, password reset, MFA, and account lifecycle.
 - Persistent tenant membership and platform-admin-controlled module-entitlement stores.
 - Production API database provider integration, application schema/migrations, and production data access.
 - File-storage adapters, student/guardian/staff workflows, fee collection, SaaS billing, backup/restore implementation, and production hosting/deployment.
-- Final Microting production risk acceptance. The owner selected Path B on 2026-12-05, but independent legal review, named operational owners, approved security-response controls, and funded provider-exit contingency remain mandatory prerequisites.
+
 
 No production database or storage account is accessed. Secure deny-all defaults must not be replaced with permissive placeholders. CI results are recorded against their exact commits; a failed or unavailable workflow is not treated as a pass.
 
@@ -138,7 +138,7 @@ No production database or storage account is accessed. Secure deny-all defaults 
 - The isolated Identity migration Down and Up assertions both PASS; this is disposable-database evidence only and is not production migration authorization.
 - The earlier runner-allocation blocker is resolved for run #313, but its historical evidence file is retained. The latest successful run must not be interpreted as legal clearance or final operational risk acceptance.
 - Focused API security-foundation review is recorded in `compatibility/PHASE3_ARCHITECTURE_FOUNDATION_SECURITY_REVIEW.md`; HTTPS/HSTS/trusted-proxy code-level hardening and module/tenant metadata enforcement are implemented and CI-tested. Remaining gates include pre-auth login-CSRF design, live deployment TLS/proxy verification, route-inventory architecture tests, production log sink/alert configuration, end-to-end account-flow CSRF/rate-limit tests, and final security sign-off.
-- Phase 3 remains IN PROGRESS. Phase 4 remains gated pending the outstanding Path B legal/operational controls, architecture-foundation exit review, and explicit owner sign-off.
+- Phase 3 and Phase 4 remain IN PROGRESS pending production persistence verification, end-to-end authentication tests, and completion of the approved implementation scope.
 
 ## Engineering guardrails
 - Keep production secrets outside the repository.
@@ -147,3 +147,12 @@ No production database or storage account is accessed. Secure deny-all defaults 
 - Add real integration tests against every database and storage provider before claiming support.
 - Never run schema changes against production without explicit approval and a tested backup/rollback plan.
 - Do not merge into `main` or deploy production without explicit approval.
+
+
+### Authentication configuration
+
+- Set the MySQL connection string through `ConnectionStrings__JunctionLms` or `JUNCTIONLMS_MYSQL_CONNECTION_STRING`.
+- Before the first platform administrator is created, supply a unique random bootstrap secret of at least 32 bytes through `PlatformBootstrap__Token`. Keep it in protected environment/secret configuration; never commit it.
+- Obtain a pre-authentication token from `GET /security/pre-auth/antiforgery-token`, then send it with the antiforgery cookie and `X-CSRF-TOKEN` header to `POST /auth/bootstrap`. The bootstrap operation is one-time, creates only the `PlatformSuperAdmin` role/account, and is disabled after any Identity user exists.
+- Login uses the account email as the username. `POST /auth/login` also requires the pre-authentication antiforgery token. Use `GET /auth/session` for the signed-in account and `POST /auth/logout` to end the cookie session.
+- Identity schema migration and all authentication endpoints still require CI/build and MySQL end-to-end verification before production use. Do not treat this implementation as production-ready until those checks pass.

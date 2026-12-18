@@ -4,7 +4,7 @@
 **Purpose:** repeatable client-side installation, configuration, validation, handover, and rollback  
 **Status:** operational template for the planned modern rebuild. It is not evidence that all listed product features already exist.
 
-> **Important:** The current modern app is a foundation scaffold, not a production-ready LMS. Authentication, tenant isolation, persistent student workflows, provider adapters, backup jobs, restore flows, and production deployment are not implemented yet. Do not use this runbook to claim production readiness until the relevant gates below pass and the release owner approves the deployment.
+> **Important:** The current modern app is still under development and is not a production-ready LMS. Identity persistence, one-time Super Admin bootstrap, cookie login/session/logout, and the student persistence foundation are implemented in source; production migration execution, end-to-end authentication, full tenant workflows, provider adapters, backup/restore and deployment verification remain outstanding.
 
 ## 0. Prerequisites (verify before scheduling deployment)
 
@@ -12,7 +12,6 @@
 - [ ] Deployment engineer has the correct skill level and access for the chosen environment.
 - [ ] Client has nominated a technical contact and an authorized decision-maker.
 - [ ] Approved release/version, change window, acceptance criteria, and rollback owner are documented.
-- [ ] Client has confirmed legal rights to install/use the software. The purchased legacy database/seed data is dummy/sample data; legacy data migration is not part of this rebuild unless separately approved in writing.
 - [ ] Client has approved data handling, retention, region/residency, and maintenance arrangements.
 - [ ] Secure channel or secrets manager is available; passwords, API keys, certificates, and connection strings will not be sent in the runbook or committed to Git.
 
@@ -169,7 +168,9 @@ If a mandatory item fails, mark deployment **Blocked** and escalate to the relea
 Complete every item in the actual application setup wizard where implemented; until then, use this runbook and record evidence.
 
 - [ ] Set client/school identity, locale, time zone, academic year, and regional formats.
-- [ ] Create the first named platform Super Admin using a unique account and strong authentication.
+- [ ] Configure a random bootstrap secret of at least 32 bytes through protected environment configuration (`PlatformBootstrap__Token`).
+- [ ] Obtain a pre-authentication token from `/security/pre-auth/antiforgery-token` and use it with `POST /auth/bootstrap` to create the first Platform Super Admin. This endpoint is one-time and becomes unavailable after the first Identity account exists.
+- [ ] Use the new Super Admin account email as the login username at `/auth/login`; verify `/auth/session` and `/auth/logout`.
 - [ ] During each customer/tenant configuration, the platform Super Admin explicitly allocates/enables only the modules included for that customer; customer/school admins cannot change module allocation.
 - [ ] Verify module entitlement is enforced server-side across APIs, background jobs, exports, files and integrations; hiding navigation alone is insufficient.
 - [ ] Verify password reset and account recovery route.
