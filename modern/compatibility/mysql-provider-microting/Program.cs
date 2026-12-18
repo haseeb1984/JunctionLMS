@@ -123,20 +123,20 @@ try
             {
                 var firstWriterStore = new MySqlStudentStore(firstWriterContext);
                 var secondWriterStore = new MySqlStudentStore(secondWriterContext);
-                var firstCopy = await firstWriterStore.FindByIdAsync(tenantA, student.Id, CancellationToken.None)
+                var studentFirstCopy = await firstWriterStore.FindByIdAsync(tenantA, student.Id, CancellationToken.None)
                     ?? throw new InvalidOperationException("First concurrency read failed.");
-                var secondCopy = await secondWriterStore.FindByIdAsync(tenantA, student.Id, CancellationToken.None)
+                var studentSecondCopy = await secondWriterStore.FindByIdAsync(tenantA, student.Id, CancellationToken.None)
                     ?? throw new InvalidOperationException("Second concurrency read failed.");
 
-                firstCopy.UpdatePersonalDetails(
+                studentFirstCopy.UpdatePersonalDetails(
                     "Amina", "Khan", today.AddYears(-10), "Writer One", "+92-300-1111111", today);
-                if (!await firstWriterStore.UpdateAsync(tenantA, firstCopy, CancellationToken.None))
+                if (!await firstWriterStore.UpdateAsync(tenantA, studentFirstCopy, CancellationToken.None))
                     throw new InvalidOperationException("First concurrent update failed.");
 
-                secondCopy.ChangeStatus(StudentStatus.Withdrawn);
+                studentSecondCopy.ChangeStatus(StudentStatus.Withdrawn);
                 try
                 {
-                    await secondWriterStore.UpdateAsync(tenantA, secondCopy, CancellationToken.None);
+                    await secondWriterStore.UpdateAsync(tenantA, studentSecondCopy, CancellationToken.None);
                     throw new InvalidOperationException("A stale student update overwrote a newer revision.");
                 }
                 catch (StudentConcurrencyConflictException)
