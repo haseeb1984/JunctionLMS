@@ -8,6 +8,7 @@ using System.Threading.RateLimiting;
 using System.Net;
 using JunctionLms.Api.Diagnostics;
 using JunctionLms.Api.Modules;
+using JunctionLms.Api.Persistence;
 using JunctionLms.Api.Security;
 using JunctionLms.Api.Students;
 using JunctionLms.Api.Tenancy;
@@ -114,6 +115,7 @@ builder.Services.AddAntiforgery(options =>
 
 builder.Services.AddTenantContext();
 builder.Services.AddTenantModuleEntitlements();
+builder.Services.AddMySqlPlatformPersistence(builder.Configuration);
 
 var app = builder.Build();
 

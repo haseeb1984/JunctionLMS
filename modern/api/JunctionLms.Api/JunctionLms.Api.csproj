@@ -7,5 +7,6 @@
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="10.0.15" />
+    <PackageReference Include="Microting.EntityFrameworkCore.MySql" Version="10.0.14" />
   </ItemGroup>
 </Project>
