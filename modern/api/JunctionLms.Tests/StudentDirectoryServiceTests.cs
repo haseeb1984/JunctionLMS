@@ -40,6 +40,25 @@ public sealed class StudentDirectoryServiceTests
     }
 
     [Fact]
+    public async Task UpdatePersonalDetailsAsync_RejectsConcurrentWriteAtPersistenceBoundary()
+    {
+        var student = CreateStudent(TenantId);
+        var store = new FakeStudentStore(student) { AdvanceRevisionBeforeNextUpdate = true };
+        var service = new StudentDirectoryService(new TestTenantContext(TenantId), store);
+
+        await Assert.ThrowsAsync<StudentConcurrencyConflictException>(async () =>
+            await service.UpdatePersonalDetailsAsync(
+                student.Id,
+                new UpdateStudentPersonalDetailsCommand(
+                    "Overwritten", "Name", new DateOnly(2011, 1, 1), null, null, student.PersistenceRevision),
+                CancellationToken.None));
+
+        var persisted = store.Get(student.Id);
+        Assert.Equal("Amina", persisted.FirstName);
+        Assert.Equal(student.PersistenceRevision + 1, persisted.PersistenceRevision);
+    }
+
+    [Fact]
     public async Task UpdatePersonalDetailsAsync_RejectsNonPositiveRevisionAsInvalidInput()
     {
         var student = CreateStudent(TenantId);
@@ -204,6 +223,7 @@ public sealed class StudentDirectoryServiceTests
         public Guid? LastListTenantId { get; private set; }
         public Guid? LastCountTenantId { get; private set; }
         public int UpdateCalls { get; private set; }
+        public bool AdvanceRevisionBeforeNextUpdate { get; set; }
         public StudentStatus? LastListStatus { get; private set; }
         public StudentStatus? LastCountStatus { get; private set; }
 
@@ -211,7 +231,7 @@ public sealed class StudentDirectoryServiceTests
         {
             LastFindTenantId = tenantId;
             _students.TryGetValue(studentId, out var student);
-            return ValueTask.FromResult(student?.TenantId == tenantId ? student : null);
+            return ValueTask.FromResult(student?.TenantId == tenantId ? Clone(student) : null);
         }
 
         public ValueTask<IReadOnlyList<Student>> ListAsync(Guid tenantId, string? search, StudentStatus? status, int offset, int limit, CancellationToken cancellationToken)
@@ -246,19 +266,34 @@ public sealed class StudentDirectoryServiceTests
             UpdateCalls++;
             if (!_students.TryGetValue(student.Id, out var existing) || existing.TenantId != tenantId)
                 return ValueTask.FromResult(false);
-            _students[student.Id] = Student.Rehydrate(
-                student.Id,
-                student.TenantId,
-                student.AdmissionNumber,
-                student.FirstName,
-                student.LastName,
-                student.DateOfBirth,
-                student.GuardianName,
-                student.GuardianPhone,
-                student.Status,
-                student.CreatedAtUtc,
-                student.PersistenceRevision + 1);
+
+            if (AdvanceRevisionBeforeNextUpdate)
+            {
+                AdvanceRevisionBeforeNextUpdate = false;
+                _students[student.Id] = Clone(existing, existing.PersistenceRevision + 1);
+                existing = _students[student.Id];
+            }
+
+            if (existing.PersistenceRevision != student.PersistenceRevision)
+                throw new StudentConcurrencyConflictException();
+
+            _students[student.Id] = Clone(student, student.PersistenceRevision + 1);
             return ValueTask.FromResult(true);
         }
+
+        public Student Get(Guid studentId) => Clone(_students[studentId]);
+
+        private static Student Clone(Student student, int? revision = null) => Student.Rehydrate(
+            student.Id,
+            student.TenantId,
+            student.AdmissionNumber,
+            student.FirstName,
+            student.LastName,
+            student.DateOfBirth,
+            student.GuardianName,
+            student.GuardianPhone,
+            student.Status,
+            student.CreatedAtUtc,
+            revision ?? student.PersistenceRevision);
     }
 }
