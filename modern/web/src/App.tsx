@@ -87,6 +87,7 @@ export default function App() {
   const [detailsLoading, setDetailsLoading] = useState(false);
   const [students, setStudents] = useState<Student[]>([]);
   const [studentPage, setStudentPage] = useState(1);
+  const [studentPageSize, setStudentPageSize] = useState(25);
   const [statusFilter, setStatusFilter] = useState("all");
   const [studentTotal, setStudentTotal] = useState(0);
   const [form, setForm] = useState<StudentForm>(emptyForm);
@@ -105,7 +106,7 @@ export default function App() {
     setLoading(true);
     setError("");
     try {
-      const query = new URLSearchParams({ page: String(studentPage), pageSize: "25" });
+      const query = new URLSearchParams({ page: String(studentPage), pageSize: String(studentPageSize) });
       if (search.trim()) query.set("search", search.trim());
       if (statusFilter !== "all") query.set("status", statusFilter);
       const response = await fetch(`/api/students?${query.toString()}`, {
@@ -115,7 +116,7 @@ export default function App() {
       const result = await response.json() as StudentPage;
       if (requestSequence !== studentLoadSequence.current) return;
       const totalCount = Math.max(0, result.totalCount ?? 0);
-      const lastPage = Math.max(1, Math.ceil(totalCount / 25));
+      const lastPage = Math.max(1, Math.ceil(totalCount / studentPageSize));
       if (studentPage > lastPage) {
         setStudentPage(lastPage);
         return;
@@ -130,7 +131,7 @@ export default function App() {
     } finally {
       if (requestSequence === studentLoadSequence.current) setLoading(false);
     }
-  }, [search, studentPage, statusFilter]);
+  }, [search, studentPage, studentPageSize, statusFilter]);
 
   useEffect(() => {
     if (active !== "Students") return;
@@ -297,7 +298,7 @@ export default function App() {
                 <div className="table-scroll"><table><thead><tr><th>STUDENT</th><th>ADMISSION NO.</th><th>DATE OF BIRTH</th><th>STATUS</th><th>ACTIONS</th></tr></thead><tbody>{students.map(student => <tr key={student.id}><td><div className="student-cell"><span className="student-avatar lavender">{student.firstName.slice(0, 1)}{student.lastName.slice(0, 1)}</span><strong>{student.fullName}</strong></div></td><td className="id-cell">{student.admissionNumber}</td><td>{student.dateOfBirth}</td><td><span className={`status-badge ${({ 1: "pending", 2: "active", 3: "withdrawn", 4: "graduated" } as const)[student.status]}`}>{statusLabels[student.status] ?? "Unknown"}</span></td><td><div className="student-actions"><button type="button" className="secondary-button" onClick={() => void viewStudent(student)}>View</button><button type="button" className="secondary-button" onClick={() => openStudentEditor(student)}>Edit</button>{student.status === 1 && <><button type="button" className="secondary-button" onClick={() => setPendingStatusChange({ student, nextStatus: 2 })}>Activate</button><button type="button" className="secondary-button" onClick={() => setPendingStatusChange({ student, nextStatus: 3 })}>Withdraw</button></>}{student.status === 2 && <><button type="button" className="secondary-button" onClick={() => setPendingStatusChange({ student, nextStatus: 4 })}>Graduate</button><button type="button" className="secondary-button" onClick={() => setPendingStatusChange({ student, nextStatus: 3 })}>Withdraw</button></>}</div></td></tr>)}</tbody></table>
                   {!loading && students.length === 0 && <div className="empty-state">{error ? "Student records are unavailable." : "No student records found. Add the first student when your school session is ready."}</div>}
                   {loading && <div className="empty-state">Loading student records…</div>}
-                </div><div className="table-foot"><span>Showing {studentTotal === 0 ? 0 : (studentPage - 1) * 25 + 1}–{Math.min(studentPage * 25, studentTotal)} of {studentTotal} · Tenant and module access are enforced by the server.</span><div className="student-actions"><button type="button" className="secondary-button" disabled={loading || studentPage <= 1} onClick={() => setStudentPage(value => Math.max(1, value - 1))}>Previous</button><span>Page {studentPage} of {Math.max(1, Math.ceil(studentTotal / 25))}</span><button type="button" className="secondary-button" disabled={loading || studentPage >= Math.ceil(studentTotal / 25)} onClick={() => setStudentPage(value => value + 1)}>Next</button></div></div></div>
+                </div><div className="table-foot"><span>Showing {studentTotal === 0 ? 0 : (studentPage - 1) * studentPageSize + 1}–{Math.min(studentPage * studentPageSize, studentTotal)} of {studentTotal} · Tenant and module access are enforced by the server.</span><div className="student-actions"><label className="page-size-label">Rows <select aria-label="Students per page" value={studentPageSize} onChange={e => { setStudentPageSize(Number(e.target.value)); setStudentPage(1); }}><option value={25}>25</option><option value={50}>50</option><option value={100}>100</option></select></label><button type="button" className="secondary-button" disabled={loading || studentPage <= 1} onClick={() => setStudentPage(value => Math.max(1, value - 1))}>Previous</button><span>Page {studentPage} of {Math.max(1, Math.ceil(studentTotal / studentPageSize))}</span><button type="button" className="secondary-button" disabled={loading || studentPage >= Math.ceil(studentTotal / 25)} onClick={() => setStudentPage(value => value + 1)}>Next</button></div></div></div>
             </section>
           ) : active === "Dashboard" ? (
             <>
