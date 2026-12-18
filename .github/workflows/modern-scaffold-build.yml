@@ -40,6 +40,16 @@ jobs:
       - name: Validate Dependabot targets and update policy
         run: ruby scripts/validate-dependabot-config.rb
 
+  provider-boundary:
+    name: Production persistence provider boundary
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Reject provider-specific API leakage
+        run: python3 scripts/validate-production-provider-boundary.py
+
   api-build:
     name: ASP.NET Core API (.NET 10)
     runs-on: ubuntu-latest

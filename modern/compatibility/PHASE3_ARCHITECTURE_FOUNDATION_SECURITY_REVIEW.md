@@ -95,3 +95,12 @@ The request-correlation and structured logging-scope changes are covered by the 
 - API container build and non-root runtime smoke test — PASS
 
 The container job verified liveness (HTTP 200) and the expected fail-closed readiness response (HTTP 503). The MySQL job used isolated disposable databases; it is compatibility evidence only and does not authorize production database use. These results do not close the legal, operational ownership, provider-exit, or production-hosting gates listed in the Phase 3 risk decision.
+
+
+## 10. Production persistence boundary enforcement — 2026-12-18
+
+The Phase 3 provider-exit boundary inspection has now been converted into an automated CI guard. The production API project is intentionally provider-neutral: it depends on ASP.NET Core OpenAPI and application abstractions, while MySQL/Microting-specific implementation remains isolated in compatibility projects.
+
+The new `scripts/validate-production-provider-boundary.py` scans production API source and project files and rejects direct references to the Microting, Oracle, or Pomelo EF providers, MySqlConnector APIs, and provider-specific `UseMySql` configuration. The modern CI workflow runs this check as an independent required job whenever API or script paths change.
+
+The current source inspection found no provider-specific package or API references in the production API. This closes the repeatable static boundary-inspection task only; it does not claim that a replacement provider has been selected, that a provider-exit rehearsal has passed, or that production persistence is ready. A complete exit rehearsal still requires a separately approved candidate and the disposable migration/data/restore comparison stages described in `PHASE3_PROVIDER_EXIT_REHEARSAL.md`.
