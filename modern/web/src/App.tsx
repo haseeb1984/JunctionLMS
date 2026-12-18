@@ -7,6 +7,7 @@ import {
 } from "lucide-react";
 
 type StudentStatus = 1 | 2 | 3 | 4;
+type AuthSession = { userId: string; email: string | null; userName: string | null; roles: string[] };
 type Student = {
   id: string;
   admissionNumber: string;
@@ -54,7 +55,7 @@ async function readError(response: Response): Promise<string> {
   } catch {
     // Use the status-specific fallback when the response has no JSON body.
   }
-  if (response.status === 401) return "Session required. Sign in will be available when the authentication screens are implemented.";
+  if (response.status === 401) return "Your session has ended. Sign in again to continue.";
   if (response.status === 403) return "Access denied. Confirm your school membership and Students module entitlement.";
   if (response.status === 409) {
     if (body.error === "admission_number_in_use") return "That admission number is already assigned to another student.";
@@ -65,8 +66,8 @@ async function readError(response: Response): Promise<string> {
   return body.detail || body.title || body.error || `Request failed (${response.status}).`;
 }
 
-async function getAntiforgeryToken(): Promise<string> {
-  const response = await fetch("/security/antiforgery-token", {
+async function getAntiforgeryToken(path = "/security/antiforgery-token"): Promise<string> {
+  const response = await fetch(path, {
     method: "GET", credentials: "same-origin", cache: "no-store"
   });
   if (!response.ok) throw new Error(await readError(response));
@@ -76,6 +77,13 @@ async function getAntiforgeryToken(): Promise<string> {
 }
 
 export default function App() {
+  const [authSession, setAuthSession] = useState<AuthSession | null>(null);
+  const [authLoading, setAuthLoading] = useState(true);
+  const [authMode, setAuthMode] = useState<"login" | "bootstrap">("login");
+  const [authEmail, setAuthEmail] = useState("");
+  const [authPassword, setAuthPassword] = useState("");
+  const [bootstrapToken, setBootstrapToken] = useState("");
+  const [authSubmitting, setAuthSubmitting] = useState(false);
   const [active, setActive] = useState("Dashboard");
   const [search, setSearch] = useState("");
   const [mobileNav, setMobileNav] = useState(false);
@@ -97,6 +105,93 @@ export default function App() {
   const [saving, setSaving] = useState(false);
   const studentLoadSequence = useRef(0);
   const studentLoadController = useRef<AbortController | null>(null);
+
+  useEffect(() => {
+    let mounted = true;
+    async function loadAuthentication() {
+      try {
+        const sessionResponse = await fetch("/auth/session", {
+          credentials: "same-origin", headers: { Accept: "application/json" }, cache: "no-store"
+        });
+        if (sessionResponse.ok) {
+          const session = await sessionResponse.json() as AuthSession;
+          if (mounted) setAuthSession(session);
+        } else if (sessionResponse.status === 401) {
+          const bootstrapResponse = await fetch("/auth/bootstrap-status", {
+            credentials: "same-origin", headers: { Accept: "application/json" }, cache: "no-store"
+          });
+          if (bootstrapResponse.ok) {
+            const status = await bootstrapResponse.json() as { canBootstrap?: boolean };
+            if (mounted) setAuthMode(status.canBootstrap ? "bootstrap" : "login");
+          }
+        } else {
+          throw new Error(await readError(sessionResponse));
+        }
+      } catch (cause) {
+        if (mounted) setError(cause instanceof Error ? cause.message : "Authentication status could not be loaded.");
+      } finally {
+        if (mounted) setAuthLoading(false);
+      }
+    }
+    void loadAuthentication();
+    return () => { mounted = false; };
+  }, []);
+
+  async function submitAuthentication(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (authSubmitting) return;
+    setAuthSubmitting(true);
+    setError("");
+    setNotice("");
+    try {
+      const token = await getAntiforgeryToken("/security/pre-auth/antiforgery-token");
+      const response = await fetch(authMode === "bootstrap" ? "/auth/bootstrap" : "/auth/login", {
+        method: "POST",
+        credentials: "same-origin",
+        headers: { "Content-Type": "application/json", "X-CSRF-TOKEN": token, Accept: "application/json" },
+        body: JSON.stringify(authMode === "bootstrap"
+          ? { bootstrapToken, email: authEmail.trim(), password: authPassword }
+          : { email: authEmail.trim(), password: authPassword })
+      });
+      if (!response.ok) throw new Error(await readError(response));
+      if (authMode === "bootstrap") {
+        setAuthMode("login");
+        setBootstrapToken("");
+        setAuthPassword("");
+        setNotice("The first platform administrator has been created. Sign in to continue.");
+        return;
+      }
+      const sessionResponse = await fetch("/auth/session", {
+        credentials: "same-origin", headers: { Accept: "application/json" }, cache: "no-store"
+      });
+      if (!sessionResponse.ok) throw new Error("Sign-in succeeded but the current session could not be loaded.");
+      setAuthSession(await sessionResponse.json() as AuthSession);
+      setAuthPassword("");
+      setNotice("Signed in successfully.");
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "Sign-in could not be completed.");
+    } finally {
+      setAuthSubmitting(false);
+    }
+  }
+
+  async function signOut() {
+    setError("");
+    try {
+      const token = await getAntiforgeryToken();
+      const response = await fetch("/auth/logout", {
+        method: "POST", credentials: "same-origin",
+        headers: { "X-CSRF-TOKEN": token, Accept: "application/json" }
+      });
+      if (!response.ok) throw new Error(await readError(response));
+      setAuthSession(null);
+      setAuthMode("login");
+      setActive("Dashboard");
+      setNotice("You have signed out.");
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "Sign-out could not be completed.");
+    }
+  }
 
   const loadStudents = useCallback(async () => {
     const requestSequence = ++studentLoadSequence.current;
@@ -263,6 +358,32 @@ export default function App() {
     setShowAdmission(true);
   }
 
+  if (authLoading) {
+    return <main className="auth-screen"><section className="auth-card"><div className="brand-mark"><span>J</span></div><h1>Junction LMS</h1><p>Checking your secure session…</p></section></main>;
+  }
+
+  if (!authSession) {
+    return (
+      <main className="auth-screen">
+        <section className="auth-card">
+          <div className="brand-mark"><span>J</span></div>
+          <div className="eyebrow">JUNCTION LMS</div>
+          <h1>{authMode === "bootstrap" ? "Set up your platform" : "Welcome back"}</h1>
+          <p>{authMode === "bootstrap" ? "Create the first Platform Super Admin account to initialize this installation." : "Sign in with your Junction LMS administrator account."}</p>
+          {notice && <div className="auth-notice" role="status">{notice}</div>}
+          {error && <div className="auth-error" role="alert">{error}</div>}
+          <form onSubmit={submitAuthentication}>
+            {authMode === "bootstrap" && <label>One-time bootstrap secret<input type="password" autoComplete="off" value={bootstrapToken} onChange={event => setBootstrapToken(event.target.value)} required minLength={32} /></label>}
+            <label>Email address<input type="email" autoComplete="username" value={authEmail} onChange={event => setAuthEmail(event.target.value)} required maxLength={256} /></label>
+            <label>Password<input type="password" autoComplete={authMode === "bootstrap" ? "new-password" : "current-password"} value={authPassword} onChange={event => setAuthPassword(event.target.value)} required minLength={authMode === "bootstrap" ? 12 : 1} /></label>
+            <button className="primary-button auth-submit" type="submit" disabled={authSubmitting}>{authSubmitting ? "Please wait…" : authMode === "bootstrap" ? "Create platform administrator" : "Sign in"}</button>
+          </form>
+          {authMode === "bootstrap" && <p className="auth-footnote">This first-run setup is available only until the first Identity account is created. Keep the bootstrap secret private.</p>}
+        </section>
+      </main>
+    );
+  }
+
   return (
     <div className="app-shell">
       {mobileNav && <button className="mobile-scrim" aria-label="Close navigation" onClick={() => setMobileNav(false)} />}
@@ -277,9 +398,9 @@ export default function App() {
           {navGroups.map(group => <div className="nav-group" key={group.title}><div className="nav-label">{group.title}</div>{group.items.map(item => <button key={item.label} className={`nav-item ${active === item.label ? "active" : ""}`} onClick={() => { setActive(item.label); setMobileNav(false); setNotice(""); setError(""); }}><item.icon size={18} strokeWidth={1.8} /><span>{item.label}</span>{item.label === "Students" && <span className="nav-count">{students.length}</span>}</button>)}</div>)}
         </nav>
         <div className="sidebar-spacer" />
-        <div className="sidebar-help"><span className="help-spark"><Sparkles size={17} /></span><strong>Product status</strong><p>Students API endpoints are built; durable storage and sign-in are still pending.</p><button onClick={() => setNotice("Student records use protected /api/students endpoints. Durable database persistence and sign-in are not configured yet.")}>View integration status <ArrowUpRight size={14} /></button></div>
+        <div className="sidebar-help"><span className="help-spark"><Sparkles size={17} /></span><strong>Product status</strong><p>Student records and secure account sign-in are connected; remaining school modules are under development.</p><button onClick={() => setNotice("Student records use protected /api/students endpoints. Account access is provided by ASP.NET Core Identity and secure HttpOnly cookies.")}>View integration status <ArrowUpRight size={14} /></button></div>
         <button className="nav-item settings-item" onClick={() => setNotice("Account settings will be enabled with the authentication and school configuration workflows.")}><Settings2 size={18} /><span>Settings</span></button>
-        <div className="user-profile"><div className="user-avatar">?</div><div className="user-meta"><strong>Not signed in</strong><small>Authentication UI pending</small></div><ChevronDown size={15} /></div>
+        <div className="user-profile"><div className="user-avatar">{(authSession.email ?? "A").slice(0, 1).toUpperCase()}</div><div className="user-meta"><strong>{authSession.email ?? authSession.userName ?? "Signed in"}</strong><small>{authSession.roles.includes("PlatformSuperAdmin") ? "Platform Super Admin" : "Signed in"}</small></div><button type="button" className="secondary-button" onClick={() => void signOut()}>Sign out</button></div>
       </aside>
 
       <main className="main-panel">

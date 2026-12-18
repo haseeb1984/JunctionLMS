@@ -18,6 +18,19 @@ public static class AuthenticationEndpoints
     public static IEndpointRouteBuilder MapAuthenticationEndpoints(this IEndpointRouteBuilder endpoints)
     {
         var group = endpoints.MapGroup("/auth").WithTags("Authentication");
+        group.MapGet("/bootstrap-status", async (
+            IConfiguration configuration,
+            UserManager<IdentityUser> userManager) =>
+        {
+            var token = configuration["PlatformBootstrap:Token"];
+            var configured = !string.IsNullOrWhiteSpace(token)
+                && Encoding.UTF8.GetByteCount(token) >= 32;
+            var canBootstrap = configured && !await userManager.Users.AnyAsync();
+            return Results.Ok(new { canBootstrap });
+        })
+        .AllowAnonymous()
+        .WithName("GetPlatformBootstrapStatus");
+
 
         group.MapPost("/bootstrap", BootstrapFirstSuperAdminAsync)
             .AllowAnonymous()
