@@ -288,7 +288,6 @@ jobs:
       - name: Run API tests
         run: dotnet test modern/api/JunctionLms.Tests/JunctionLms.Tests.csproj --configuration Release --no-restore
 
-  api-container-smoke:
     name: API container build and runtime smoke test
     runs-on: ubuntu-latest
     steps:
