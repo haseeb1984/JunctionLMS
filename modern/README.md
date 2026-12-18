@@ -149,6 +149,16 @@ No production database or storage account is accessed. Secure deny-all defaults 
 - Do not merge into `main` or deploy production without explicit approval.
 
 
+### Database migration command
+
+The API does not change the schema automatically during normal startup. After configuring the MySQL connection string and taking the required backup, run the published API once with:
+
+```sh
+dotnet JunctionLms.Api.dll --migrate-database
+```
+
+This applies the platform and Identity migrations using their separate migration-history tables, then exits without starting the web server. Run it as a deployment step with a database account permitted to apply schema changes; use the normal least-privilege runtime account for the application afterward.
+
 ### Authentication configuration
 
 - Set the MySQL connection string through `ConnectionStrings__JunctionLms` or `JUNCTIONLMS_MYSQL_CONNECTION_STRING`.

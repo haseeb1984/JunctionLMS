@@ -140,7 +140,8 @@ If a mandatory item fails, mark deployment **Blocked** and escalate to the relea
 - [ ] Verify encrypted database connections where supported and restrict network access.
 - [ ] This rebuild starts with a new database; do not import the legacy sample database or its seed rows.
 - [ ] If a separately approved future migration applies, take a pre-migration backup and review the plan/downtime with client approval.
-- [ ] Apply only release-approved migrations using the documented deployment mechanism.
+- [ ] After a database backup, run the API deployment artifact with `--migrate-database` to apply the platform and Identity migrations; the command exits without starting the web server.
+- [ ] Use a schema-migration account for this step and the least-privilege runtime account for normal application execution.
 - [ ] Verify schema/version and seed only approved reference data.
 - [ ] Run database connectivity, CRUD, transaction, and tenant-isolation checks.
 - [ ] Record database engine/version, schema version, and backup location (no secrets).

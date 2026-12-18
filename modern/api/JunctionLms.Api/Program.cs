@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Antiforgery;
 using Microsoft.AspNetCore.HttpOverrides;
@@ -227,6 +228,19 @@ app.MapGet("/security/pre-auth/antiforgery-token", (IAntiforgery antiforgery, Ht
 .WithName("GetPreAuthenticationAntiforgeryToken")
 .WithTags("Security");
 
-app.Run();
+if (args.Contains("--migrate-database", StringComparer.Ordinal))
+{
+    await using var migrationScope = app.Services.CreateAsyncScope();
+    await migrationScope.ServiceProvider
+        .GetRequiredService<PlatformDbContext>()
+        .Database.MigrateAsync();
+    await migrationScope.ServiceProvider
+        .GetRequiredService<JunctionLmsIdentityDbContext>()
+        .Database.MigrateAsync();
+}
+else
+{
+    app.Run();
+}
 
 public partial class Program { }
