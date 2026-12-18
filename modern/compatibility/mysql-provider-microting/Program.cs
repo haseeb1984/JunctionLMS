@@ -111,8 +111,8 @@ try
             var raceWinner = raceCandidateOne;
             if (!registrationOutcomes[0])
                 raceWinner = raceCandidateTwo;
-            var raceWinnerReloaded = await new MySqlStudentStore(
-                    new CompatibilityDbContext(options))
+            await using var raceWinnerContext = new CompatibilityDbContext(options);
+            var raceWinnerReloaded = await new MySqlStudentStore(raceWinnerContext)
                 .FindByIdAsync(tenantA, raceWinner.Id, CancellationToken.None);
             if (raceWinnerReloaded is null)
                 throw new InvalidOperationException("The winning concurrent registration was not persisted.");
