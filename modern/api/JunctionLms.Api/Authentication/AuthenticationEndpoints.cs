@@ -21,12 +21,14 @@ public static class AuthenticationEndpoints
         var group = endpoints.MapGroup("/auth").WithTags("Authentication");
         group.MapGet("/bootstrap-status", async (
             IConfiguration configuration,
-            [FromServices] UserManager<IdentityUser> userManager) =>
+            IServiceProvider services) =>
         {
             var token = configuration["PlatformBootstrap:Token"];
             var configured = !string.IsNullOrWhiteSpace(token)
                 && Encoding.UTF8.GetByteCount(token) >= 32;
-            var canBootstrap = configured && !await userManager.Users.AnyAsync();
+            var userManager = services.GetService<UserManager<IdentityUser>>();
+            var canBootstrap = configured && userManager is not null
+                && !await userManager.Users.AnyAsync();
             return Results.Ok(new { canBootstrap });
         })
         .AllowAnonymous()
@@ -41,8 +43,15 @@ public static class AuthenticationEndpoints
 
         group.MapPost("/login", async (
             LoginRequest request,
-            [FromServices] SignInManager<IdentityUser> signInManager) =>
+            IServiceProvider services) =>
         {
+            var signInManager = services.GetService<SignInManager<IdentityUser>>();
+            if (signInManager is null)
+            {
+                return Results.Problem(statusCode: StatusCodes.Status503ServiceUnavailable,
+                    title: "Authentication storage is not configured.");
+            }
+
             if (string.IsNullOrWhiteSpace(request.Email)
                 || request.Email.Length > 256
                 || string.IsNullOrWhiteSpace(request.Password)
@@ -71,8 +80,10 @@ public static class AuthenticationEndpoints
 
         group.MapGet("/session", async (
             ClaimsPrincipal principal,
-            [FromServices] UserManager<IdentityUser> userManager) =>
+            IServiceProvider services) =>
         {
+            var userManager = services.GetService<UserManager<IdentityUser>>();
+            if (userManager is null) return Results.Unauthorized();
             var user = await userManager.GetUserAsync(principal);
             if (user is null)
             {
@@ -91,8 +102,10 @@ public static class AuthenticationEndpoints
         .RequireAuthorization()
         .WithName("CurrentSession");
 
-        group.MapPost("/logout", async ([FromServices] SignInManager<IdentityUser> signInManager) =>
+        group.MapPost("/logout", async (IServiceProvider services) =>
         {
+            var signInManager = services.GetService<SignInManager<IdentityUser>>();
+            if (signInManager is null) return Results.Unauthorized();
             signInManager.AuthenticationScheme = CookieAuthenticationDefaults.AuthenticationScheme;
             await signInManager.SignOutAsync();
             return Results.NoContent();
@@ -106,11 +119,18 @@ public static class AuthenticationEndpoints
     private static async Task<IResult> BootstrapFirstSuperAdminAsync(
         BootstrapRequest request,
         IConfiguration configuration,
-        [FromServices] JunctionLmsIdentityDbContext db,
-        [FromServices] UserManager<IdentityUser> userManager,
-        [FromServices] RoleManager<IdentityRole> roleManager,
+        IServiceProvider services,
         CancellationToken cancellationToken)
     {
+        var db = services.GetService<JunctionLmsIdentityDbContext>();
+        var userManager = services.GetService<UserManager<IdentityUser>>();
+        var roleManager = services.GetService<RoleManager<IdentityRole>>();
+        if (db is null || userManager is null || roleManager is null)
+        {
+            return Results.Problem(statusCode: StatusCodes.Status503ServiceUnavailable,
+                title: "Authentication storage is not configured.");
+        }
+
         var configuredToken = configuration["PlatformBootstrap:Token"];
         if (string.IsNullOrWhiteSpace(configuredToken) || Encoding.UTF8.GetByteCount(configuredToken) < 32)
         {

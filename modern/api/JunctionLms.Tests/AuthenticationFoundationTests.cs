@@ -487,6 +487,48 @@ public sealed class AuthenticationFoundationTests : IClassFixture<AuthenticatedW
     }
 
     [Fact]
+    public async Task Authentication_endpoints_report_unconfigured_identity_storage_without_server_errors()
+    {
+        using var anonymousFactory = new AnonymousWebApplicationFactory();
+        using var client = anonymousFactory.CreateClient(new WebApplicationFactoryClientOptions
+        {
+            BaseAddress = new Uri("https://localhost"),
+            HandleCookies = true
+        });
+
+        using var statusResponse = await client.GetAsync("/auth/bootstrap-status");
+        Assert.Equal(System.Net.HttpStatusCode.OK, statusResponse.StatusCode);
+        var status = await statusResponse.Content.ReadFromJsonAsync<BootstrapStatusResponse>();
+        Assert.False(status!.CanBootstrap);
+
+        using var tokenResponse = await client.GetAsync("/security/pre-auth/antiforgery-token");
+        Assert.Equal(System.Net.HttpStatusCode.OK, tokenResponse.StatusCode);
+        var token = await tokenResponse.Content.ReadFromJsonAsync<AntiforgeryTokenResponse>();
+
+        using var loginRequest = new HttpRequestMessage(HttpMethod.Post, "/auth/login")
+        {
+            Content = JsonContent.Create(new { email = "admin@example.test", password = "Strong-Passphrase-123!" })
+        };
+        loginRequest.Headers.Add("X-CSRF-TOKEN", token!.RequestToken);
+        using var loginResponse = await client.SendAsync(loginRequest);
+
+        using var bootstrapRequest = new HttpRequestMessage(HttpMethod.Post, "/auth/bootstrap")
+        {
+            Content = JsonContent.Create(new
+            {
+                bootstrapToken = "not-configured",
+                email = "admin@example.test",
+                password = "Strong-Passphrase-123!"
+            })
+        };
+        bootstrapRequest.Headers.Add("X-CSRF-TOKEN", token.RequestToken);
+        using var bootstrapResponse = await client.SendAsync(bootstrapRequest);
+
+        Assert.Equal(System.Net.HttpStatusCode.ServiceUnavailable, loginResponse.StatusCode);
+        Assert.Equal(System.Net.HttpStatusCode.ServiceUnavailable, bootstrapResponse.StatusCode);
+    }
+
+    [Fact]
     public async Task Default_tenant_membership_store_fails_closed_until_persistent_store_is_configured()
     {
         var membershipStore = _factory.Services.GetRequiredService<ITenantMembershipStore>();
@@ -750,6 +792,7 @@ public sealed class AuthenticationFoundationTests : IClassFixture<AuthenticatedW
     }
 
     private sealed record AntiforgeryTokenResponse(string RequestToken);
+    private sealed record BootstrapStatusResponse(bool CanBootstrap);
 
     private sealed record TenantMiddlewareResult(int StatusCode, bool NextCalled, TenantContext TenantContext);
 }
