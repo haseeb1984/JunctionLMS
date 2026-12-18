@@ -118,7 +118,8 @@ try
                 }
             }
 
-            var afterConflict = await new MySqlStudentStore(new CompatibilityDbContext(options))
+            await using var verificationContext = new CompatibilityDbContext(options);
+            var afterConflict = await new MySqlStudentStore(verificationContext)
                 .FindByIdAsync(tenantA, student.Id, CancellationToken.None);
             if (afterConflict is null ||
                 afterConflict.PersistenceRevision != 3 ||
