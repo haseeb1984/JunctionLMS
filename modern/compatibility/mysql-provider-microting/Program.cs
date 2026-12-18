@@ -156,9 +156,17 @@ try
 
             Console.WriteLine("PASS: tenant-scoped student insert, case-insensitive per-tenant admission uniqueness, list isolation, cross-tenant read denial, update and rehydration.");
 
-            studentContext.Students.RemoveRange(
-                studentContext.Students.Where(item => item.TenantId == tenantA || item.TenantId == tenantB));
-            await studentContext.SaveChangesAsync();
+            // The original context still tracks the pre-concurrency revision. Use a
+            // fresh context for cleanup so the test itself does not trigger a stale
+            // optimistic-concurrency delete after the independent writer contexts.
+            await using (var studentCleanupContext = new CompatibilityDbContext(options))
+            {
+                var cleanupRecords = await studentCleanupContext.Students
+                    .Where(item => item.TenantId == tenantA || item.TenantId == tenantB)
+                    .ToListAsync();
+                studentCleanupContext.Students.RemoveRange(cleanupRecords);
+                await studentCleanupContext.SaveChangesAsync();
+            }
         }
 
         var name = $"probe-{Guid.NewGuid():N}";
