@@ -118,6 +118,35 @@ jobs:
         with:
           dotnet-version: "10.0.x"
 
+      - name: Create isolated production migration database
+        run: |
+          mysql --host=127.0.0.1 --port=3306 --user=root --password=root \
+            --execute="CREATE DATABASE junction_lms_production_migration CHARACTER SET utf8mb4; GRANT ALL PRIVILEGES ON junction_lms_production_migration.* TO 'junction_lms'@'%'; FLUSH PRIVILEGES;"
+
+      - name: Preflight production migration database target
+        env:
+          MYSQL_CONNECTION_STRING: "Server=127.0.0.1;Port=3306;Database=junction_lms_production_migration;User ID=junction_lms;Password=junction_lms_ci;"
+        run: python3 modern/compatibility/mysql-provider-microting/guard_disposable_mysql.py --database junction_lms_production_migration
+
+      - name: Build production API for migration smoke test
+        run: dotnet build modern/api/JunctionLms.Api/JunctionLms.Api.csproj --configuration Release
+
+      - name: Apply platform and Identity migrations through the deployment command
+        env:
+          JUNCTIONLMS_MYSQL_CONNECTION_STRING: "Server=127.0.0.1;Port=3306;Database=junction_lms_production_migration;User ID=junction_lms;Password=junction_lms_ci;"
+        run: dotnet run --project modern/api/JunctionLms.Api/JunctionLms.Api.csproj --configuration Release --no-build -- --migrate-database
+
+      - name: Verify production migration tables and independent histories
+        env:
+          MYSQL_PWD: junction_lms_ci
+        run: |
+          table_count=$(mysql --host=127.0.0.1 --port=3306 --user=junction_lms --database=junction_lms_production_migration --batch --skip-column-names --execute="SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name IN ('Students','TenantMemberships','TenantModuleEntitlements','AspNetUsers','AspNetRoles','AspNetRoleClaims','AspNetUserClaims','AspNetUserLogins','AspNetUserRoles','AspNetUserTokens')")
+          platform_history=$(mysql --host=127.0.0.1 --port=3306 --user=junction_lms --database=junction_lms_production_migration --batch --skip-column-names --execute="SELECT COUNT(*) FROM __EFMigrationsHistory")
+          identity_history=$(mysql --host=127.0.0.1 --port=3306 --user=junction_lms --database=junction_lms_production_migration --batch --skip-column-names --execute="SELECT COUNT(*) FROM __EFMigrationsHistory_Identity")
+          test "$table_count" = "10"
+          test "$platform_history" = "1"
+          test "$identity_history" = "1"
+
       - name: Test disposable MySQL safety preflight
         working-directory: modern/compatibility/mysql-provider-microting
         run: python3 -m unittest -v test_guard_disposable_mysql.py
