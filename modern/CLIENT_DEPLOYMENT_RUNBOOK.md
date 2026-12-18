@@ -4,7 +4,7 @@
 **Purpose:** repeatable client-side installation, configuration, validation, handover, and rollback  
 **Status:** operational template for the planned modern rebuild. It is not evidence that all listed product features already exist.
 
-> **Important:** The current modern app is still under development and is not a production-ready LMS. Identity persistence, one-time Super Admin bootstrap, cookie login/session/logout, and the student persistence foundation are implemented in source; production migration execution, end-to-end authentication, full tenant workflows, provider adapters, backup/restore and deployment verification remain outstanding.
+> **Important:** The current modern app is still under development and is not a production-ready LMS. Identity persistence, one-time Super Admin bootstrap, cookie login/session/logout, and the student persistence foundation are implemented in source; target-environment migration execution, full interactive authentication verification, full tenant workflows, provider adapters, backup/restore and deployment verification remain outstanding.
 
 ## 0. Prerequisites (verify before scheduling deployment)
 
