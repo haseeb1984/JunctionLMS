@@ -11,7 +11,7 @@ namespace JunctionLms.Api.Persistence;
 /// </summary>
 public sealed class PlatformIdentityCookieEvents(
     SignInManager<IdentityUser> signInManager,
-    SecurityStampValidator<IdentityUser> securityStampValidator) : CookieAuthenticationEvents
+    ISecurityStampValidator securityStampValidator) : CookieAuthenticationEvents
 {
     public override Task RedirectToLogin(RedirectContext<CookieAuthenticationOptions> context)
     {
