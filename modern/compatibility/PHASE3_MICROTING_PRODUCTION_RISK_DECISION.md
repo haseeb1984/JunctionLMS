@@ -181,3 +181,18 @@ Evidence:
 - All four jobs PASS, including all six regression tests, SPDX generation, structural validation and artifact upload, API tests, API build, web build, dependency license-metadata gates, and Microting package signature verification.
 
 The regression suite validates the project's targeted checks only; it is not a complete official SPDX JSON schema validator or legal analysis. No Path B owner-acceptance checkbox is closed by this CI result. Independent legal review, named dependency/security owners, approved response targets, funded provider-exit contingency, exit rehearsal, and final residual-risk acceptance remain pending. Phase 3 remains IN PROGRESS; Phase 4 and production integration remain gated.
+
+## 11. Latest technical evidence — 2026-12-18
+
+The latest completed modern CI run is green on the current branch head:
+
+- Commit: `2d673815c6011f01f4a8b083c1cd69fe3515fd60` (PR merge-check SHA: `f8f438b42b209f80fce579d2ba5c37a85cc2f22e`).
+- Workflow run #50215603868: https://github.com/haseeb1984/JunctionLMS/actions/runs/50215603868
+- All five jobs PASS, including the expanded disposable MySQL/Identity compatibility job and non-root API container smoke test.
+- Provider harness verifies migration/idempotency, CRUD/query translation, rollback, uniqueness, tenant isolation, concurrent duplicate registration and stale-writer conflict handling.
+- Identity harness verifies migration apply/Down rollback/Up recovery, password hashing, username/email uniqueness, reset-token replay rejection, email confirmation, security-stamp rotation, generic sign-in failure, lockout and role persistence.
+- SPDX inventories validate with 17 provider packages and 27 Identity packages; dependency license-metadata gates and Microting package signature verification pass.
+
+A test-only cleanup failure from the preceding run was corrected by using bulk deletion only in the guarded disposable database. This does not alter production persistence or authorization behavior.
+
+**No Path B acceptance checkbox is closed by this CI evidence.** Independent legal review, named dependency/security owner and backup, approved vulnerability monitoring/response targets, funded provider-exit contingency, provider-exit rehearsal, and final residual-risk acceptance remain pending. Production Identity/tenant persistence and Phase 4 remain gated.

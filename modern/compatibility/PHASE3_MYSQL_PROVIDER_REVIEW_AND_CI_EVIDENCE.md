@@ -225,3 +225,18 @@ CI evidence:
 - MySQL 8.4 / EF Core 10 compatibility — PASS, including all six regression tests, SPDX generation, structural validation, inventory artifact upload, dependency license-metadata gates, and Microting package signature verification.
 
 These tests exercise the project's targeted validator; they do not make it a complete official SPDX schema/conformance validator. The package-level inventories still require independent legal and provenance review. Path B legal review, named dependency/security owners, approved vulnerability response targets, funded provider-exit contingency, final residual-risk acceptance, and production integration approval remain outstanding. No production migration, customer-data operation, merge, or deployment is authorized. Phase 3 remains IN PROGRESS; Phase 4 remains gated.
+
+## 15. Latest provider and Identity verification — 2026-12-18
+
+The latest completed modern CI run validates the expanded isolated compatibility harness on the current Phase 3 branch:
+
+- Commit: `2d673815c6011f01f4a8b083c1cd69fe3515fd60` (PR merge-check SHA: `f8f438b42b209f80fce579d2ba5c37a85cc2f22e`).
+- Workflow run #50215603868: https://github.com/haseeb1984/JunctionLMS/actions/runs/50215603868
+- All five jobs PASS: API authentication/tenancy tests, MySQL 8.4 / EF Core 10 compatibility, React/TypeScript build, ASP.NET Core API build, and non-root API container runtime smoke test.
+- Microting provider harness: fresh migrations and repeat-migrate idempotency; CRUD and common query translation; transaction rollback; unique-index enforcement; tenant-scoped student insert/list/read/update; case-insensitive admission uniqueness; concurrent duplicate registration with exactly one winner; and stale-writer conflict preventing lost updates — PASS.
+- Identity harness: generated migration apply, rollback removing all seven Identity tables, re-apply recreating all seven tables; password hashing/verification; normalized username uniqueness; database duplicate normalized-email rejection; password-reset token replay rejection; email-confirmation token persistence; security-stamp rotation; SignInManager generic failure and lockout; and role-store persistence — PASS.
+- SPDX 2.3 inventories validated: 17 provider package records and 27 Identity package records. Both dependency license-metadata gates and Microting NuGet repository signature verification — PASS.
+
+The run exposed a test-harness-only cleanup defect: deleting rows through EF's revision concurrency token caused a false concurrency exception after the independent writer test. Cleanup now uses `ExecuteDeleteAsync` solely against the guarded disposable compatibility database, keeping cleanup separate from business update semantics. The corrected exact-head run above passes.
+
+**Boundary:** these results qualify only the tested disposable MySQL/provider and Identity scenarios. They do not close independent legal review, operational ownership, vulnerability response approval, funded provider-exit contingency, provider-exit rehearsal, production hosting validation, or final residual-risk acceptance. No production API provider registration, production Identity/tenant persistence, production migration, merge, or deployment is authorized by this evidence. Phase 3 remains IN PROGRESS; Phase 4 remains gated.
