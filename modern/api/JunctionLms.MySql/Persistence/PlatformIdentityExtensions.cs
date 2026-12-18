@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -39,6 +40,13 @@ public static class PlatformIdentityExtensions
         .AddRoles<IdentityRole>()
         .AddEntityFrameworkStores<JunctionLmsIdentityDbContext>()
         .AddSignInManager();
+
+        // Password/security-stamp changes revoke existing cookies within five minutes.
+        services.Configure<SecurityStampValidatorOptions>(options =>
+            options.ValidationInterval = TimeSpan.FromMinutes(5));
+        services.AddOptions<CookieAuthenticationOptions>(CookieAuthenticationDefaults.AuthenticationScheme)
+            .Configure<SecurityStampValidator<IdentityUser>>((options, validator) =>
+                options.Events.OnValidatePrincipal = validator.ValidateAsync);
 
         return services;
     }
