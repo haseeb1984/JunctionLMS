@@ -7,11 +7,11 @@ import sys
 ROOT = Path(__file__).resolve().parents[1]
 API = ROOT / "modern" / "api" / "JunctionLms.Api"
 FORBIDDEN = {
-    "Microting EF provider package": re.compile(r"Microting\\.EntityFrameworkCore\\.MySql", re.I),
-    "Oracle EF provider package": re.compile(r"(?:MySql|Oracle)\\.EntityFrameworkCore", re.I),
-    "Pomelo EF provider package": re.compile(r"Pomelo\\.EntityFrameworkCore\\.MySql", re.I),
+    "Microting EF provider package": re.compile(r"Microting[.]EntityFrameworkCore[.]MySql", re.I),
+    "Oracle EF provider package": re.compile(r"(?:MySql|Oracle)[.]EntityFrameworkCore", re.I),
+    "Pomelo EF provider package": re.compile(r"Pomelo[.]EntityFrameworkCore[.]MySql", re.I),
     "MySqlConnector package/API": re.compile(r"MySqlConnector|MySqlConnection|MySqlCommand|MySqlDataReader", re.I),
-    "provider-specific EF configuration": re.compile(r"\\bUseMySql\\s*\\(", re.I),
+    "provider-specific EF configuration": re.compile(r"UseMySql[ \t]*[(]", re.I),
 }
 
 if not API.is_dir():
