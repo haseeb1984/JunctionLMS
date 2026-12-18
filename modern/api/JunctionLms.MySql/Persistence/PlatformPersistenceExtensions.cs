@@ -2,6 +2,8 @@ using JunctionLms.Api.Modules;
 using JunctionLms.Api.Students;
 using JunctionLms.Api.Tenancy;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace JunctionLms.Api.Persistence;
 
