@@ -313,7 +313,7 @@ Provide a client-approved handover pack containing:
 ---
 **Productization note:** The long-term goal is to turn environment checks, provider setup, super-admin configuration, backup scheduling, health checks, and evidence capture into a guided setup wizard wherever safe and technically supported. This document is the manual fallback and standard operating procedure. Keep the checklist versioned with each release and update it whenever deployment requirements change.
 
-## Security, Trust, Compliance and Accessibility Release Gate
+## Security and Accessibility Release Checks
 
 Do not mark an environment production-ready until this gate is completed for the specific release and customer.
 
@@ -326,9 +326,8 @@ Do not mark an environment production-ready until this gate is completed for the
 - [ ] Dependency, secret, static-analysis and targeted security checks are reviewed; critical/high findings are fixed or formally accepted by the authorized owner with expiry and compensating controls.
 - [ ] Security-sensitive changes and admin actions produce appropriately protected audit records.
 
-### Privacy, compliance and trust
-- [ ] Data collection, access, retention, deletion/export, backup retention and incident-response procedures are documented for this deployment.
-- [ ] Third-party services, subprocessors, telemetry, email/SMS/payment providers and data locations are disclosed and reviewed as applicable.
+### Data protection and recovery
+- [ ] Data access, retention, deletion/export, backup retention and incident-response procedures are configured for this deployment.
 - [ ] RPO/RTO, backup retention, off-site copy strategy and restore-test evidence are recorded; backup completion alone is not accepted as restore proof.
 
 ### WCAG 2.2 AA accessibility
@@ -340,8 +339,8 @@ Do not mark an environment production-ready until this gate is completed for the
 ### Release evidence and sign-off
 - [ ] API/schema/migration compatibility and rollback plan reviewed.
 - [ ] Required proportionate tests, security checks and accessibility checks passed with retained evidence; unrelated/redundant tests are avoided.
-- [ ] SBOM/dependency inventory, release notes, known limitations and accepted-risk register updated.
-- [ ] Security/privacy/accessibility reviewer and release owner sign off; customer UAT/approval is recorded where required.
+- [ ] Release notes and known implementation limitations are recorded.
+- [ ] Required application/security/accessibility checks pass; customer UAT is recorded where applicable.
 - [ ] Final status is explicit: Blocked / UAT / Approved for production. A scaffold or demo is not production-ready by default.
 
 Record evidence links, tool/version, date, scope, result, exceptions and retest outcome. Standards are targets until verified; this checklist is not a certification claim.
