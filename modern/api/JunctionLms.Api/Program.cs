@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.RateLimiting;
 using System.Globalization;
 using System.Threading.RateLimiting;
 using System.Net;
+using JunctionLms.Api.Authentication;
 using JunctionLms.Api.Diagnostics;
 using JunctionLms.Api.Modules;
 using JunctionLms.Api.Persistence;
@@ -146,6 +147,7 @@ app.UseAuthorization();
 app.UseTenantModuleEntitlements();
 
 app.MapStudentEndpoints();
+app.MapAuthenticationEndpoints();
 
 app.MapGet("/health/live", () => Results.Ok(new
 {
