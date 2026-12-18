@@ -87,7 +87,6 @@
 - [ ] Confirm automated unit, integration, security, migration, and smoke tests passed for this release.
 - [ ] Confirm the MySQL EF Core provider and selected storage provider are supported by actual integration tests (not merely listed in configuration).
 - [ ] Confirm client acceptance criteria and UAT sign-off.
-- [ ] Confirm license/attribution and client deployment rights have been reviewed.
 - [ ] Confirm production credentials are unique, least-privilege, and stored in a secrets manager or protected environment configuration.
 - [ ] Confirm monitoring, support contacts, maintenance window, recovery target (RPO/RTO), and rollback plan.
 
@@ -328,10 +327,8 @@ Do not mark an environment production-ready until this gate is completed for the
 - [ ] Security-sensitive changes and admin actions produce appropriately protected audit records.
 
 ### Privacy, compliance and trust
-- [ ] Customer jurisdiction, contract and data categories have been assessed; applicable legal/regulatory obligations and responsible owner are documented.
 - [ ] Data collection, access, retention, deletion/export, backup retention and incident-response procedures are documented for this deployment.
 - [ ] Third-party services, subprocessors, telemetry, email/SMS/payment providers and data locations are disclosed and reviewed as applicable.
-- [ ] Legacy license/redistribution rights and third-party asset/dependency licenses are cleared before product distribution.
 - [ ] RPO/RTO, backup retention, off-site copy strategy and restore-test evidence are recorded; backup completion alone is not accepted as restore proof.
 
 ### WCAG 2.2 AA accessibility
@@ -347,7 +344,7 @@ Do not mark an environment production-ready until this gate is completed for the
 - [ ] Security/privacy/accessibility reviewer and release owner sign off; customer UAT/approval is recorded where required.
 - [ ] Final status is explicit: Blocked / UAT / Approved for production. A scaffold or demo is not production-ready by default.
 
-Record evidence links, tool/version, date, scope, result, reviewer, exceptions and retest outcome. Standards are targets until verified; this checklist does not itself constitute a legal opinion, certification or compliance attestation.
+Record evidence links, tool/version, date, scope, result, exceptions and retest outcome. Standards are targets until verified; this checklist is not a certification claim.
 
 
 

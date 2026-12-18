@@ -114,7 +114,7 @@ This is a foundation scaffold, **not a complete LMS**.
 
 ### Implemented and covered by CI
 - ASP.NET Core cookie-authentication pipeline with secure host-only HttpOnly cookies, 401/403 API responses, fallback authorization, and antiforgery validation for authenticated unsafe requests.
-- Pre-authentication CSRF foundation: anonymous `GET /security/pre-auth/antiforgery-token` issues a no-store request token; future anonymous unsafe endpoints (especially login) must carry `RequirePreAuthenticationAntiforgeryAttribute` and validate the `X-CSRF-TOKEN` header with the antiforgery cookie. Missing tokens fail with 400. No login/logout endpoints exist yet, and post-login token rotation remains a required account-flow control.
+- Pre-authentication CSRF: anonymous `GET /security/pre-auth/antiforgery-token` issues a no-store request token. Login and first-run bootstrap require that token in `X-CSRF-TOKEN`; missing or invalid tokens fail with 400. Authenticated unsafe requests remain protected by the global antiforgery middleware.
 - Tenant-resolution middleware that requires an authenticated, unambiguous user identity and tenant claim, then checks membership through an authoritative store.
 - Module-entitlement middleware that checks platform-controlled tenant/module allocations.
 - Production HTTPS redirection, HSTS outside Development, and fail-closed forwarded-header handling that trusts no reverse proxy until its IP is explicitly configured; 37 API tests cover redirect, HSTS, trusted-proxy configuration, and security middleware.
@@ -125,7 +125,7 @@ This is a foundation scaffold, **not a complete LMS**.
 - Production Identity integration now has a dedicated `JunctionLmsIdentityDbContext`, separate migration-history table, MySQL Identity schema migration, ASP.NET Core Identity stores, strong password policy, confirmed-email requirement, and lockout after five failed attempts. API endpoints provide one-time first Super Admin bootstrap, cookie sign-in, current session, and sign-out. The earlier isolated Identity compatibility harness remains separate from this production integration.
 
 ### Not yet implemented / production-gated
-- ASP.NET Core Identity persistence, login/logout, registration, password reset, MFA, and account lifecycle.
+- Account recovery/password reset delivery, email confirmation workflow, MFA, session revocation, and controlled provisioning of additional platform/school accounts.
 - Persistent tenant membership and platform-admin-controlled module-entitlement stores.
 - Production API database provider integration, application schema/migrations, and production data access.
 - File-storage adapters, student/guardian/staff workflows, fee collection, SaaS billing, backup/restore implementation, and production hosting/deployment.
@@ -136,7 +136,7 @@ No production database or storage account is accessed. Secure deny-all defaults 
 ### Latest Phase 3 verification — 2026-12-07
 - Modern CI run #381 on commit `f58db1c6934c4f71c86b83749afbfaf5a02753ae`: all four jobs PASS (API build, React/TypeScript build, 41 API authentication/tenancy/security tests, and MySQL 8.4 / EF Core 10 compatibility including Microting and Identity migration recovery).
 - The isolated Identity migration Down and Up assertions both PASS; this is disposable-database evidence only and is not production migration authorization.
-- The earlier runner-allocation blocker is resolved for run #313, but its historical evidence file is retained. The latest successful run must not be interpreted as legal clearance or final operational risk acceptance.
+- The earlier runner-allocation blocker is resolved for run #313, but its historical evidence file is retained.
 - Focused API security-foundation review is recorded in `compatibility/PHASE3_ARCHITECTURE_FOUNDATION_SECURITY_REVIEW.md`; HTTPS/HSTS/trusted-proxy code-level hardening and module/tenant metadata enforcement are implemented and CI-tested. Remaining gates include pre-auth login-CSRF design, live deployment TLS/proxy verification, route-inventory architecture tests, production log sink/alert configuration, end-to-end account-flow CSRF/rate-limit tests, and final security sign-off.
 - Phase 3 and Phase 4 remain IN PROGRESS pending production persistence verification, end-to-end authentication tests, and completion of the approved implementation scope.
 
