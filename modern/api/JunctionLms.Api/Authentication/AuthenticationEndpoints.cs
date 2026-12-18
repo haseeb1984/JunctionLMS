@@ -6,6 +6,7 @@ using JunctionLms.Api.Persistence;
 using JunctionLms.Api.Security;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
 namespace JunctionLms.Api.Authentication;
@@ -20,7 +21,7 @@ public static class AuthenticationEndpoints
         var group = endpoints.MapGroup("/auth").WithTags("Authentication");
         group.MapGet("/bootstrap-status", async (
             IConfiguration configuration,
-            UserManager<IdentityUser> userManager) =>
+            [FromServices] UserManager<IdentityUser> userManager) =>
         {
             var token = configuration["PlatformBootstrap:Token"];
             var configured = !string.IsNullOrWhiteSpace(token)
@@ -40,7 +41,7 @@ public static class AuthenticationEndpoints
 
         group.MapPost("/login", async (
             LoginRequest request,
-            SignInManager<IdentityUser> signInManager) =>
+            [FromServices] SignInManager<IdentityUser> signInManager) =>
         {
             if (string.IsNullOrWhiteSpace(request.Email)
                 || request.Email.Length > 256
@@ -70,7 +71,7 @@ public static class AuthenticationEndpoints
 
         group.MapGet("/session", async (
             ClaimsPrincipal principal,
-            UserManager<IdentityUser> userManager) =>
+            [FromServices] UserManager<IdentityUser> userManager) =>
         {
             var user = await userManager.GetUserAsync(principal);
             if (user is null)
@@ -90,7 +91,7 @@ public static class AuthenticationEndpoints
         .RequireAuthorization()
         .WithName("CurrentSession");
 
-        group.MapPost("/logout", async (SignInManager<IdentityUser> signInManager) =>
+        group.MapPost("/logout", async ([FromServices] SignInManager<IdentityUser> signInManager) =>
         {
             signInManager.AuthenticationScheme = CookieAuthenticationDefaults.AuthenticationScheme;
             await signInManager.SignOutAsync();
@@ -105,9 +106,9 @@ public static class AuthenticationEndpoints
     private static async Task<IResult> BootstrapFirstSuperAdminAsync(
         BootstrapRequest request,
         IConfiguration configuration,
-        JunctionLmsIdentityDbContext db,
-        UserManager<IdentityUser> userManager,
-        RoleManager<IdentityRole> roleManager,
+        [FromServices] JunctionLmsIdentityDbContext db,
+        [FromServices] UserManager<IdentityUser> userManager,
+        [FromServices] RoleManager<IdentityRole> roleManager,
         CancellationToken cancellationToken)
     {
         var configuredToken = configuration["PlatformBootstrap:Token"];
