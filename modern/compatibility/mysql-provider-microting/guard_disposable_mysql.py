@@ -53,6 +53,7 @@ def main() -> int:
         "junction_lms_compat",
         "junction_lms_microting_compat",
         "junction_lms_identity_compat",
+        "junction_lms_production_migration",
     ])
     args = parser.parse_args()
     try:

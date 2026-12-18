@@ -14,6 +14,13 @@ class DisposableMySqlGuardTests(unittest.TestCase):
             "junction_lms_microting_compat",
         )
 
+    def test_accepts_production_migration_database_only_when_exactly_selected(self) -> None:
+        validate(
+            "Server=127.0.0.1;Port=3306;Database=junction_lms_production_migration;"
+            "User ID=junction_lms;Password=ci-only-secret;",
+            "junction_lms_production_migration",
+        )
+
     def test_rejects_remote_host(self) -> None:
         with self.assertRaisesRegex(ValueError, "loopback"):
             validate(
