@@ -113,6 +113,41 @@ public static class AuthenticationEndpoints
         .RequireAuthorization()
         .WithName("Logout");
 
+        group.MapPost("/change-password", async (
+            ChangePasswordRequest request,
+            ClaimsPrincipal principal,
+            IServiceProvider services) =>
+        {
+            var userManager = services.GetService<UserManager<IdentityUser>>();
+            if (userManager is null)
+            {
+                return Results.Problem(statusCode: StatusCodes.Status503ServiceUnavailable,
+                    title: "Authentication storage is not configured.");
+            }
+
+            if (string.IsNullOrWhiteSpace(request.CurrentPassword)
+                || request.CurrentPassword.Length > 1024
+                || string.IsNullOrWhiteSpace(request.NewPassword)
+                || request.NewPassword.Length > 1024)
+            {
+                return Results.BadRequest(new { error = "A valid current and new password are required." });
+            }
+
+            var user = await userManager.GetUserAsync(principal);
+            if (user is null) return Results.Unauthorized();
+
+            var result = await userManager.ChangePasswordAsync(
+                user, request.CurrentPassword, request.NewPassword);
+            if (!result.Succeeded)
+            {
+                return Results.BadRequest(new { error = "The current password is invalid or the new password does not meet the account requirements." });
+            }
+
+            return Results.NoContent();
+        })
+        .RequireAuthorization()
+        .WithName("ChangePassword");
+
         return endpoints;
     }
 
@@ -251,4 +286,5 @@ public static class AuthenticationEndpoints
 
     public sealed record BootstrapRequest(string? BootstrapToken, string Email, string Password);
     public sealed record LoginRequest(string Email, string Password);
+    public sealed record ChangePasswordRequest(string CurrentPassword, string NewPassword);
 }

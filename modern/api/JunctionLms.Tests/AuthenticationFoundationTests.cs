@@ -529,6 +529,53 @@ public sealed class AuthenticationFoundationTests : IClassFixture<AuthenticatedW
     }
 
     [Fact]
+    public async Task Change_password_requires_authentication()
+    {
+        using var anonymousFactory = new AnonymousWebApplicationFactory();
+        using var client = anonymousFactory.CreateClient(new WebApplicationFactoryClientOptions
+        {
+            BaseAddress = new Uri("https://localhost"),
+            HandleCookies = true
+        });
+
+        using var response = await client.PostAsJsonAsync("/auth/change-password", new
+        {
+            currentPassword = "Current-Passphrase-123!",
+            newPassword = "New-Passphrase-456!"
+        });
+
+        Assert.Equal(System.Net.HttpStatusCode.Unauthorized, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task Change_password_reports_unconfigured_identity_storage()
+    {
+        using var client = _factory.CreateClient(new WebApplicationFactoryClientOptions
+        {
+            BaseAddress = new Uri("https://localhost"),
+            HandleCookies = true
+        });
+
+        using var tokenResponse = await client.GetAsync("/security/antiforgery-token");
+        Assert.Equal(System.Net.HttpStatusCode.OK, tokenResponse.StatusCode);
+        var token = await tokenResponse.Content.ReadFromJsonAsync<AntiforgeryTokenResponse>();
+
+        using var request = new HttpRequestMessage(HttpMethod.Post, "/auth/change-password")
+        {
+            Content = JsonContent.Create(new
+            {
+                currentPassword = "Current-Passphrase-123!",
+                newPassword = "New-Passphrase-456!"
+            })
+        };
+        request.Headers.Add("X-CSRF-TOKEN", token!.RequestToken);
+
+        using var response = await client.SendAsync(request);
+
+        Assert.Equal(System.Net.HttpStatusCode.ServiceUnavailable, response.StatusCode);
+    }
+
+    [Fact]
     public async Task Default_tenant_membership_store_fails_closed_until_persistent_store_is_configured()
     {
         var membershipStore = _factory.Services.GetRequiredService<ITenantMembershipStore>();
