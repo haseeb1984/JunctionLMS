@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.AspNetCore.Routing.Patterns;
 using Microsoft.Extensions.DependencyInjection;
@@ -32,6 +33,7 @@ public sealed class TenantModuleRouteConventionTests : IClassFixture<Authenticat
         {
             Assert.NotNull(endpoint.Metadata.GetMetadata<RequireTenantAttribute>());
             Assert.NotNull(endpoint.Metadata.GetMetadata<RequireModuleAttribute>());
+            Assert.NotEmpty(endpoint.Metadata.GetOrderedMetadata<IAuthorizeData>());
         }
     }
 
@@ -51,6 +53,7 @@ public sealed class TenantModuleRouteConventionTests : IClassFixture<Authenticat
         {
             Assert.NotNull(endpoint.Metadata.GetMetadata<RequireTenantAttribute>());
             Assert.Equal("students", endpoint.Metadata.GetMetadata<RequireModuleAttribute>()?.ModuleKey);
+            Assert.NotEmpty(endpoint.Metadata.GetOrderedMetadata<IAuthorizeData>());
         });
     }
 }

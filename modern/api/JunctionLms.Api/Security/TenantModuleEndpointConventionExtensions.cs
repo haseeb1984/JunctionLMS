@@ -1,6 +1,7 @@
 using JunctionLms.Api.Modules;
 using JunctionLms.Api.Tenancy;
 using Microsoft.AspNetCore.Routing;
+using Microsoft.AspNetCore.Builder;
 
 namespace JunctionLms.Api.Security;
 
@@ -17,6 +18,7 @@ public static class TenantModuleEndpointConventionExtensions
         ArgumentNullException.ThrowIfNull(group);
         var module = new RequireModuleAttribute(moduleKey);
 
+        group.RequireAuthorization();
         group.WithMetadata(new RequireTenantAttribute(), module);
         return group;
     }
