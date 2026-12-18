@@ -18,6 +18,7 @@ public static class PlatformPersistenceExtensions
 
         services.AddDbContext<PlatformDbContext>(options =>
             options.UseMySql(connectionString, new MySqlServerVersion(new Version(8, 4, 13))));
+        services.AddPlatformIdentity(configuration);
         services.AddScoped<MySqlPlatformStores>();
         services.AddScoped<IStudentStore>(sp => sp.GetRequiredService<MySqlPlatformStores>());
         services.AddScoped<ITenantMembershipStore>(sp => sp.GetRequiredService<MySqlPlatformStores>());
