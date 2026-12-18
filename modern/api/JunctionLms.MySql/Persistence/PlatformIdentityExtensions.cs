@@ -44,9 +44,9 @@ public static class PlatformIdentityExtensions
         // Password/security-stamp changes revoke existing cookies within five minutes.
         services.Configure<SecurityStampValidatorOptions>(options =>
             options.ValidationInterval = TimeSpan.FromMinutes(5));
+        services.AddScoped<PlatformIdentityCookieEvents>();
         services.AddOptions<CookieAuthenticationOptions>(CookieAuthenticationDefaults.AuthenticationScheme)
-            .Configure<SecurityStampValidator<IdentityUser>>((options, validator) =>
-                options.Events.OnValidatePrincipal = validator.ValidateAsync);
+            .Configure(options => options.EventsType = typeof(PlatformIdentityCookieEvents));
 
         return services;
     }
