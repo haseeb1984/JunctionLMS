@@ -196,3 +196,15 @@ The latest completed modern CI run is green on the current branch head:
 A test-only cleanup failure from the preceding run was corrected by using bulk deletion only in the guarded disposable database. This does not alter production persistence or authorization behavior.
 
 **No Path B acceptance checkbox is closed by this CI evidence.** Independent legal review, named dependency/security owner and backup, approved vulnerability monitoring/response targets, funded provider-exit contingency, provider-exit rehearsal, and final residual-risk acceptance remain pending. Production Identity/tenant persistence and Phase 4 remain gated.
+
+## 12. Repository dependency-update automation — 2026-12-18
+
+A repository-level Dependabot configuration now schedules weekly dependency update checks for the supported manifest locations:
+
+- NuGet: legacy solution root, modern API/tests, both isolated Microting compatibility projects, and the baseline MySQL compatibility project.
+- npm: `modern/web`.
+- GitHub Actions: `.github/workflows`.
+
+Non-major NuGet and npm updates are grouped by ecosystem to reduce low-value PR churn; major updates remain separately reviewable. This is an automated update proposal mechanism, not automatic production adoption. Every proposed update still requires code review, compatibility CI, package/license inventory refresh and the applicable provider/security review.
+
+**Operational limitation:** committing `.github/dependabot.yml` does not itself prove that Dependabot security alerts or security-update PRs are enabled in repository settings, nor does it assign an accountable owner, subscribe responders, configure alert routing, or approve remediation deadlines. A repository administrator must verify those settings and an owner must complete the pending ownership/response-target checklist in Section 7. These human/administrative gates remain OPEN; Phase 3 remains IN PROGRESS.
