@@ -444,6 +444,49 @@ public sealed class AuthenticationFoundationTests : IClassFixture<AuthenticatedW
     }
 
     [Fact]
+    public async Task Anonymous_login_and_bootstrap_endpoints_reject_missing_pre_authentication_csrf_tokens()
+    {
+        using var anonymousFactory = new AnonymousWebApplicationFactory();
+        using var client = anonymousFactory.CreateClient(new WebApplicationFactoryClientOptions
+        {
+            BaseAddress = new Uri("https://localhost"),
+            HandleCookies = true
+        });
+
+        using var loginResponse = await client.PostAsJsonAsync("/auth/login", new
+        {
+            email = "admin@example.test",
+            password = "not-a-real-password"
+        });
+        using var bootstrapResponse = await client.PostAsJsonAsync("/auth/bootstrap", new
+        {
+            bootstrapToken = "not-a-configured-bootstrap-secret",
+            email = "admin@example.test",
+            password = "not-a-real-password"
+        });
+
+        Assert.Equal(System.Net.HttpStatusCode.BadRequest, loginResponse.StatusCode);
+        Assert.Equal(System.Net.HttpStatusCode.BadRequest, bootstrapResponse.StatusCode);
+    }
+
+    [Fact]
+    public async Task Session_and_logout_endpoints_require_authentication()
+    {
+        using var anonymousFactory = new AnonymousWebApplicationFactory();
+        using var client = anonymousFactory.CreateClient(new WebApplicationFactoryClientOptions
+        {
+            BaseAddress = new Uri("https://localhost"),
+            HandleCookies = true
+        });
+
+        using var sessionResponse = await client.GetAsync("/auth/session");
+        using var logoutResponse = await client.PostAsync("/auth/logout", new StringContent(string.Empty));
+
+        Assert.Equal(System.Net.HttpStatusCode.Unauthorized, sessionResponse.StatusCode);
+        Assert.Equal(System.Net.HttpStatusCode.Unauthorized, logoutResponse.StatusCode);
+    }
+
+    [Fact]
     public async Task Default_tenant_membership_store_fails_closed_until_persistent_store_is_configured()
     {
         var membershipStore = _factory.Services.GetRequiredService<ITenantMembershipStore>();
