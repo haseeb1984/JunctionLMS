@@ -2,14 +2,23 @@
 
 **Purpose:** Single starting point for any future engineer or AI agent. Read this file first, then the linked evidence documents before touching code. It records what is known, what is only suspected, what is decided, and what must happen next so discovery is not restarted from zero.
 
+## Owner continuity instruction — 2026-11-27
+
+The owner confirms that the comprehensive legacy-project review/audit and the writing of the new requirements were completed before the current rebuild request. **Do not restart the legacy review or re-run requirements discovery from zero.** Use the existing audit documents and approved requirements as the baseline. Investigate only a specific unresolved contradiction or implementation-critical gap.
+
+Older status entries in this handoff and linked historical audit reports are snapshots from earlier dates. Where they say Phase 0/1 is open or discovery is incomplete, read them as historical evidence status, not an instruction to repeat the entire audit. The current roadmap records the owner's clarification and identifies Phase 3 technology compatibility as the next engineering gate.
+
+The fresh rebuild direction remains React + TypeScript, ASP.NET Core targeting .NET 10, and MySQL as the sole approved initial database target. PostgreSQL/SQL Server/MongoDB support and legacy sample-data migration are not approved. The compatibility spike is still required; no SDK/runtime, provider, migration, build or end-to-end result may be claimed until actually run. Continue on the single working branch `work/legacy-mysql-local-setup`; do not create another branch.
+
+
 **Repository:** `haseeb1984/JunctionLMS`  
-**Current discovery branch:** `work/phase-1-discovery`  
-**Foundation branch:** `modern/rebuild-foundation`  
-**Current work is documentation/source discovery only.** Do not merge to `main`, deploy production, connect to production systems, migrate live data, or make production database changes without explicit owner approval.
+**Single working branch:** `work/legacy-mysql-local-setup`  
+**Branch policy:** all phases use this branch; do not create phase/feature/documentation branches.  
+**Current active work: Phase 3 technology compatibility spike — IN PROGRESS / BLOCKED at GitHub Actions job startup.** The isolated MySQL provider harness and modern CI workflow are authored but have not executed. Do not begin feature implementation or claim runtime compatibility until the gate passes. Do not merge to `main`, deploy production, connect to production systems, migrate live data, or make production database changes without explicit owner approval.
 
 ## 0. Current owner instruction — mandatory phase boundary
 
-The current phase is **analysis and documentation only**. Do not implement application code until the owner explicitly authorizes the implementation phase. The goal is a 100% evidence-backed Markdown handoff so a future agent can understand the legacy system, owner requirements, current scaffold, known risks, unresolved business rules, and implementation roadmap without repeating discovery.
+The owner has approved the **fresh modern rebuild** using React + TypeScript, ASP.NET Core targeting .NET 10, and MySQL as the initial database target. The accepted decision is recorded in `ADR-006-FRESH-MODERN-REBUILD.md`. The owner also confirms that the legacy audit and requirements work were completed before the rebuild request; use those artifacts as the baseline and do not restart them. Phase 0 governance baseline is recorded. **Current active phase: Phase 3 — technology compatibility spike, IN PROGRESS / BLOCKED at CI job startup.** The provider candidate, isolated harness and CI workflow are authored, but builds and MySQL runtime checks remain NOT RUN / NOT VERIFIED. Do not start feature implementation until Phase 3's compatibility, hosting and CI exit gates pass and the phase is signed off.
 
 The discovery branch currently contains premature, unverified tenant-context/module-entitlement implementation files from earlier turns. They are documented in `SYSTEM_ANALYSIS_AND_REBUILD_BLUEPRINT.md`; do not treat them as verified or owner-approved architecture. No build/tests were run.
 
@@ -25,7 +34,8 @@ New static review: [Documents, Uploads, Layout & Notifications](FOCUSED_FULL_FIL
 
 New static review:  [Startup, Authorization, Helpers & Repository](FOCUSED_FULL_FILE_REVIEW_STARTUP_AUTHORIZATION_HELPERS_REPOSITORY.md). This covers startup/route configuration, BaseController's fail-open risks, Env's claim/cache/crypto/HTML behavior, modal script injection sink, generic repository unrestricted access/raw SQL boundary, and LayoutController long-lived output cache.
 
-1. [**System Analysis & Rebuild Blueprint — read this first**](SYSTEM_ANALYSIS_AND_REBUILD_BLUEPRINT.md) — consolidated source facts, current scaffold reality, owner-approved decisions, known risks, open questions, completion gates and implementation order. This is the canonical handoff; use the documents below as supporting evidence rather than restarting discovery.
+1. [**System Analysis & Rebuild Blueprint — read this first**](SYSTEM_ANALYSIS_AND_REBUILD_BLUEPRINT.md)
+2. [**ADR-006 — Fresh Modern Rebuild**](ADR-006-FRESH-MODERN-REBUILD.md) — owner-approved strategy and stack direction. — consolidated source facts, current scaffold reality, owner-approved decisions, known risks, open questions, completion gates and implementation order. This is the canonical handoff; use the documents below as supporting evidence rather than restarting discovery.
 2. [Repository-Wide Inventory Snapshot](REPOSITORY_WIDE_INVENTORY_SNAPSHOT.md) — latest tree SHA, file counts, source areas and inventory discrepancies.
 3. [Master System Flow & Functionality Map](MASTER_SYSTEM_FLOW_FUNCTIONALITY_MAP.md) — end-to-end product lifecycle, domains, workflows, target controls and evidence status.
 4. [Phase 1 Discovery & Requirements Register](PHASE_1_DISCOVERY_AND_REQUIREMENTS_REGISTER.md) — discovery findings, requirements and unresolved questions.
@@ -124,7 +134,7 @@ For each workflow capture actor/permission, preconditions, UI/API, validations, 
 
 ## 6. Action-level audit status and next work
 
-The current audit is **static source discovery, incomplete; no build or runtime tests claimed**. Existing focused documents cover identity/people and finance/documents/uploads. The controller inventory lists all 65 controller files and prioritizes the remaining action review. Academic actions were inspected in source (student attendance, exam marks, exam schedules, promotion, class routine), but the proposed standalone academic-review document was blocked and must not be described as committed unless checked and confirmed.
+The owner confirms Phase 1 legacy discovery and Phase 2 requirements work were completed before the rebuild request. Treat the committed audit reports, 65-controller inventory, action-level reviews, schema reconciliation, requirements register and workflow map as the accepted baseline; do not restart the audit or requirements process. These artifacts retain their evidence limits: static source review is not runtime verification, and no build, security test or live database result is implied. Reopen only a narrowly identified gap that blocks a specific implementation requirement.
 
 Academic requirements surfaced:
 - attendance status, duplicate prevention, corrections and audit history;
@@ -133,15 +143,7 @@ Academic requirements surfaced:
 - promotion eligibility, destination roll uniqueness and transactional bulk behavior;
 - tenant/guardian relationship authorization on every related record.
 
-Continue in this order:
-1. Inspect the actual tree and verify which docs currently exist on this branch.
-2. Complete action-by-action review of remaining accounting/fees/payroll, masters/settings, announcements/events/holidays, hostel, transport, library, notifications/email, reports/exports, delete actions and upload/download endpoints.
-3. Trace global filters, controller inheritance, route configuration, authorization checks, shared upload helpers, repository/service calls and background jobs before concluding whether an action is exposed or safe.
-4. Reconcile SQL schema, EF entities/maps, primary/foreign keys, nullability, indexes/unique constraints and seed dependencies. No database connection or writes are authorized by this audit.
-5. Convert findings into a route → actor/role → module entitlement → tenant/resource scope → input DTO → response fields → side effects → negative tests matrix.
-6. Resolve product-owner decisions before coding: tenant storage model (shared DB with tenant keys vs database per tenant), initial database/hosting profiles, first-release module/persona scope, academic grading/promotion rules, fee/refund/payroll rules, integrations, retention, RPO/RTO, and license/white-label rights.
-7. Only after discovery and architecture gates, implement the complete module slice with persistence, authorization, meaningful module/E2E tests and documentation; do not test every line or create redundant tests.
-8. Run only relevant, justified tests; record exact command, environment, result and evidence. Never state build/test success without executing it.
+Current next work is Phase 3 technology compatibility and architecture foundation, not more legacy discovery. Keep unresolved deployment, licensing or domain decisions as explicit gates for the relevant feature; do not reopen the completed requirements phase. Once Phase 3 passes and is signed off, proceed to the next approved implementation phase using the existing requirements and traceability records.
 
 Critical future negative tests: anonymous access; direct URL/API call without permission; cross-tenant CRUD/search/export/file access; guardian accessing an unlinked student; tenant admin trying to allocate a module or grant platform role; disabled module invoked through API/job/export/file; authorization-store outage; stale permission/session after revocation; upload spoofing; duplicate payment/retry; and database+file restore consistency.
 

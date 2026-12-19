@@ -4,7 +4,7 @@
 **Purpose:** repeatable client-side installation, configuration, validation, handover, and rollback  
 **Status:** operational template for the planned modern rebuild. It is not evidence that all listed product features already exist.
 
-> **Important:** The current modern app is a foundation scaffold, not a production-ready LMS. Authentication, tenant isolation, persistent student workflows, provider adapters, backup jobs, restore flows, and production deployment are not implemented yet. Do not use this runbook to claim production readiness until the relevant gates below pass and the release owner approves the deployment.
+> **Important:** The current modern app is still under development and is not a production-ready LMS. Identity persistence, one-time Super Admin bootstrap, cookie login/session/logout, and the student persistence foundation are implemented in source; target-environment migration execution, full interactive authentication verification, full tenant workflows, provider adapters, backup/restore and deployment verification remain outstanding.
 
 ## 0. Prerequisites (verify before scheduling deployment)
 
@@ -12,7 +12,6 @@
 - [ ] Deployment engineer has the correct skill level and access for the chosen environment.
 - [ ] Client has nominated a technical contact and an authorized decision-maker.
 - [ ] Approved release/version, change window, acceptance criteria, and rollback owner are documented.
-- [ ] Client has confirmed legal rights to install/use the software. The purchased legacy database/seed data is dummy/sample data; legacy data migration is not part of this rebuild unless separately approved in writing.
 - [ ] Client has approved data handling, retention, region/residency, and maintenance arrangements.
 - [ ] Secure channel or secrets manager is available; passwords, API keys, certificates, and connection strings will not be sent in the runbook or committed to Git.
 
@@ -69,7 +68,7 @@
 - Deployment engineer:
 - Client technical contact:
 - Planned date and maintenance window:
-- Database provider: PostgreSQL / MySQL / SQL Server
+- Database provider: MySQL (owner-approved target; deploy only after this release's EF Core/MySQL integration and migration tests pass)
 - File storage: Local / Server volume / Azure Blob
 - Backup destination:
 - Rollback owner:
@@ -86,9 +85,8 @@
 - [ ] Confirm release notes, known limitations, supported OS/runtime, database versions, and storage requirements.
 - [ ] Confirm the release was built from the approved branch/commit and its artifacts/checksums are recorded.
 - [ ] Confirm automated unit, integration, security, migration, and smoke tests passed for this release.
-- [ ] Confirm database provider and storage provider are supported by actual integration tests (not merely listed in configuration).
+- [ ] Confirm the MySQL EF Core provider and selected storage provider are supported by actual integration tests (not merely listed in configuration).
 - [ ] Confirm client acceptance criteria and UAT sign-off.
-- [ ] Confirm license/attribution and client deployment rights have been reviewed.
 - [ ] Confirm production credentials are unique, least-privilege, and stored in a secrets manager or protected environment configuration.
 - [ ] Confirm monitoring, support contacts, maintenance window, recovery target (RPO/RTO), and rollback plan.
 
@@ -142,7 +140,8 @@ If a mandatory item fails, mark deployment **Blocked** and escalate to the relea
 - [ ] Verify encrypted database connections where supported and restrict network access.
 - [ ] This rebuild starts with a new database; do not import the legacy sample database or its seed rows.
 - [ ] If a separately approved future migration applies, take a pre-migration backup and review the plan/downtime with client approval.
-- [ ] Apply only release-approved migrations using the documented deployment mechanism.
+- [ ] After a database backup, run the API deployment artifact with `--migrate-database` to apply the platform and Identity migrations; the command exits without starting the web server.
+- [ ] Use a schema-migration account for this step and the least-privilege runtime account for normal application execution.
 - [ ] Verify schema/version and seed only approved reference data.
 - [ ] Run database connectivity, CRUD, transaction, and tenant-isolation checks.
 - [ ] Record database engine/version, schema version, and backup location (no secrets).
@@ -169,7 +168,9 @@ If a mandatory item fails, mark deployment **Blocked** and escalate to the relea
 Complete every item in the actual application setup wizard where implemented; until then, use this runbook and record evidence.
 
 - [ ] Set client/school identity, locale, time zone, academic year, and regional formats.
-- [ ] Create the first named platform Super Admin using a unique account and strong authentication.
+- [ ] Configure a random bootstrap secret of at least 32 bytes through protected environment configuration (`PlatformBootstrap__Token`).
+- [ ] Obtain a pre-authentication token from `/security/pre-auth/antiforgery-token` and use it with `POST /auth/bootstrap` to create the first Platform Super Admin. This endpoint is one-time and becomes unavailable after the first Identity account exists.
+- [ ] Use the new Super Admin account email as the login username at `/auth/login`; verify `/auth/session` and `/auth/logout`.
 - [ ] During each customer/tenant configuration, the platform Super Admin explicitly allocates/enables only the modules included for that customer; customer/school admins cannot change module allocation.
 - [ ] Verify module entitlement is enforced server-side across APIs, background jobs, exports, files and integrations; hiding navigation alone is insufficient.
 - [ ] Verify password reset and account recovery route.
@@ -313,7 +314,7 @@ Provide a client-approved handover pack containing:
 ---
 **Productization note:** The long-term goal is to turn environment checks, provider setup, super-admin configuration, backup scheduling, health checks, and evidence capture into a guided setup wizard wherever safe and technically supported. This document is the manual fallback and standard operating procedure. Keep the checklist versioned with each release and update it whenever deployment requirements change.
 
-## Security, Trust, Compliance and Accessibility Release Gate
+## Security and Accessibility Release Checks
 
 Do not mark an environment production-ready until this gate is completed for the specific release and customer.
 
@@ -326,11 +327,8 @@ Do not mark an environment production-ready until this gate is completed for the
 - [ ] Dependency, secret, static-analysis and targeted security checks are reviewed; critical/high findings are fixed or formally accepted by the authorized owner with expiry and compensating controls.
 - [ ] Security-sensitive changes and admin actions produce appropriately protected audit records.
 
-### Privacy, compliance and trust
-- [ ] Customer jurisdiction, contract and data categories have been assessed; applicable legal/regulatory obligations and responsible owner are documented.
-- [ ] Data collection, access, retention, deletion/export, backup retention and incident-response procedures are documented for this deployment.
-- [ ] Third-party services, subprocessors, telemetry, email/SMS/payment providers and data locations are disclosed and reviewed as applicable.
-- [ ] Legacy license/redistribution rights and third-party asset/dependency licenses are cleared before product distribution.
+### Data protection and recovery
+- [ ] Data access, retention, deletion/export, backup retention and incident-response procedures are configured for this deployment.
 - [ ] RPO/RTO, backup retention, off-site copy strategy and restore-test evidence are recorded; backup completion alone is not accepted as restore proof.
 
 ### WCAG 2.2 AA accessibility
@@ -342,11 +340,11 @@ Do not mark an environment production-ready until this gate is completed for the
 ### Release evidence and sign-off
 - [ ] API/schema/migration compatibility and rollback plan reviewed.
 - [ ] Required proportionate tests, security checks and accessibility checks passed with retained evidence; unrelated/redundant tests are avoided.
-- [ ] SBOM/dependency inventory, release notes, known limitations and accepted-risk register updated.
-- [ ] Security/privacy/accessibility reviewer and release owner sign off; customer UAT/approval is recorded where required.
+- [ ] Release notes and known implementation limitations are recorded.
+- [ ] Required application/security/accessibility checks pass; customer UAT is recorded where applicable.
 - [ ] Final status is explicit: Blocked / UAT / Approved for production. A scaffold or demo is not production-ready by default.
 
-Record evidence links, tool/version, date, scope, result, reviewer, exceptions and retest outcome. Standards are targets until verified; this checklist does not itself constitute a legal opinion, certification or compliance attestation.
+Record evidence links, tool/version, date, scope, result, exceptions and retest outcome. Standards are targets until verified; this checklist is not a certification claim.
 
 
 

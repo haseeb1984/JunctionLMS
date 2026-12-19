@@ -34,7 +34,6 @@ namespace SeekerGateway.Controllers
             var result = from c in tak.ToArray()
                          select new string[] { c.Id.ToString(), Convert.ToString(c.Id),
             Convert.ToString(c.UserName),
-            Convert.ToString(c.Password),
             Convert.ToString(c.FullName),
             Convert.ToString(c.Designation_DesignationId.Name),
             Convert.ToString(c.Phone),

@@ -6,6 +6,7 @@ public static class TenantServiceCollectionExtensions
     {
         services.AddScoped<TenantContext>();
         services.AddScoped<ITenantContext>(provider => provider.GetRequiredService<TenantContext>());
+        services.AddSingleton<ITenantMembershipStore, DenyAllTenantMembershipStore>();
         return services;
     }
 

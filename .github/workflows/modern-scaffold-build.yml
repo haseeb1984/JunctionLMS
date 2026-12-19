@@ -1,0 +1,249 @@
+name: Modern scaffold build
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - "modern/api/**"
+      - "modern/web/**"
+      - "modern/compatibility/**"
+      - "scripts/**"
+      - ".github/workflows/modern-scaffold-build.yml"
+      - ".github/dependabot.yml"
+  push:
+    branches:
+      - work/legacy-mysql-local-setup
+    paths:
+      - "modern/api/**"
+      - "modern/web/**"
+      - "modern/compatibility/**"
+      - "scripts/**"
+      - ".github/workflows/modern-scaffold-build.yml"
+      - ".github/dependabot.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  dependency-policy:
+    name: Dependency automation policy validation
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Ruby
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "3.3"
+
+      - name: Validate Dependabot targets and update policy
+        run: ruby scripts/validate-dependabot-config.rb
+
+  provider-boundary:
+    name: Production persistence provider boundary
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Test production provider boundary regression cases
+        run: python3 scripts/test_validate_production_provider_boundary.py
+
+      - name: Reject provider-specific API leakage
+        run: python3 scripts/validate-production-provider-boundary.py
+
+  api-build:
+    name: ASP.NET Core API (.NET 10)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up .NET 10 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+
+      - name: Restore API
+        run: dotnet restore modern/api/JunctionLms.Api/JunctionLms.Api.csproj
+
+      - name: Build API
+        run: dotnet build modern/api/JunctionLms.Api/JunctionLms.Api.csproj --configuration Release --no-restore
+
+  web-build:
+    name: React and TypeScript web build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install web dependencies
+        working-directory: modern/web
+        run: npm install --no-audit --no-fund
+
+      - name: Build web application
+        working-directory: modern/web
+        run: npm run build
+
+  mysql-provider-smoke:
+    name: MySQL 8.4 and EF Core 10 compatibility
+    runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_ROOT_PASSWORD: root
+          MYSQL_DATABASE: junction_lms_compat
+          MYSQL_USER: junction_lms
+          MYSQL_PASSWORD: junction_lms_ci
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -uroot -proot"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=12
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up .NET 10 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+
+      - name: Create isolated production migration database
+        run: |
+          mysql --host=127.0.0.1 --port=3306 --user=root --password=root \
+            --execute="CREATE DATABASE junction_lms_production_migration CHARACTER SET utf8mb4; GRANT ALL PRIVILEGES ON junction_lms_production_migration.* TO 'junction_lms'@'%'; FLUSH PRIVILEGES;"
+
+      - name: Preflight production migration database target
+        env:
+          MYSQL_CONNECTION_STRING: "Server=127.0.0.1;Port=3306;Database=junction_lms_production_migration;User ID=junction_lms;Password=junction_lms_ci;"
+        run: python3 modern/compatibility/mysql-provider-microting/guard_disposable_mysql.py --database junction_lms_production_migration
+
+      - name: Build production API for migration smoke test
+        run: dotnet build modern/api/JunctionLms.Api/JunctionLms.Api.csproj --configuration Release
+
+      - name: Apply platform and Identity migrations through the deployment command
+        env:
+          JUNCTIONLMS_MYSQL_CONNECTION_STRING: "Server=127.0.0.1;Port=3306;Database=junction_lms_production_migration;User ID=junction_lms;Password=junction_lms_ci;"
+        run: dotnet run --project modern/api/JunctionLms.Api/JunctionLms.Api.csproj --configuration Release --no-build -- --migrate-database
+
+      - name: Verify production migration tables and independent histories
+        env:
+          MYSQL_PWD: junction_lms_ci
+        run: |
+          table_count=$(mysql --host=127.0.0.1 --port=3306 --user=junction_lms --database=junction_lms_production_migration --batch --skip-column-names --execute="SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name IN ('Students','TenantMemberships','TenantModuleEntitlements','AspNetUsers','AspNetRoles','AspNetRoleClaims','AspNetUserClaims','AspNetUserLogins','AspNetUserRoles','AspNetUserTokens')")
+          platform_history=$(mysql --host=127.0.0.1 --port=3306 --user=junction_lms --database=junction_lms_production_migration --batch --skip-column-names --execute="SELECT COUNT(*) FROM __EFMigrationsHistory")
+          identity_history=$(mysql --host=127.0.0.1 --port=3306 --user=junction_lms --database=junction_lms_production_migration --batch --skip-column-names --execute="SELECT COUNT(*) FROM __EFMigrationsHistory_Identity")
+          test "$table_count" = "10"
+          test "$platform_history" = "1"
+          test "$identity_history" = "1"
+
+      - name: Test disposable MySQL safety preflight
+        working-directory: modern/compatibility/mysql-provider-microting
+        run: python3 -m unittest -v test_guard_disposable_mysql.py
+
+      - name: Run isolated provider compatibility smoke test
+        env:
+          MYSQL_CONNECTION_STRING: "Server=127.0.0.1;Port=3306;Database=junction_lms_compat;User ID=junction_lms;Password=junction_lms_ci;"
+        run: dotnet run --project modern/compatibility/mysql-provider/JunctionLms.MySqlCompatibility.csproj --configuration Release
+
+      - name: Create isolated Microting provider database
+        run: |
+          mysql --host=127.0.0.1 --port=3306 --user=root --password=root \
+            --execute="CREATE DATABASE junction_lms_microting_compat CHARACTER SET utf8mb4; GRANT ALL PRIVILEGES ON junction_lms_microting_compat.* TO 'junction_lms'@'%'; FLUSH PRIVILEGES;"
+
+      - name: Build isolated Microting EF Core 10 provider evaluation
+        run: dotnet build modern/compatibility/mysql-provider-microting/JunctionLms.MySqlMicrotingCompatibility.csproj --configuration Release
+
+      - name: Preflight Microting disposable database target
+        env:
+          MYSQL_CONNECTION_STRING: "Server=127.0.0.1;Port=3306;Database=junction_lms_microting_compat;User ID=junction_lms;Password=junction_lms_ci;"
+        run: python3 modern/compatibility/mysql-provider-microting/guard_disposable_mysql.py --database junction_lms_microting_compat
+
+      - name: Run isolated Microting EF Core 10 provider evaluation
+        env:
+          MYSQL_CONNECTION_STRING: "Server=127.0.0.1;Port=3306;Database=junction_lms_microting_compat;User ID=junction_lms;Password=junction_lms_ci;"
+        run: dotnet run --project modern/compatibility/mysql-provider-microting/JunctionLms.MySqlMicrotingCompatibility.csproj --configuration Release --no-build
+
+      - name: Create isolated Identity compatibility database
+        run: |
+          mysql --host=127.0.0.1 --port=3306 --user=root --password=root \
+            --execute="CREATE DATABASE junction_lms_identity_compat CHARACTER SET utf8mb4; GRANT ALL PRIVILEGES ON junction_lms_identity_compat.* TO 'junction_lms'@'%'; FLUSH PRIVILEGES;"
+
+      - name: Restore pinned EF migration tooling
+        working-directory: modern/compatibility/identity-microting
+        run: dotnet tool restore
+
+      - name: Restore isolated Identity compatibility project
+        working-directory: modern/compatibility/identity-microting
+        run: dotnet restore
+
+      - name: Build isolated Identity compatibility project
+        working-directory: modern/compatibility/identity-microting
+        run: dotnet build --configuration Release --no-restore
+
+      - name: Preflight Identity disposable database target
+        env:
+          MYSQL_CONNECTION_STRING: "Server=127.0.0.1;Port=3306;Database=junction_lms_identity_compat;User ID=junction_lms;Password=junction_lms_ci;"
+        run: python3 modern/compatibility/mysql-provider-microting/guard_disposable_mysql.py --database junction_lms_identity_compat
+
+      - name: Verify Identity design-time DbContext and provider
+        env:
+          MYSQL_CONNECTION_STRING: "Server=127.0.0.1;Port=3306;Database=junction_lms_identity_compat;User ID=junction_lms;Password=junction_lms_ci;"
+        working-directory: modern/compatibility/identity-microting
+        run: dotnet ef dbcontext info --context IdentityHarnessDbContext --configuration Release --no-build
+
+      - name: Scaffold disposable Identity schema migration for review
+        env:
+          MYSQL_CONNECTION_STRING: "Server=127.0.0.1;Port=3306;Database=junction_lms_identity_compat;User ID=junction_lms;Password=junction_lms_ci;"
+        working-directory: modern/compatibility/identity-microting
+        run: dotnet ef migrations add IdentityInitialCreate --context IdentityHarnessDbContext --output-dir Migrations --configuration Release --no-build
+
+      - name: Verify Identity model snapshot has no pending changes
+        env:
+          MYSQL_CONNECTION_STRING: "Server=127.0.0.1;Port=3306;Database=junction_lms_identity_compat;User ID=junction_lms;Password=junction_lms_ci;"
+        working-directory: modern/compatibility/identity-microting
+        run: dotnet ef migrations has-pending-model-changes --context IdentityHarnessDbContext --configuration Release
+
+      - name: Upload generated Identity migration for review
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: identity-microting-generated-migration
+          path: modern/compatibility/identity-microting/Migrations/
+          if-no-files-found: ignore
+          retention-days: 7
+
+      - name: Run isolated ASP.NET Core Identity and Microting prototype
+        env:
+          MYSQL_CONNECTION_STRING: "Server=127.0.0.1;Port=3306;Database=junction_lms_identity_compat;User ID=junction_lms;Password=junction_lms_ci;"
+        working-directory: modern/compatibility/identity-microting
+        run: dotnet run --configuration Release --no-restore
+
+
+  api-tests:
+    name: API authentication and tenancy tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up .NET 10 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+
+      - name: Restore test project
+        run: dotnet restore modern/api/JunctionLms.Tests/JunctionLms.Tests.csproj
+
+      - name: Run API tests
+        run: dotnet test modern/api/JunctionLms.Tests/JunctionLms.Tests.csproj --configuration Release --no-restore

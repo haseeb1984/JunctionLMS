@@ -1,0 +1,109 @@
+version: 2
+updates:
+  - package-ecosystem: nuget
+    directory: /SeekerGateway
+    schedule:
+      interval: weekly
+      day: monday
+      time: "09:00"
+      timezone: Etc/UTC
+    groups:
+      nuget-non-major:
+        update-types: [minor, patch]
+  - package-ecosystem: nuget
+    directory: /SeekerGateway.DataAccess
+    schedule:
+      interval: weekly
+      day: monday
+      time: "09:00"
+      timezone: Etc/UTC
+    groups:
+      nuget-non-major:
+        update-types: [minor, patch]
+  - package-ecosystem: nuget
+    directory: /SeekerGateway.Models
+    schedule:
+      interval: weekly
+      day: monday
+      time: "09:00"
+      timezone: Etc/UTC
+    groups:
+      nuget-non-major:
+        update-types: [minor, patch]
+  - package-ecosystem: nuget
+    directory: /SeekerGateway.Repository
+    schedule:
+      interval: weekly
+      day: monday
+      time: "09:00"
+      timezone: Etc/UTC
+    groups:
+      nuget-non-major:
+        update-types: [minor, patch]
+  - package-ecosystem: nuget
+    directory: /modern/api/JunctionLms.Api
+    schedule:
+      interval: weekly
+      day: monday
+      time: "09:00"
+      timezone: Etc/UTC
+    groups:
+      nuget-non-major:
+        update-types: [minor, patch]
+  - package-ecosystem: nuget
+    directory: /modern/api/JunctionLms.Tests
+    schedule:
+      interval: weekly
+      day: monday
+      time: "09:00"
+      timezone: Etc/UTC
+    groups:
+      nuget-non-major:
+        update-types: [minor, patch]
+  - package-ecosystem: nuget
+    directory: /modern/compatibility/identity-microting
+    schedule:
+      interval: weekly
+      day: monday
+      time: "09:00"
+      timezone: Etc/UTC
+    groups:
+      nuget-non-major:
+        update-types: [minor, patch]
+  - package-ecosystem: nuget
+    directory: /modern/compatibility/mysql-provider-microting
+    schedule:
+      interval: weekly
+      day: monday
+      time: "09:00"
+      timezone: Etc/UTC
+    groups:
+      nuget-non-major:
+        update-types: [minor, patch]
+  - package-ecosystem: nuget
+    directory: /modern/compatibility/mysql-provider
+    schedule:
+      interval: weekly
+      day: monday
+      time: "09:00"
+      timezone: Etc/UTC
+    groups:
+      nuget-non-major:
+        update-types: [minor, patch]
+  - package-ecosystem: npm
+    directory: /modern/web
+    schedule:
+      interval: weekly
+      day: monday
+      time: "09:00"
+      timezone: Etc/UTC
+    groups:
+      npm-non-major:
+        update-types: [minor, patch]
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: "09:00"
+      timezone: Etc/UTC

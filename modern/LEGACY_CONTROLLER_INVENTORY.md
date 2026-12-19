@@ -170,3 +170,12 @@ All 65 controller source files listed in this inventory have now been fetched an
 ### Action-level status is not closed
 
 This file pass is static discovery, not proof of endpoint security. Still outstanding: trace every action's inherited filters and actual route/verb, role/permission, module entitlement, tenant/object ownership, relationship validation, response fields, side effects, and failure behavior; then execute positive and negative integration tests in a safe environment. No build, database, runtime, penetration, integration or restore test was run.
+
+
+## Reconciliation update — current working branch (2026-11-24)
+
+- **Current working branch:** `work/legacy-mysql-local-setup` (the header above records the historical discovery branch on which this inventory was first created).
+- **Current source cross-check:** parsed the 65 `Compile Include` entries under `Controllers` in `SeekerGateway/SeekerGateway.csproj` at the current working-branch HEAD. All 65 paths are accounted for in `modern/AUDIT_PROGRESS_AND_ACTION_MATRIX.md`; no compile-listed controller path was missing from that audit document.
+- **Evidence boundary:** this is a source-file inventory/action-pattern reconciliation, not proof every action is correctly authorized, every route is reachable, or each business workflow is complete. Controller action review remains static; no build, runtime, browser, API, database, upload/download or negative authorization tests have been run.
+- **Important discovered systemic issue:** multiple legacy grid projections serialize password properties from User, Student or Guardian entities. The specific controller/action observations and modern acceptance requirements are recorded in the audit progress matrix. This is a source-level exposure finding; no exploitation or current production deployment is asserted.
+- **Next gate:** reconcile controller actions with Razor view forms/AJAX callers, entity relationships/EF mappings and the approved functional requirements. Build a route/action × role × tenant × resource access matrix and identify missing business workflows before Phase 1 can be signed off.

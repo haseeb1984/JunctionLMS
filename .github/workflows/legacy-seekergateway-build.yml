@@ -1,0 +1,42 @@
+name: Legacy SeekerGateway build
+
+on:
+  pull_request:
+    paths:
+      - "SeekerGateway.sln"
+      - "SeekerGateway/**"
+      - "SeekerGateway.DataAccess/**"
+      - "SeekerGateway.Models/**"
+      - "SeekerGateway.Repository/**"
+      - "packages.config"
+      - ".github/workflows/legacy-seekergateway-build.yml"
+  push:
+    branches:
+      - work/legacy-mysql-local-setup
+    paths:
+      - "SeekerGateway.sln"
+      - "SeekerGateway/**"
+      - "SeekerGateway.DataAccess/**"
+      - "SeekerGateway.Models/**"
+      - "SeekerGateway.Repository/**"
+      - "packages.config"
+      - ".github/workflows/legacy-seekergateway-build.yml"
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up MSBuild
+        uses: microsoft/setup-msbuild@v2
+
+      - name: Set up NuGet
+        uses: NuGet/setup-nuget@v2
+
+      - name: Restore NuGet packages
+        run: nuget restore SeekerGateway.sln
+
+      - name: Build legacy solution
+        run: msbuild SeekerGateway.sln /m /p:Configuration=Release /p:Platform="Any CPU" /verbosity:minimal

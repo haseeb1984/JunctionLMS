@@ -2,8 +2,8 @@
 
 **Status:** Working baseline; discovery is not complete.
 **Created:** 2026-10-24
-**Working branch:** `work/phase-1-discovery`
-**Base:** `modern/rebuild-foundation`
+**Working branch:** `work/legacy-mysql-local-setup`
+**Branch policy:** one working branch for all phases; no additional phase/feature branches.
 **Product:** Junction LMS — Powered by Junction Systems
 **Safety:** Do not merge to `main`, deploy to production, connect to a live customer database, or perform destructive operations without explicit owner approval.
 
@@ -19,11 +19,11 @@ This register records decisions, not claims that the corresponding functionality
 |---|---|---|---|
 | DEC-001 | Modern rebuild, not an incremental modernization of the legacy runtime | Agreed | Use the old source only to discover workflows, domain rules and requirements; do not carry forward unsafe implementation patterns. |
 | DEC-002 | Frontend: React + TypeScript | Agreed | Keep frontend strongly typed and separated from backend/domain logic. |
-| DEC-003 | Backend target: modern ASP.NET Core; proposed target is .NET 10 | Planned baseline | Verify supported SDK/runtime availability and hosting constraints before implementation lock. |
+| DEC-003 | Backend: ASP.NET Core targeting .NET 10 | Owner-approved target | Verify installed SDK/runtime and hosting constraints in the Phase 3 compatibility gate before implementation lock. |
 | DEC-004 | Multi-tenant customer separation, tenant identity and authorization are core architecture | Agreed | Tenant scope must be enforced server-side across requests, data access, background jobs, files, exports, cache keys and audit events. |
 | DEC-005 | Advanced Branch/Campus Management is optional | Agreed | Do not make campus hierarchy mandatory for the core tenant model. |
 | DEC-006 | Modules are plug-and-play, but only the platform Super Admin controls customer module allocation | Agreed | During customer provisioning/configuration, Super Admin assigns/enables/disables the modules that customer is entitled to use. Customer/School Admin cannot change module allocation. Runtime enforcement is server-side; module allocation is separate from user role permissions. Enabling a module cannot imply that unimplemented code magically becomes available. |
-| DEC-007 | Database choice should be configurable where support is verified | Agreed in principle | Begin with a well-tested provider; design provider boundaries. SQL Server is the initial candidate because it is present in the reference source. MySQL/PostgreSQL support must not be claimed until migrations and workflows are tested. MongoDB is deferred pending a concrete requirement. |
+| DEC-007 | MySQL is the initial target database | Owner-approved target | Use EF Core 10 with a maintained MySQL provider only after the Phase 3 compatibility spike verifies runtime/design-time support, migrations, transactions and critical queries. Do not claim PostgreSQL, SQL Server or MongoDB support without separate approval and provider-specific verification. |
 | DEC-008 | Deployment targets include local/on-premises PC or server, VPS/web hosting and cloud/Azure | Agreed target | Document profile-specific prerequisites, persistent storage, TLS, operations and backup constraints. Validate each profile before claiming support. |
 | DEC-009 | Secrets must not be hard-coded in source | Agreed | Use environment-based configuration or a secret manager; keep safe examples in source and never log secret values. |
 | DEC-010 | Passwords use secure adaptive hashing | Agreed | Use a vetted framework hasher/identity stack; never store or return plaintext passwords. |
@@ -35,6 +35,8 @@ This register records decisions, not claims that the corresponding functionality
 | DEC-016 | Security, accessibility and compliance evidence must be tracked honestly | Agreed | Target WCAG 2.2 AA and use a risk-appropriate OWASP ASVS baseline; do not claim certifications/compliance without assessment evidence. |
 
 ## 3. Architecture principles
+
+**Architecture decision update (2026-11-24):** The owner selected a fresh modern rebuild, React + TypeScript, ASP.NET Core targeting .NET 10, and MySQL as the initial database target. This supersedes any older provider-choice or incremental-modernization statements in this register. See `ADR-006-FRESH-MODERN-REBUILD.md` and `docs/IMPLEMENTATION-ROADMAP.md`. Phase 0 remains open; the selection does not claim implementation or provider/runtime verification.
 
 1. **Tenant boundary first:** tenant identity is established by trusted server-side context, not an arbitrary client-supplied tenant ID. Cross-tenant access must fail closed.
 2. **Authorization is server-side:** hiding a menu or button is not permission enforcement. Check actions, resources and object-level access.
@@ -531,3 +533,165 @@ The actual controller paths have been resolved by listing the repository directo
 - The sampled grid actions commonly materialize full tables using `ToArray()` before projecting string-array JSON. Create/edit actions commonly bind ORM entities directly and may return exception messages. Modern endpoints require pagination, request DTO allowlists, tenant-scoped queries, server-side relationship validation and non-sensitive error responses.
 
 **Evidence boundary:** these are static source observations. No routes were invoked, no HTTP authorization tests were run, no email was sent, no file upload was executed, and no database was connected. Continue route-to-role-to-module-to-tenant mapping before assigning exposure or exploitability conclusions.
+
+
+## Governance clarification — single working branch and phase merge policy (2026-11-26)
+
+The owner’s explicit operating instruction is the controlling branch workflow: maintain exactly one working branch, `work/legacy-mysql-local-setup`, in addition to `main`. All phases continue on this same working branch; do not create separate phase/feature branches. A phase may be merged into `main` only after its complete exit gate is evidenced and the owner’s phase sign-off is obtained; then continue the next phase on the same working branch. No force-push/history rewrite, and no deletion or merge of historic branches without explicit approval. This clarifies DEC-014: no merge occurs before the applicable phase gate and owner sign-off.
+
+
+## Phase 1 module-to-evidence reconciliation — consolidated status (2026-11-26)
+
+This section consolidates the source inventory and focused reviews recorded above. It is a **discovery coverage/status register**, not an approval of release-one scope and not proof of end-to-end legacy runtime behavior. "Source found" means the named legacy records/controllers/mappings were inspected at source level. Unless explicitly stated otherwise, modern production implementation and runtime acceptance are **NOT VERIFIED / NOT RUN**.
+
+| Domain | Legacy evidence located/reviewed | Confirmed source-level observations | Required modern acceptance / unresolved gate | Discovery disposition |
+|---|---|---|---|---|
+| Platform / tenant lifecycle | Tenant/branch searches; schema and EF context; settings and role controllers | No tenant key or tenant query filter was identified in the reviewed legacy schema/context; platform-vs-school boundary is a new-system requirement | Owner must choose tenancy storage topology; define tenant lifecycle, trusted resolution, platform support access, entitlement lifecycle and cross-tenant negative tests | Legacy tenant feature **not evidenced in inspected scope**; modern tenant foundation **planned, not implemented/verified** |
+| Authentication / identity / roles | Account, User, Student, Guardian, Role, RoleUser, Menu, MenuPermission, BaseController, OWIN/bootstrap and related views | Plaintext password compare/storage patterns and password-bearing projections found; direct RoleId and RoleUser coexist; menu-based checks and broad catches exist | Role/persona matrix, multi-role precedence, provisioning/recovery, session revocation, default-deny resource policies, CSRF, credential-free DTOs and direct-route negative tests | Static source findings recorded; runtime authorization **NOT RUN** |
+| School profile / academic setup | Classes, Section, Subject, SessionYear, Setting, AppSetting, reference masters, mappings | School settings, academic-year/class/section/subject and master-data CRUD source exists | Approve mandatory MVP setup; define academic-year transitions, numbering, locale/timezone, master ownership and change history | Reference CRUD found; rules and complete workflow **PARTIAL / OPEN** |
+| Admissions / students / guardians | Student, Guardian, Visitor controllers, views, models and mappings | Student/guardian profile and related child-grid surfaces exist; password fields occur in sampled projections/forms; relationship ownership checks not established | Admission identifiers, guardian-to-student relationship authorization, duplicate handling, transfers/withdrawals, imports, retention and credential/profile separation | Source found; end-to-end admission and family access **OPEN** |
+| Staff / HR / payroll | User, UserAttendance, Designation, SalaryGrade/Type, SalaryPayment | Staff profile/attendance and salary component records exist; role filtering includes legacy magic role conventions in reviewed code | Decide HR/payroll scope; define employment lifecycle, shifts/leave, payroll formulas, rounding, approvals, period locks, statutory rules and restricted access | Reference source found; scope and rules **DECISION REQUIRED** |
+| Attendance | StudentAttendance and UserAttendance controllers, views, mappings | Attendance records include student/user and presence flag; sampled grids materialize records broadly | Define daily vs period attendance, status taxonomy, session/date uniqueness, correction/approval/locking, guardian visibility, audit and duplicate prevention | Reference source found; business rules **DECISION REQUIRED** |
+| Timetable / teaching / learning | ClassRoutine, Syllabus, Assignment, classes/subjects and associated views | Routine and syllabus CRUD exists; assignment metadata/file flow found; no proof of student submission/feedback workflow from inspected source | Define timetable conflict/availability rules; LMS content, assignment submission/resubmission, late policy, feedback, grading, progress and student/teacher journeys | Reference source **PARTIAL**; LMS workflow requirements need owner validation |
+| Exams / results / promotion | ExamTerm, ExamSchedule, ExamAttendance, ExamMark, ExamGrade, ExamSuggestion, Promotion, CertificateType | Exam setup, marks, attendance, grade bands, promotion and certificate records exist; mappings show relationships/cascade behavior | Define grading boundaries/weightings, moderation, publication/locking, correction/versioning, exam eligibility, promotion eligibility/capacity/transactionality and report cards | Reference source found; domain rules and complete result lifecycle **OPEN** |
+| School fees / finance | FeesHead, Invoice, PaymentMethod, LedgerHead, Income, Expense, SalaryPayment, EF mappings | Invoice stores totals/status/due fields; no dedicated payment transaction ledger is established by the inspected Invoice model; income/expense/payroll CRUD exists | Define currency/precision, invoice numbering, line items, server calculations, partial payment allocation, receipts, refunds/reversals, idempotency, approvals, period close and reconciliation | Reference CRUD found; financial lifecycle **DECISION REQUIRED** |
+| Junction SaaS subscription billing | No verified legacy SaaS subscription domain in reviewed controller/schema inventory | Must remain distinct from school fee collection | Decide first-release scope, plans, entitlement rules, billing provider, invoicing/tax jurisdiction and webhook/reconciliation controls | **PRODUCT DECISION REQUIRED**; not to be inferred from school finance |
+| Library | LibraryBook, LibraryMember, LibraryIssueAndReturn and mappings | Catalogue/member/circulation source exists; ownership links are optional in sampled mappings; book copy inventory semantics not established | Decide module scope; define copy/barcode inventory, issue/return/renewal/reservation, fines, lost/damaged, stock reconciliation and member authorization | Reference source found; operational rules **OPEN** |
+| Transport | TransportRoute, TransportVehicle, TransportMember and mappings | Route/vehicle/member records exist; TransportMember requires Route and cascades on route delete; User and Student links independently optional | Decide module scope; define stops, vehicle/route capacity, driver assignments, effective dates, student allocation, fee linkage and history-safe reassignment | Reference source found; capacity/ownership rules **OPEN** |
+| Hostel | Hostel, HostelType, HostelRoom, HostelMember and mappings | Room/member records exist; HostelMember requires Room and cascades on room delete; User and Student links independently optional | Decide module scope; define beds, occupancy, allocation/transfer, capacity, charges, incident records and history-preserving room changes | Reference source found; occupancy rules **OPEN** |
+| Communications / notices / events / notifications | Notice, News, Event, Holiday, Notification, EmailMessage, EmailMember, EmailAttachment | Records/controllers exist; email message grids expose body/recipient-related fields; notification rows include recipient and deep-link fields | Define draft/publish/audience, recipient resolution, authorized deep links, delivery/retry/idempotency, channel/provider configuration, privacy and retention | Reference source found; delivery and audience enforcement **NOT VERIFIED** |
+| Documents / uploads | MyDocument, Assignment, Syllabus, profile, News/Event, LibraryBook, AppSetting, ExamSuggestion, EmailAttachment upload call sites | Multiple controllers write to shared `~/Uploads`; upload helper implementation is in compiled dependency; sampled owner IDs are caller-editable/optional | Private tenant-scoped storage, content/type/size checks, malware policy, safe filenames, authorization on upload/preview/download/export, retention and audit | Call sites found; helper guarantees and runtime file access **UNKNOWN / NOT RUN** |
+| Reports / exports / dashboards | Home/dashboard and controller grids/export controls; role-related grids | Broad table materialization and cross-domain aggregates appear in reviewed actions; password/message/financial data appears in selected projections | Inventory every report/export; define role/tenant/module/resource scopes, pagination, data minimization, reconciliation and export audit | Partial source review; exhaustive report/action matrix **OPEN** |
+| Localization / accessibility / mobile | Requirements and UI assets; no complete accessibility/mobile audit | No evidence sufficient to claim WCAG conformance or native mobile capability | Decide languages/calendars/timezones and responsive-web vs native-app scope; run automated plus manual WCAG 2.2 AA checks on implemented workflows | Accessibility target **PLANNED**; mobile **DECISION REQUIRED** |
+| Backup / restore / deployment / operations | Project/configuration/dependency files and deployment notes | Legacy config and provider mismatches reviewed; no modern production hosting/backup proof | Verify each hosting profile, secrets, TLS, persistent storage, DB+file backup consistency, RPO/RTO, restore drills, monitoring and rollback | Requirements documented; operational verification **NOT RUN** |
+| Audit / security / privacy / licensing | Auth pipeline, controllers, mappings, uploads, project/license artifacts sampled | Several high-risk static patterns identified; no security certification or full license-rights determination | Threat model, data classification/retention, audit events, incident process, jurisdiction/legal applicability and written redistribution/white-label rights | Static risk register open; legal/security sign-off **REQUIRED** |
+
+### Evidence coverage limits and Phase 1 blockers
+
+1. **Controller files are not action-level closure.** The 65 legacy MVC controller files have been inventoried and reconciled to the project compile inventory, but the action-by-action matrix remains open. HTTP verb, route, inherited/global filters, actor, module entitlement, tenant predicate, resource ownership, DTO fields, side effects and failure behavior must be recorded for every action, including AJAX, upload, download and export paths.
+2. **Views are not exhaustively paired.** Focused view and caller traces exist for high-risk flows, but a complete controller-action-view-JavaScript pairing and request serialization/anti-forgery proof is not yet available. The compiled AJAX/upload helper behavior remains unknown.
+3. **Schema comparison is static.** The reviewed EF6 migration and generated MySQL SQL agree on the recorded table/column/FK name counts, but no disposable database migration/catalog test has been run. This is not a live schema or provider-compatibility result.
+4. **Business behavior is not inferred from CRUD.** Invoices do not prove a payment ledger; assignment metadata does not prove learner submissions; exam/attendance/promotion rows do not settle academic policy; library/transport/hostel records do not settle inventory or capacity behavior.
+5. **Modern implementation status remains separate.** The React demo and API scaffold are not production workflows. Tenant middleware artifacts previously identified as premature/unverified are not evidence of tenant security. No production authentication, tenant isolation, persistent domain APIs, complete workflows or deployment are verified.
+6. **Runtime evidence is outstanding.** No legacy or modern end-to-end runtime test, live DB catalog inspection, provider migration test, authorization negative suite, file-upload abuse test, backup/restore drill or deployment-profile verification is claimed here.
+
+### Phase 1 exit-gate checklist (current result)
+
+| Exit requirement | Current result | Closure evidence still required |
+|---|---|---|
+| All in-scope source areas have inspection status | **PARTIAL** | Path-level disposition for remaining first-party source, non-MVC endpoints, jobs, exports, downloads and integrations |
+| Controller/action/view/model/schema traceability | **PARTIAL** | Complete route/action and caller matrix; unresolved links explicitly listed |
+| MVP modules and priorities approved | **OPEN — OWNER DECISION** | Signed must-have / optional / excluded module list |
+| Critical roles and business rules approved | **OPEN — OWNER DECISION** | Role/action/resource matrix and approved academic, finance, HR and operations rules |
+| Architecture decisions documented | **PARTIAL** | Resolve tenancy topology, identity/recovery, provider/hosting constraints and operational ownership where required |
+| Security/accessibility/deployment/backup requirements synchronized | **PARTIAL** | Complete control/acceptance register and deployment/restore runbook with owners and evidence plan |
+| No unsupported verification claims | **PASS FOR THIS REGISTER UPDATE** | Maintain explicit static vs runtime labels in subsequent work |
+| Phase owner sign-off | **NOT REQUESTED / NOT GRANTED** | Owner reviews and approves the completed Phase 1 evidence package |
+
+**Phase 1 status remains IN PROGRESS.** This matrix does not approve or exclude any module beyond decisions already recorded, does not authorize application implementation ahead of the roadmap gates, and does not close Phase 1. No build, tests, database operation, migration, merge or deployment was performed for this reconciliation.
+
+
+## First-party endpoint, export, helper and integration surface reconciliation (2026-11-27)
+
+### Web API and route surface
+- Re-read `SeekerGateway/SeekerGateway.csproj` (65 MVC controller Compile entries; project targets .NET Framework 4.6.2), `App_Start/WebApiConfig.cs` and `Global.asax.cs` on the approved single working branch.
+- `Global.asax` registers `GlobalConfiguration.Configure(WebApiConfig.Register)`; `WebApiConfig` enables attribute routes and registers conventional `api/{controller}/{id}`.
+- Repository code search for `ApiController` and `HttpResponseMessage` returned no indexed matches. Combined with the 65 controller Compile entries (all previously inventoried as MVC Controller/BaseController classes), this provides evidence that no first-party Web API controller is present in that compiled controller set. It is **not** proof that no dynamically loaded, external, generated or otherwise unindexed endpoint exists.
+- No Web API authentication/authorization filters are registered in the inspected `WebApiConfig`. The API route registration alone does not establish an actual endpoint or its reachability. API endpoint inventory remains **NOT VERIFIED / NO CONTROLLER FOUND IN REVIEWED SOURCE SET**.
+
+### Exports, reports and downloads
+- Re-inspected Student and Invoice list views. Both configure DataTables Buttons with `copyHtml5`, `excelHtml5`, `csvHtml5`, `pdfHtml5` and `print`; sampled Role, User, Menu, Notice, Event and other list views show the same client-side export pattern.
+- The inspected export controls operate on the table data already returned to the browser; this is evidence of client-side table export, not a separately authorized server-side export/download endpoint.
+- The Student table explicitly includes a Password column and its corresponding grid projection was previously found to include Student.Password. Client-side export therefore inherits the sensitivity of the underlying grid response; hiding a column in the UI is not a data-access control.
+- Earlier targeted source searches did not locate a dedicated MVC FileResult/FileStreamResult/FileContentResult action. That search was not exhaustive across every action and compiled helper, so dedicated download coverage remains **OPEN**. Shared `~/Uploads` references and private-download authorization requirements remain in the existing upload audit.
+
+### Compiled helper dependency and external integration clues
+- The project references `packages/MicrosoftHelper/MicrosoftHelper.dll`; its XML documentation is present but does not include implementation source.
+- The XML documentation enumerates `StarkAjaxFormSubmiter` overloads, `StarkFileUploaderCSharp`, DataTable helpers, and `ExchangeRateFromAPI` / `GetMaxMindOmniData`. It describes exchange-rate conversion and IP-to-country lookup capabilities, but does not establish provider URLs, authentication, TLS behavior, data handling, error handling or whether these methods are called in active workflows.
+- The same helper XML documents legacy `System.Data.SqlClient.SqlConnection` helper methods. These are dependency capabilities only; their active call sites and runtime use have not been established.
+- Source-index searches for Hangfire, Quartz, BackgroundService, Task.Run, SmtpClient, SendGrid, Twilio, WhatsApp and HttpClient returned no indexed matches. The project package list reviewed does not show a dedicated background-job or messaging-provider package. This is **negative search evidence only**, not proof that no scheduled work, SMTP, HTTP integration or job exists (framework APIs, indirect dependencies, scripts and unindexed files may still be involved).
+- The legacy package manifest confirms ASP.NET Web API 5.0.0 and old OWIN/social-provider packages (Facebook, Google, Microsoft Account and Twitter). Package presence does not establish that OAuth providers are configured or usable; provider credentials/configuration and login flows remain unverified.
+
+### Modern acceptance and open traceability
+1. Build a definitive endpoint inventory from compiled and dynamically loaded assemblies, including MVC, API, static file middleware, webhooks and any future background workers.
+2. Define each export/download as an explicit server-side use case with tenant, actor, module, resource and field-level authorization; apply bounded queries, sensitive-field exclusion, audit events and retention controls.
+3. Treat client-side DataTables exports as disclosure of every field delivered in the grid response. DTO minimization must happen before data reaches the browser.
+4. Inventory every external integration by call site, provider, purpose, data classification, credentials/secrets, timeout/retry/idempotency, consent/legal basis, failure handling and tenant boundary.
+5. Do not carry forward helper DLL behavior by assumption. Replace legacy compiled helpers with owned, testable services only after the requirements and compatibility are approved.
+6. Add integration tests for unauthorized exports/downloads, cross-tenant files, sensitive columns, provider timeouts/retries and background-job tenant context once those features are in approved scope.
+
+### Status and verification boundary
+- Web API route registration: **CONFIRMED IN SOURCE**; first-party API controller: **NOT FOUND IN REVIEWED COMPILED MVC SOURCE / NOT EXHAUSTIVELY VERIFIED**.
+- Client-side export controls: **CONFIRMED IN SAMPLED VIEWS**; all views and server-side export/download endpoints: **OPEN**.
+- Compiled helper API names: **CONFIRMED FROM XML DOCUMENTATION**; helper implementation, call sites and provider behavior: **UNKNOWN / NOT VERIFIED**.
+- Background-job and messaging integration searches: **NO INDEXED MATCHES**; absence is not proven.
+- No build, runtime, HTTP, browser, database, upload/download or provider tests were run. No application code or database was changed. Phase 1 remains **IN PROGRESS**; no merge to `main` was performed.
+
+
+## View-level grid, export and public-upload reference sweep (2026-11-27)
+
+### Sampled first-party list views rechecked on the working branch
+The following Razor list views were fetched directly from `work/legacy-mysql-local-setup` and their script/configuration references inspected:
+- `Views/Student/Index.cshtml` → `/Student/GetGrid`
+- `Views/Guardian/Index.cshtml` → `/Guardian/GetGrid`
+- `Views/User/Index.cshtml` → `/User/GetGrid/Admin`
+- `Views/Role/Index.cshtml` → `/Role/GetGrid`
+- `Views/EmailMessage/Index.cshtml` → `/EmailMessage/GetGrid`
+- `Views/MyDocument/Index.cshtml` → `/MyDocument/GetGrid`
+- `Views/LibraryBook/Index.cshtml` → `/LibraryBook/GetGrid`
+- `Views/Assignment/Index.cshtml` → `/Assignment/GetGrid`
+- `Views/EmailAttachment/Index.cshtml` → `/EmailAttachment/GetGrid`
+
+All nine sampled list views configure browser-side DataTables buttons for Excel, CSV, PDF and Print; the Student, Guardian, User and Role samples also expose Copy. These are concrete view-to-grid caller links, but not a complete inventory of all list views or all actions. The User grid's `Admin` route segment is a filter argument in the UI, not evidence of an authorization boundary.
+
+### Upload path exposure in rendered views
+- Student, Guardian, User, MyDocument, LibraryBook, Assignment and EmailAttachment sampled grids render image/file references using direct `/Uploads/` URLs.
+- Shared `_Layout.cshtml` renders the configured logo from `~/Uploads/@Env.GetSiteSettings().Logo`.
+- This confirms that at least these UI flows expect uploaded assets to be directly addressable under the web application path. It does not prove IIS/static-file runtime reachability or disclose the exact authorization behavior of a deployed server; those remain **NOT RUNTIME VERIFIED**.
+- Combined with previously inventoried controller upload writes to `Server.MapPath("~/Uploads")`, this establishes a legacy public-path coupling that the rebuild must not silently reproduce for private student, guardian, staff or document records.
+
+### Security and modern acceptance
+1. Grid response DTOs must exclude secrets and private fields before they reach the browser; browser column visibility/export configuration is not authorization.
+2. Private documents and sensitive profile files must use opaque storage keys and authorized download/preview endpoints; public static URLs are only for explicitly public assets.
+3. Each grid must apply tenant, actor, module and resource policies before query execution, with bounded server-side pagination and field minimization.
+4. Every export must inherit the same policy as the underlying report and record export actor, scope, time and data classification where required.
+5. Complete the path-level view-to-action matrix for every first-party view, including modal/partial views, AJAX callbacks, nested grids and upload forms.
+
+### Status
+- Nine high-value list-view caller paths: **STATICALLY INSPECTED**.
+- Client-side export configuration in those nine views: **CONFIRMED**.
+- Direct `/Uploads/` references in seven sampled grids plus shared layout: **CONFIRMED**.
+- All list views, every JavaScript callback, all download endpoints and effective static-file authorization: **OPEN / NOT VERIFIED**.
+- No runtime/browser/HTTP/upload/download tests, build or database operations were performed. Phase 1 remains **IN PROGRESS**.
+
+## 14. Razor composition, nested-grid and client interaction trace (2026-11-27)
+
+**Scope and evidence:** Static source inspection on `work/legacy-mysql-local-setup`. This batch fetched the branch versions of `Views/Role/MultiViewIndex.cshtml` (blob `5ed77e37d6881cb814ed1f83ea1237b29230b258`), `Views/Student/MultiViewIndex.cshtml` (`4aa463f01886d0b664183a4c18f9b6334ac655dc`), `Views/Guardian/MultiViewIndex.cshtml` (`ed4be3f15e9bfa3edf50edd50f26aacc634295b7`), `Views/Visitor/MultiViewIndex.cshtml` (`0c9c630673c12db46a9d99ed319c56eb2e23c827`), `Views/Hostel/MultiViewIndex.cshtml` (`dc60250ad96d7ad02e142a82bb983fcbf5ddad8e`), `Views/EmailMember/MultiViewIndex.cshtml` (`67fa4c7225e41cf3e32cdcca248993bcc45fa1f6`), `Views/Home/Index.cshtml` (`0f61031ca9295c212f65518ea2d2da3f005387bc`), shared layout and shared header script files. Search results are used as discovery leads only; all cited view files above were fetched from the working branch.
+
+### Confirmed UI-to-endpoint relationships
+- Role multi-view contains seven nested grids: RoleUser, MenuPermission, User, Guardian, Student, Notice and Event, each calling a dedicated `GetGrid`-style action with `ViewBag.IsWorking` appended to the URL. Its create links load RoleUser, MenuPermission, User, Guardian, Student, Notice and Event forms through the custom `StarkAjaxLink` helper.
+- Student multi-view contains nine nested grids: StudentAttendance, ExamAttendance, ExamMark, Promotion, LibraryMember, TransportMember, HostelMember, MyDocument and Invoice. Each URL passes the current student route value; related create links use `StarkAjaxLink`. Student form also uses AJAX dropdown-create helpers for Guardian, Role, Gender, Classes and Section.
+- Guardian multi-view contains a Student child grid with the current guardian route value and an AJAX create link for Student; its dropdown-create helper is used for GuardianRelation and Role.
+- Hostel multi-view exposes a HostelRoom child tab; sampled Visitor and EmailMember multi-views have no additional child-grid tab.
+- These are UI route relationships only. They do not prove server-side ownership, tenant scoping, or authorization of parent/child records; previous controller audit recorded those as open risks.
+
+### Shared UI and JavaScript findings
+- Sampled multi-view pages invoke `Layout/DTMultiViewOtherCssJs`; the shared layout invokes `Layout/HeaderCssJs`. This confirms shared script injection points, not the helper's implementation.
+- `Views/Layout/HeaderCssJs.cshtml` installs global jQuery `ajaxSetup` callbacks that only show/hide the loader. No anti-forgery header injection is visible in that shared setup. The custom AJAX form/link/dropdown helpers are compiled in `MicrosoftHelper.dll`; multipart encoding, anti-forgery token transport, response parsing and failure behavior remain unknown.
+- `Views/Home/Index.cshtml` contains an app-authored `BindLastRegister(days)` function that POSTs `lastDay` to `/Home/LineChart`. This is a distinct dashboard data endpoint and must be included in API authorization, tenant-scoping, bounded aggregation and privacy review.
+- Searches for `$(document).ready`, `$.ajax(`, `XMLHttpRequest`, and custom AJAX helper call sites also returned vendor-library matches (jQuery, CKEditor, FullCalendar, unobtrusive AJAX and validation libraries). Those vendor hits are not evidence of app-owned business workflows. No complete app-owned JavaScript asset inventory has yet been established; inline Razor scripts and helper-generated behavior remain part of the surface.
+
+### Upload-form cross-reference and limitations
+- Targeted search for `type="file"` confirms browser upload controls in the Create/Edit views for User (profile picture and resume), Student and Guardian (profile picture), News and Event (image), Syllabus, Assignment, CertificateType, ExamSuggestion, LibraryBook (cover), MyDocument and EmailAttachment. The earlier controller/helper audit links these fields to `StarkFileUploaderCSharp` writing into `~/Uploads`; AppSetting logo and any additional upload entry points still require a complete branch-specific view/controller cross-reference.
+- Several Edit forms retain existing filenames through hidden `HideImage*` fields. Treat these as untrusted client input; modern update commands must preserve or replace stored object references server-side and must never accept a client-supplied storage path as authority.
+- Search for `@Html.Partial` and `RenderPartial` returned no indexed results. This is not proof that partial rendering is absent: search indexing and generated/helper-driven composition may omit matches. A repository-tree-backed complete `Views/**` enumeration is still outstanding.
+
+### Modern rebuild acceptance requirements
+1. Replace custom compiled AJAX helpers with explicit typed client/API contracts; make anti-forgery/CSRF behavior explicit where cookie authentication is used, and expose consistent validation/error/loading states.
+2. Every nested-grid request must derive tenant and actor from authenticated server context, verify parent-child ownership before querying, apply module/resource policy before data access, and enforce paging, sorting and field allow-lists. Never trust route IDs as authorization.
+3. Dashboard aggregates and exports must enforce the same tenant, role, module and data-visibility policies as the underlying records, with bounded queries and audit events where sensitive.
+4. Upload endpoints must validate authorization, size, extension and content signature; generate opaque server-side object keys; store private documents outside public web roots; scan/inspect where appropriate; and serve downloads/previews only through authorization-checked handlers. Public logos/marketing assets must be deliberately separated from private student/guardian/staff documents.
+5. Remove hidden filename/path authority and audit-field overposting; preserve existing objects only by resolving a server-owned record after authorization.
+6. Build and maintain a complete view/partial/component-to-endpoint matrix from a repository-tree inventory, including app-owned JavaScript, AJAX helpers, nested grids, dashboard widgets and all upload forms.
+
+**Verification status:** Static inspection only. No browser, HTTP, upload, download, anti-forgery, tenant-isolation or negative-authorization tests were run. No build/runtime/database operations were performed. Phase 1 remains IN PROGRESS; this batch does not authorize Phase 2, implementation, merge or deployment.

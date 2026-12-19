@@ -3,7 +3,7 @@
 **Document status:** Initial discovery baseline; incomplete until legacy source inventory and product-owner review are completed.  
 **Baseline inspected:** 2026-10-24  
 **Modern rebuild foundation:** `modern/rebuild-foundation`  
-**Current discovery branch:** `work/phase-1-discovery`  
+**Current working branch:** `work/legacy-mysql-local-setup` (single approved working branch; `main` remains separate).  
 **Requirements register:** [`PHASE_1_DISCOVERY_AND_REQUIREMENTS_REGISTER.md`](PHASE_1_DISCOVERY_AND_REQUIREMENTS_REGISTER.md)  
 **Canonical future-agent handoff:** [`AGENT_HANDOFF_AND_SYSTEM_GUIDE.md`](AGENT_HANDOFF_AND_SYSTEM_GUIDE.md) — read first to avoid repeating discovery.  
 **Controller inventory:** [`LEGACY_CONTROLLER_INVENTORY.md`](LEGACY_CONTROLLER_INVENTORY.md)  

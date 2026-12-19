@@ -1,4 +1,4 @@
-namespace SeekerGateway.Migrations
+namespace SeekerGateway.DataAccess.Migrations
 {
     using System;
     using System.Data.Entity.Migrations;

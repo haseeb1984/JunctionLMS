@@ -3,8 +3,8 @@
 **Purpose:** Canonical, evidence-backed handoff for the owner, current agent, and any future engineer/AI agent. Read this before inspecting the repository. It is designed to prevent repeated discovery and to separate facts, decisions, assumptions, risks, and unfinished work.
 
 **Repository:** `haseeb1984/JunctionLMS`  
-**Analysis branch:** `work/phase-1-discovery`  
-**Foundation branch:** `modern/rebuild-foundation`  
+**Single working branch:** `work/legacy-mysql-local-setup`  
+**Branch policy:** all phases use this same working branch; no additional phase/feature branches.  
 **Reference application:** `SeekerGateway.sln` (purchased legacy code; behavior/reference only)  
 **Modern application:** `modern/`  
 **Last inspected branch tree SHA:** `2e9809cdb8a399e5dcf452e6983115209bde77c1`  
@@ -25,11 +25,12 @@
 
 ## 1A. Current phase boundary — owner clarification
 
-The owner explicitly requires **100% system analysis and Markdown documentation before implementation begins**. The purpose is to hand a future agent a complete picture of the existing system, requirements, gaps, and target design so discovery is not repeated. Until the owner explicitly authorizes implementation:
-- Do not add or modify application feature code.
-- Continue static source review, cross-reference routes/actions/views/models/mappings/SQL/configuration, document evidence and unknowns, and update the canonical handoff and coverage matrix.
+The owner has approved the **fresh modern rebuild direction and initial stack** (React + TypeScript, ASP.NET Core targeting .NET 10, MySQL as the initial database target). This approval resolves the strategy choice; it does not waive phase gates. Phase 0 discovery/governance remains open. Until Phase 0 is complete and its exit gate is signed off:
+- Do not begin feature implementation or database migrations.
+- Continue source/route/action/view/model/mapping/schema/configuration discovery and reconcile evidence into requirements and acceptance criteria.
 - Do not equate file reads with functional/runtime verification.
-- Record any change made prematurely in the implementation-artifact register below.
+- MySQL provider compatibility and .NET 10 hosting support remain explicit verification gates before foundation lock.
+- Keep premature tenant/module artifacts documented as unverified; do not extend or claim them as production-ready.
 
 ### Premature implementation artifacts present on the discovery branch
 
@@ -53,14 +54,15 @@ Known limitations: no authentication handler/token validation, no persistent pla
 - Product: **Junction LMS**, powered by Junction Systems; company site: https://juncsys.com.
 - Build strategy: **modern rebuild**, not an incremental upgrade of the legacy MVC application.
 - Frontend: **React + TypeScript**.
-- Backend: **ASP.NET Core**. Current scaffold targets .NET 10; verify installed SDK, deployment hosting and support before treating the baseline as locked.
+- Backend: **ASP.NET Core targeting .NET 10**. The target is approved; installed SDK/runtime and each intended deployment profile must still pass the compatibility gate.
 - Multi-tenancy, tenant identity, tenant-scoped authorization and data isolation are mandatory core architecture, never an optional module.
 - Branch/Campus Management is an optional advanced module. It must not be confused with the mandatory tenant boundary.
 - **Only platform Super Admin controls customer module allocation**, during tenant provisioning/configuration. A customer/school administrator cannot self-enable modules, buy/grant entitlements, or elevate to platform-level privileges.
 - Modules must be plug-and-play in architecture, but a switch can only activate functionality that is implemented, migrated/configured, tested and supported. No “toggle means magically complete” claim.
 - Keep separate: platform module catalogue/availability, tenant entitlement/allocation, runtime enabled state, and the logged-in user's permission to perform an action.
-- Legacy DB/seed records are dummy/sample data; fresh schema and controlled development seed data are expected.
-- Provider choice should be configurable only for providers we genuinely support. Current modern README proposes PostgreSQL first, plus MySQL and Microsoft SQL Server after provider-specific migrations/integration tests. MongoDB is deferred unless a concrete need is established.
+- Legacy DB/seed records are dummy/sample data; use a fresh schema and controlled development seed data. Do not migrate legacy demo rows or passwords.
+- Architecture direction and constraints are recorded in `ADR-006-FRESH-MODERN-REBUILD.md` and `docs/IMPLEMENTATION-ROADMAP.md`.
+- **Database decision:** MySQL is the owner-approved initial target. Use EF Core 10 with a maintained MySQL provider only after the compatibility spike proves runtime/design-time support, migrations, transactions and required queries. Do not claim PostgreSQL, SQL Server or MongoDB support unless separately approved and verified.
 - Hosting targets to evaluate independently: local/on-prem PC or server, VPS/conventional web hosting, and Azure/cloud.
 - File storage should be abstracted for local persistent storage, configured server volume, and Azure Blob. Private files must be accessed through authorized, tenant-scoped flows.
 - School/student fee collection and Junction's SaaS subscription billing are separate domains and must never be conflated.
