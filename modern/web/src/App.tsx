@@ -62,7 +62,7 @@ async function readError(response: Response): Promise<string> {
     if (body.error === "student_changed_reload_and_retry") return "This student record changed in another request. Reload the latest record before retrying.";
     return body.detail || body.title || "The request conflicts with the current student data. Refresh and try again.";
   }
-  if (response.status === 503) return "Student storage is not configured yet. Records cannot be saved until the approved database adapter is connected.";
+  if (response.status === 503) return body.detail || body.title || "Required application storage is not configured yet.";
   return body.detail || body.title || body.error || `Request failed (${response.status}).`;
 }
 
@@ -84,6 +84,10 @@ export default function App() {
   const [authPassword, setAuthPassword] = useState("");
   const [bootstrapToken, setBootstrapToken] = useState("");
   const [authSubmitting, setAuthSubmitting] = useState(false);
+  const [currentPassword, setCurrentPassword] = useState("");
+  const [newPassword, setNewPassword] = useState("");
+  const [confirmNewPassword, setConfirmNewPassword] = useState("");
+  const [passwordSaving, setPasswordSaving] = useState(false);
   const [active, setActive] = useState("Dashboard");
   const [search, setSearch] = useState("");
   const [mobileNav, setMobileNav] = useState(false);
@@ -190,6 +194,40 @@ export default function App() {
       setNotice("You have signed out.");
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Sign-out could not be completed.");
+    }
+  }
+
+  async function changePassword(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (passwordSaving) return;
+    setError("");
+    setNotice("");
+    if (newPassword !== confirmNewPassword) {
+      setError("The new password and confirmation do not match.");
+      return;
+    }
+    if (newPassword.length < 12 || newPassword.length > 1024) {
+      setError("The new password must be at least 12 characters long.");
+      return;
+    }
+    setPasswordSaving(true);
+    try {
+      const token = await getAntiforgeryToken();
+      const response = await fetch("/auth/change-password", {
+        method: "POST",
+        credentials: "same-origin",
+        headers: { "Content-Type": "application/json", "X-CSRF-TOKEN": token, Accept: "application/json" },
+        body: JSON.stringify({ currentPassword, newPassword })
+      });
+      if (!response.ok) throw new Error(await readError(response));
+      setCurrentPassword("");
+      setNewPassword("");
+      setConfirmNewPassword("");
+      setNotice("Your password has been changed successfully.");
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "Password could not be changed.");
+    } finally {
+      setPasswordSaving(false);
     }
   }
 
@@ -399,7 +437,7 @@ export default function App() {
         </nav>
         <div className="sidebar-spacer" />
         <div className="sidebar-help"><span className="help-spark"><Sparkles size={17} /></span><strong>Product status</strong><p>Student records and secure account sign-in are connected; remaining school modules are under development.</p><button onClick={() => setNotice("Student records use protected /api/students endpoints. Account access is provided by ASP.NET Core Identity and secure HttpOnly cookies.")}>View integration status <ArrowUpRight size={14} /></button></div>
-        <button className="nav-item settings-item" onClick={() => setNotice("Account settings will be enabled with the authentication and school configuration workflows.")}><Settings2 size={18} /><span>Settings</span></button>
+        <button className={`nav-item settings-item ${active === "Account" ? "active" : ""}`} onClick={() => { setActive("Account"); setMobileNav(false); setError(""); setNotice(""); }}><Settings2 size={18} /><span>Account</span></button>
         <div className="user-profile"><div className="user-avatar">{(authSession.email ?? "A").slice(0, 1).toUpperCase()}</div><div className="user-meta"><strong>{authSession.email ?? authSession.userName ?? "Signed in"}</strong><small>{authSession.roles.includes("PlatformSuperAdmin") ? "Platform Super Admin" : "Signed in"}</small></div><button type="button" className="secondary-button" onClick={() => void signOut()}>Sign out</button></div>
       </aside>
 
@@ -412,7 +450,21 @@ export default function App() {
           {notice && <div className="notice-banner"><Check size={17} /><span>{notice}</span><button aria-label="Dismiss message" onClick={() => setNotice("")}><X size={16} /></button></div>}
           {error && <div className="notice-banner" role="alert"><ShieldCheck size={17} /><span>{error}</span><button aria-label="Dismiss error" onClick={() => setError("")}><X size={16} /></button></div>}
 
-          {active === "Students" ? (
+          {active === "Account" ? (
+            <section className="account-page">
+              <div className="page-heading"><div><div className="eyebrow">SECURITY</div><h1>Account settings</h1><p>Manage your signed-in account credentials.</p></div></div>
+              <section className="panel account-password-panel">
+                <div className="panel-heading"><div><h2>Change password</h2><p>Confirm your current password before choosing a new one.</p></div><span className="status-badge active">PROTECTED</span></div>
+                <form className="account-password-form" onSubmit={changePassword}>
+                  <label>Current password<input type="password" autoComplete="current-password" value={currentPassword} onChange={event => setCurrentPassword(event.target.value)} required maxLength={1024} /></label>
+                  <label>New password<input type="password" autoComplete="new-password" value={newPassword} onChange={event => setNewPassword(event.target.value)} required minLength={12} maxLength={1024} /></label>
+                  <label>Confirm new password<input type="password" autoComplete="new-password" value={confirmNewPassword} onChange={event => setConfirmNewPassword(event.target.value)} required minLength={12} maxLength={1024} /></label>
+                  <p className="account-password-hint">Use at least 12 characters, including uppercase and lowercase letters, a number and a symbol.</p>
+                  <div><button className="primary-button" type="submit" disabled={passwordSaving}>{passwordSaving ? "Updating password…" : "Update password"}</button></div>
+                </form>
+              </section>
+            </section>
+          ) : active === "Students" ? (
             <section className="students-page">
               <div className="page-heading"><div><div className="eyebrow">SCHOOL DIRECTORY</div><h1>Students</h1><p>Student records from the protected school API.</p></div><button className="primary-button" onClick={() => { setEditingStudent(null); setForm(emptyForm); setError(""); setShowAdmission(true); }}><Users size={17} /> Add student</button></div>
               <div className="table-card"><div className="table-toolbar"><div><strong>All students</strong><span>{loading ? "Loading records…" : `${studentTotal} matching records`}</span></div><div className="table-actions"><label className="table-search"><Search size={16} /><input placeholder="Find by name or admission number…" value={search} onChange={e => { setSearch(e.target.value); setStudentPage(1); }} /></label><label className="status-filter-label">Status <select aria-label="Filter students by status" value={statusFilter} onChange={e => { setStatusFilter(e.target.value); setStudentPage(1); }}><option value="all">All statuses</option><option value="1">Applicants</option><option value="2">Active</option><option value="3">Withdrawn</option><option value="4">Graduated</option></select></label>{(search.trim() || statusFilter !== "all") && <button type="button" className="secondary-button clear-filters-button" onClick={() => { setSearch(""); setStatusFilter("all"); setStudentPage(1); }}>Clear filters</button>}</div></div>

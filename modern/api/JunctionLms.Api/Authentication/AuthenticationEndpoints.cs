@@ -119,7 +119,8 @@ public static class AuthenticationEndpoints
             IServiceProvider services) =>
         {
             var userManager = services.GetService<UserManager<IdentityUser>>();
-            if (userManager is null)
+            var signInManager = services.GetService<SignInManager<IdentityUser>>();
+            if (userManager is null || signInManager is null)
             {
                 return Results.Problem(statusCode: StatusCodes.Status503ServiceUnavailable,
                     title: "Authentication storage is not configured.");
@@ -143,6 +144,9 @@ public static class AuthenticationEndpoints
                 return Results.BadRequest(new { error = "The current password is invalid or the new password does not meet the account requirements." });
             }
 
+            // Refresh the current cookie immediately after Identity rotates the security stamp.
+            signInManager.AuthenticationScheme = CookieAuthenticationDefaults.AuthenticationScheme;
+            await signInManager.RefreshSignInAsync(user);
             return Results.NoContent();
         })
         .RequireAuthorization()
